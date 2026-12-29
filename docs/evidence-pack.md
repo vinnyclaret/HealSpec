@@ -1,5 +1,40 @@
 # HealSpec verification
 
+## Task model provenance
+
+The following settings were verified from Codex session `turn_context` records matched to the user task in each turn. Times are UTC turn start times. The records establish the selected Codex model and reasoning setting. They do not establish a separate model invocation for each shell command or test.
+
+Session A is `01a2b8be-d866-7780-aa07-dc332fa2278b`. Session B is `01a2b8e2-5c26-7550-8f39-dd5f6e73ab1d`. Source transcripts remain local to Codex. This document contains the verified metadata and source identifiers.
+
+| UTC start | Task | Codex model | Reasoning | Source turn |
+| --- | --- | --- | --- | --- |
+| 2026-12-27 18:24 | Initialize Git | `gpt-6.2-sol` | Medium | A / `01a2b8be-ed6d-7ac1-833f-9c686f8b62b3` |
+| 2026-12-27 18:30 | Original v1.0 implementation, hardening and local verification | `gpt-6.2-sol` | High | A / `01a2b8c4-6ebe-7e12-8dfa-b08429451565` |
+| 2026-12-27 19:03 | Read-only audit, privacy scan and negative gates | `gpt-6.2-sol` | Medium | B / `01a2b8e2-9bea-7761-8a3a-07177d467bc0` |
+| 2026-12-27 19:25 | Release checklist guidance | `gpt-6.2-sol` | Medium | B / `01a2b8f6-b0a8-7973-a76f-11d52fa7a9a1` |
+| 2026-12-27 19:28 | Explain which chat to use | `gpt-6-luna` | Low | B / `01a2b8f9-a546-7f42-87f2-66abc5e1bc8b` |
+| 2026-12-27 19:29 | Clarify shared repository context | `gpt-6-luna` | Low | B / `01a2b8fa-8040-7773-a9df-fd064c2891c1` |
+| 2026-12-27 19:29 | Baseline checks and initial local commit `688693b` | `gpt-6.2-sol` | Medium | B / `01a2b8fb-12cd-7220-9820-965d979f4628` |
+| 2026-12-27 19:31 | GitHub repository setup guidance | `gpt-6.2-sol` | Medium | B / `01a2b8fc-8db2-7143-97ec-a6ac6a9141a3` |
+| 2026-12-29 05:42 | Repository description | `gpt-6.2-sol` | Medium | B / `01a2c051-f8f2-7790-9e3d-3a4e851a3681` |
+| 2026-12-29 05:43 | Connect GitHub remote and attempt push, blocked by HTTP 403 | `gpt-6-luna` | Medium | B / `01a2c052-ffaf-7e11-94c7-1814d91fd18d` |
+| 2026-12-29 05:45 | GitHub authentication guidance | `gpt-6-luna` | Medium | B / `01a2c055-136b-75c1-bf00-c9bee2d5ae76` |
+| 2026-12-29 05:49 | Set author to Vinny Claret and amend baseline to `c977b90` | `gpt-6-luna` | Medium | B / `01a2c058-845f-7573-85ce-57f8186ef612` |
+| 2026-12-29 05:49 | Successful baseline push and Windows/Ubuntu gate verification | `gpt-6-luna` | Medium | B / `01a2c059-1efb-7d03-99a6-8948e175231c` |
+| 2026-12-29 05:52 | Pages deployment `2df2afd` and live switch/download checks | `gpt-6.2-sol` | Medium | B / `01a2c05b-702f-7f61-9c7d-6f1126faead3` |
+| 2026-12-29 05:58 | Final review, fixes `f8c0d6e`, hosted/live checks and evidence commit `ff2ae0b` | `gpt-6.3-astra` | High | B / `01a2c060-9010-7200-8d4e-5d3aa12dcaea` |
+| 2026-12-29 06:06 | Audit evidence and model logging coverage | `gpt-6.1-sol` | Medium | B / `01a2c068-3584-7e61-ab9c-4fb345af59f9` |
+| 2026-12-29 06:11 | Verify task provenance, update this pack and discuss next roadmap | `gpt-6.1-sol` | Medium | B / `01a2c06c-92e9-74b3-93d5-1e5f30fd4a93` |
+
+### Verification boundaries
+
+- The original build turn covers phases 0–5. Per-phase model settings are unverified because the harness events contain phase and evidence fields without model metadata.
+- Any model use outside these two sessions is unverified.
+- Node, npm, Edge and GitHub Actions execute the application checks. The model column identifies the Codex assistant directing the task.
+- Application release evaluations used the deterministic offline provider. The Responses API tests used a mocked transport. A live application model invocation and its provider-side reasoning setting are unverified.
+- The model table was backfilled from existing turn records during the provenance task. It was not recorded contemporaneously for every historical task.
+- No new application tests were run for this documentation update. The staged Markdown and Git author/committer are checked before commit.
+
 ## v1.0 review and release
 
 Vinny Claret published the [baseline](https://github.com/vinnyclaret/HealSpec/commit/c977b90aa290123f1285804dc1e0c10a4b15495d). The [baseline gate](https://github.com/vinnyclaret/HealSpec/actions/runs/52459588008) passed on Windows and Ubuntu.
