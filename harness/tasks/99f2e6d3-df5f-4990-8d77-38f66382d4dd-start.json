@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "99f2e6d3-df5f-4990-8d77-38f66382d4dd",
+  "task": "native-appium-emulator",
+  "check": "harness",
+  "model": "gpt-6.2-sol",
+  "reasoning": "high",
+  "provenance": {
+    "source": "codex-turn:01a2c2aa-f74a-7dc2-8bc9-aa64d5810750",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "d86c657898597fb24a1c1e17a66c17d9adbc8cc1",
+  "dirty": true,
+  "sourceSha256": "ddba814d95c4feee67698c6a64eeec33eb77d34404566b7cc70fd795abb4e287",
+  "node": "v22.23.1",
+  "event": "start",
+  "time": "2026-12-29T16:40:37.075Z",
+  "commands": [
+    [
+      "node",
+      "scripts/check-harness.mjs"
+    ]
+  ]
+}

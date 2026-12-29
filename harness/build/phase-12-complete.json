@@ -1,0 +1,5 @@
+{
+  "phase": 12,
+  "event": "complete",
+  "evidence": "Native Android 11 AOSP Appium run booted locally with WHPX. Baseline pytest and gate exit 0; drift pytest and gate exit 1. XML fingerprints and model provenance verified."
+}

@@ -1,6 +1,6 @@
 # HealSpec verification
 
-## Native Appium setup in progress
+## Native Appium Android verification
 
 Codex used `gpt-6.2-sol` with High reasoning, verified for turn `01a2c206-bcdf-7e43-93e3-78d0c8067700`. This task began at `27ece87`.
 
@@ -8,7 +8,16 @@ A user-local setup installed Appium 4.1.0, UiAutomator2 10.13.2, OpenJDK 17.0.21
 
 The [synthetic Appium import](../harness/tasks/c8f4043f-29cc-4da2-af5f-be6ad8cfcaa4-complete.json) returned NO-GO with `EXTERNAL_TEST_FAILURE` and exit 1 as expected. [All 21 repository tests passed](../harness/tasks/ad4bc99d-80d2-479f-87d5-6e765a7cc55c-complete.json).
 
-Native verification awaits acceptance of Google's Android SDK License Agreement, SDK installation, and emulator boot. No native Android session ran and no native Appium JUnit report was generated or imported during this setup. [Android SDK download and terms](https://developer.android.com/studio#terms-and-conditions)
+After the user approved the Android SDK terms, Codex used `gpt-6.2-sol` with High reasoning for the SDK installation in turn `01a2c20e-b326-7d20-9354-82121fdda52a` and the native run in turn `01a2c2aa-f74a-7dc2-8bc9-aa64d5810750`. The [native task record](../harness/tasks/ce75a66a-45f8-4ba8-8234-a53d90502fcc-complete.json) shows `node scripts/appium-demo.mjs` completed with exit 0.
+
+Android Emulator 37.3.10.0 booted a dedicated Android 11 AOSP image (API 30, x86_64) on Windows using WHPX. Build-Tools 35.0.0 compiled and signed the disposable checkout APK. Appium drove the native UI through UiAutomator2 and pytest generated the JUnit XML. The baseline tap returned INR 8,500.00 through the host's local quote API. The drift test reported the absent `quote-submit` accessibility ID.
+
+| Scenario | Native Appium result | pytest exit | Imported HealSpec result | Gate exit | Release run ID |
+| --- | --- | --- | --- | --- | --- |
+| Baseline | 2 passed | 0 | GO at 100/100 | 0 | `7bcc13d8-e1ff-408b-8ce0-c606e50c1696` |
+| UI drift | 1 passed, 1 failed with a locator signal | 1 | NO-GO at 90/100 with `EXTERNAL_TEST_FAILURE` | 1 | `482e0e8f-871f-45df-801e-4616cb716052` |
+
+The original JUnit files and imported records matched SHA-256 fingerprints. Baseline was `286dcbc54f3daa2cd62ba05be3b6b2f717ef8045f0982f7a15407bc9d85958f4` and drift was `107931926507f1613235babfffbbc472bb0228e39d8a3287d436cdc5bc2a1da1`. The blocked run applied no repair. Raw reports and emulator diagnostics remain in local storage because they can include hostnames and machine paths. The run used no external accounts.
 
 ## Native Playwright, API checks and JUnit imports
 

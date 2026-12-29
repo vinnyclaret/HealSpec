@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "ce75a66a-45f8-4ba8-8234-a53d90502fcc",
+  "task": "native-appium-emulator",
+  "check": "appium-live",
+  "model": "gpt-6.2-sol",
+  "reasoning": "high",
+  "provenance": {
+    "source": "codex-turn:01a2c2aa-f74a-7dc2-8bc9-aa64d5810750",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "d86c657898597fb24a1c1e17a66c17d9adbc8cc1",
+  "dirty": false,
+  "sourceSha256": "7f156c9170ba87ee5fa4a3a5e62d3c242679fec5cfe3720a733b5575d2cef045",
+  "node": "v22.23.1",
+  "event": "complete",
+  "time": "2026-12-29T16:39:44.112Z",
+  "runs": [
+    {
+      "command": [
+        "node",
+        "scripts/appium-demo.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null
+    }
+  ],
+  "exitCode": 0,
+  "outcome": "passed"
+}
