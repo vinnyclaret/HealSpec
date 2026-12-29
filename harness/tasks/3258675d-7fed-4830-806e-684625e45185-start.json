@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "3258675d-7fed-4830-806e-684625e45185",
+  "task": "policy-v1",
+  "check": "policy-live",
+  "model": "gpt-6.2-sol",
+  "reasoning": "medium",
+  "provenance": {
+    "source": "codex-turn:01a2c313-f0e5-7bf0-86b5-62b1efad4287",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "ebf08a03c1f88d1ae38fc8078a1a2c76e2309892",
+  "dirty": true,
+  "sourceSha256": "551e6469eb836a67544d9353a8094ce02e77605b0cda049c0534dbaccbb0f747",
+  "node": "v22.23.1",
+  "event": "start",
+  "time": "2026-12-29T18:36:22.459Z",
+  "commands": [
+    [
+      "node",
+      "scripts/policy-gate.mjs",
+      "--matrix"
+    ]
+  ]
+}

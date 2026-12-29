@@ -10,6 +10,7 @@ if (!["chromium", "msedge", "chrome"].includes(channel)) throw new Error("Choose
 
 export default defineConfig({
   testDir: ".",
+  testMatch: process.env.HEALSPEC_POLICY_CHECK ? "policy.spec.mjs" : "checkout.spec.mjs",
   workers: 1,
   retries: 0,
   timeout: 12_000,

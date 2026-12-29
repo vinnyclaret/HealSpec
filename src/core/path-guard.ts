@@ -1,6 +1,7 @@
 import { lstat, mkdir, realpath, rename, unlink, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, win32 } from "node:path";
 import { randomUUID } from "node:crypto";
+import { setTimeout } from "node:timers/promises";
 
 export const missing = (error: unknown): boolean =>
   error instanceof Error && "code" in error && error.code === "ENOENT";
@@ -50,7 +51,17 @@ export async function atomicWrite(destination: string, data: string, mode?: numb
   const temporary = join(parent, `.healspec-${randomUUID()}.tmp`);
   await writeFile(temporary, data, { flag: "wx", mode });
   try {
-    await rename(temporary, destination);
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await rename(temporary, destination);
+        break;
+      } catch (error) {
+        // Concurrent readers or replacements on Windows can temporarily deny rename.
+        if (process.platform !== "win32" || attempt >= 4 || !(error instanceof Error) ||
+            !("code" in error) || !["EPERM", "EBUSY", "EACCES"].includes(String(error.code))) throw error;
+        await setTimeout(10 * 2 ** attempt);
+      }
+    }
   } finally {
     await unlink(temporary).catch(error => { if (!missing(error)) throw error; });
   }

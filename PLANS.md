@@ -13,3 +13,4 @@
 - [x] Phase 10 — Native Selenium browser verification and JUnit import
 - [x] Phase 11 — Playwright browser and API verification with framework-neutral JUnit import
 - [x] Phase 12 — Native Appium Android checkout and JUnit import
+- [x] Phase 13 — Policy journey, release checks and approval-gated selector repair

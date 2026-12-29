@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "aa3818ad-6de8-4bfe-8073-50f357bb0a01",
+  "task": "policy-v1",
+  "check": "test",
+  "model": "gpt-6.2-sol",
+  "reasoning": "medium",
+  "provenance": {
+    "source": "codex-turn:01a2c313-f0e5-7bf0-86b5-62b1efad4287",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "ebf08a03c1f88d1ae38fc8078a1a2c76e2309892",
+  "dirty": true,
+  "sourceSha256": "f19eb6755b8fa6346b4b7d21a8df6d641102df319194946fa77df21817b5402b",
+  "node": "v22.23.1",
+  "event": "start",
+  "time": "2026-12-29T18:38:38.579Z",
+  "commands": [
+    [
+      "node",
+      "scripts/test.mjs"
+    ]
+  ]
+}

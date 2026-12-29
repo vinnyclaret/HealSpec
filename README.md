@@ -37,6 +37,19 @@ Open `artifacts/release-digest.html` for the latest digest. JSON reports are sto
 
 The fixture app can combine `DRIFT_UI`, `AMBIGUOUS_UI`, `BUG_API`, `LATENCY_SPIKE`, and `INJECT_DOM`. Use repeatable `--scenario` arguments or set a corresponding environment variable to `1`. After applying a drift fix, use the `DRIFT_UI` scenario to exercise the renamed button.
 
+## Try the policy journey
+
+Run `npm run policy:demo` and open [the local policy UI](http://127.0.0.1:4175/). Choose a synthetic applicant, check eligibility, get the quote, simulate a payment, and issue the policy. The issued policy has a downloadable JSON confirmation. **Simulate decline** leaves issuance disabled. The server keeps synthetic records in memory and resets them on restart.
+
+| Task | Command |
+| --- | --- |
+| Run all seven policy scenarios with Playwright | `npm run policy:verify` |
+| Verify a renamed Pay button and print the proposed test change | `npm run policy:gate -- drift` |
+| See a combined business and locator failure block repair (exit 1) | `npm run policy:gate -- drift-and-wrong-amount` |
+| Approve and apply the verified test change in a disposable checkout | `npm run policy:gate -- drift --apply` |
+
+The local `policy-v1` verifier exercises five browser and API checks per scenario. Windows defaults to Edge. On other platforms install the bundled Chromium with `npx playwright install chromium`. A verified drift proposal returns HEAL with exit 1 and leaves the registered Playwright test untouched. Explicit apply changes only its Pay button selector, reruns the suite, and restores the original if verification fails. The scenario matrix uses the original test fixture. Policy audits and JUnit fingerprints are saved under `artifacts/imports/policy/`. The GitHub Pages sandbox covers the quote replay. The policy UI requires the local Node server.
+
 ## Static dashboard
 
 Publish the contents of `dist/site/` after `npm run build`. The build output uses relative paths and can be served from a GitHub Pages project subpath. On Vercel use build command `npm run build` and output directory `dist/site`. The sandbox uses deterministic replay evidence. The CLI records measured HTTP and test evidence.

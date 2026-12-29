@@ -1,0 +1,5 @@
+{
+  "phase": 13,
+  "event": "complete",
+  "evidence": "Local policy UI, seven Playwright verdicts and explicit selector apply in a disposable copy verified."
+}

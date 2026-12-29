@@ -15,6 +15,7 @@ const checks = {
   "selenium-demo": [["src/cli/index.ts", "gate", "--offline", "--runner", "selenium", "--junit", "fixtures/runners/selenium-junit.xml"]],
   "selenium-live": [["scripts/selenium-demo.mjs"]],
   "playwright-live": [["scripts/playwright-demo.mjs"]],
+  "policy-live": [["scripts/policy-gate.mjs", "--matrix"]],
   "appium-import": [["src/cli/index.ts", "gate", "--offline", "--runner", "appium", "--junit", "fixtures/runners/appium-junit.xml"]],
   "appium-live": [["scripts/appium-demo.mjs"]],
   "junit-import": [["src/cli/index.ts", "gate", "--offline", "--runner", "junit", "--junit", "fixtures/runners/katalon-junit.xml"]],

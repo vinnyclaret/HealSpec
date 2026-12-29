@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HealSpec | Home insurance journey</title>
+  <link rel="stylesheet" href="/index.css">
+  <script type="module" src="/index.js"></script>
+</head>
+<body>
+  <header>HealSpec <span>policy-v1</span></header>
+  <main>
+    <h1>Home insurance application</h1>
+    <p>Explore a synthetic insurance journey. No personal information or payment details needed.</p>
+    <ol class="journey">
+      <li>
+        <h2>Eligibility</h2>
+        <label for="profile">Synthetic applicant</label>
+        <select id="profile"><option value="standard">Inside coverage area</option><option value="outside-area">Outside coverage area</option></select>
+        <button id="eligibility">Check eligibility</button>
+        <p id="eligibility-status" role="status"></p>
+      </li>
+      <li>
+        <h2>Quote</h2>
+        <p>Demo home cover · INR 10,000 base premium · 15% discount</p>
+        <button id="quote" disabled>Get quote</button>
+        <p id="quote-status" role="status"></p>
+      </li>
+      <li>
+        <h2>Simulated payment</h2>
+        <button id="pay" data-testid="pay-premium" disabled>Pay premium</button>
+        <button id="decline" disabled>Simulate decline</button>
+        <p id="payment-status" role="status"></p>
+      </li>
+      <li>
+        <h2>Policy issuance</h2>
+        <button id="issue" disabled>Issue policy</button>
+        <p id="policy-status" role="status"></p>
+        <a id="receipt" download="policy-confirmation.json" hidden>Download confirmation</a>
+      </li>
+    </ol>
+    <p id="error" role="alert"></p>
+  </main>
+</body>
+</html>

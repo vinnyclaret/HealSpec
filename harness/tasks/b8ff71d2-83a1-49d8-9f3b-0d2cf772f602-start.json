@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "b8ff71d2-83a1-49d8-9f3b-0d2cf772f602",
+  "task": "policy-v1",
+  "check": "build",
+  "model": "gpt-6.2-sol",
+  "reasoning": "medium",
+  "provenance": {
+    "source": "codex-turn:01a2c313-f0e5-7bf0-86b5-62b1efad4287",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "ebf08a03c1f88d1ae38fc8078a1a2c76e2309892",
+  "dirty": true,
+  "sourceSha256": "551e6469eb836a67544d9353a8094ce02e77605b0cda049c0534dbaccbb0f747",
+  "node": "v22.23.1",
+  "event": "start",
+  "time": "2026-12-29T18:36:22.474Z",
+  "commands": [
+    [
+      "node",
+      "node_modules/typescript/bin/tsc"
+    ],
+    [
+      "node",
+      "scripts/build-dashboard.mjs"
+    ]
+  ]
+}

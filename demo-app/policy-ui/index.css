@@ -1,0 +1,20 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #182d35;
+  background: #edf4f3;
+  line-height: 1.5;
+}
+body { margin: 0; }
+header { background: #17393c; color: white; padding: 1rem max(1rem, calc((100% - 68rem) / 2)); font-weight: 750; }
+header span { margin-inline-start: 1rem; font-weight: 400; }
+main { max-width: 68rem; margin: auto; padding: 2rem 1rem; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); margin: 0; }
+h2 { margin-top: 0; }
+.journey { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 0; list-style: none; }
+.journey li { min-width: 0; background: white; border: 1px solid #cbdcda; border-radius: 0.8rem; padding: 1rem; overflow-wrap: anywhere; }
+button, select { font: inherit; padding: 0.5rem; margin: 0.25rem 0.2rem 0 0; border-radius: 0.35rem; }
+button { background: #176157; color: white; border: 1px solid #176157; cursor: pointer; }
+button:disabled { background: #e9eeee; color: #536460; border-color: #b7cbc6; cursor: default; }
+a { color: #07564c; }
+[role="alert"] { color: #92251e; }
+@media (max-width: 42rem) { .journey { grid-template-columns: 1fr; } }

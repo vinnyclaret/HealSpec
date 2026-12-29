@@ -14,7 +14,7 @@
 
 Every roadmap area has a usable local workflow. Live Jira, Rally, SharePoint, and SMTP verification requires approved destinations and credentials. Katalon is covered at JUnit import level. Native Katalon execution and project migration remain open.
 
-The next product milestone is a second application with a different API contract. Today the built-in probes assume the synthetic quote contract, discovery reads linked HTML and recognizes canonical controls, and automated repair targets a registered Node locator declaration. Letting projects declare their own API expectations and test targets would make HealSpec useful beyond the demo without weakening the hard gates.
+The local `policy-v1` demo now provides a second verified contract spanning eligibility, quote, payment, and issuance. Its dedicated Playwright verifier can propose and, with explicit approval, apply a change to the registered Pay selector. The generic registration and discovery workflows still use the quote contract and canonical controls. A declarative contract and test registration format remains open.
 
 Imported JUnit reports carry a fingerprint, but the gate does not require proof that the report was generated for the same application and commit. Bind future imports to the tested revision and target so stale reports can be identified. A single verification command should also collect the browser, emulator, and CLI outcome records into one portable evidence bundle.
 

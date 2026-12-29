@@ -27,6 +27,9 @@
     "delivery": "node src/cli/operations.ts delivery",
     "selenium:verify": "node scripts/selenium-demo.mjs",
     "playwright:verify": "node scripts/playwright-demo.mjs",
+    "policy:demo": "node scripts/policy-demo.mjs",
+    "policy:gate": "node scripts/policy-gate.mjs",
+    "policy:verify": "node scripts/policy-gate.mjs --matrix",
     "appium:verify": "node scripts/appium-demo.mjs"
   },
   "devDependencies": {

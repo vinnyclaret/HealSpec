@@ -2,6 +2,28 @@
 
 The build and verification records identify the Codex models used during development (`gpt-6.2-sol` and `gpt-6.1-sol`). At runtime, HealSpec's optional live planner defaults to `gpt-5-mini` when `OPENAI_API_KEY` enables it and `HEALSPEC_OPENAI_MODEL` is unset. Offline runs use no live planner.
 
+## Policy journey in Playwright
+
+Codex used `gpt-6.2-sol` with Medium reasoning, verified from the desktop thread metadata for turn `01a2c313-f0e5-7bf0-86b5-62b1efad4287`. The policy service and Playwright checks ran locally with synthetic records and no model calls. The browser walkthrough showed eligibility, the INR 8,500.00 quote, a declined payment with issuance disabled, a confirmed simulated payment, the issued policy, and the confirmation link. Playwright downloaded and parsed the confirmation and checked the application, quote, payment, and policy references.
+
+| Scenario | Observed release verdict | Rule or proof |
+| --- | --- | --- |
+| Baseline | GO, exit 0 | Five Playwright checks, including the complete journey |
+| Renamed Pay button | HEAL, exit 1 | Registered run failed on the locator, then all five checks passed with the proposed selector |
+| Wrong payment amount | NO-GO, exit 1 | `PAYMENT_AMOUNT` |
+| Ineligible applicant can quote | NO-GO, exit 1 | `ELIGIBILITY_BYPASS` |
+| Concurrent retry creates two payments | NO-GO, exit 1 | `DUPLICATE_PAYMENT` |
+| Issuance before or after a declined payment | NO-GO, exit 1 | `UNPAID_ISSUANCE` |
+| Wrong payment amount plus renamed Pay button | NO-GO, exit 1 | `PAYMENT_AMOUNT` blocked a repair proposal |
+
+The matrix checks that it leaves the registered test unchanged and that blocked cases have only the initial test run. The final matrix exited 0. [Policy Playwright matrix](../harness/tasks/c05d84d9-c93e-4943-be6d-83bbfd75ed26-complete.json)
+
+An explicit `node scripts/policy-gate.mjs drift --apply` run in a disposable copy recorded Playwright exits `1, 0, 0` for the registered selector, proposed selector, and applied selector respectively. The only edit was `pay-premium` to `submit-premium` in the registered Playwright test. Policy JSON audits record decisions, commands, exits, and JUnit fingerprints under ignored local artifacts.
+
+The repository regression suite exposed a Windows `EPERM` during concurrent Jira draft replacement. A bounded retry for transient Windows rename errors preserved atomic replacement. All 21 tests passed on rerun. [Failed test run](../harness/tasks/c9db4718-a959-4933-90d5-5e40b3df5808-complete.json) · [Passing rerun](../harness/tasks/29dde8b9-2908-4c8f-ba32-0ee25738f248-complete.json)
+
+After the retry fix, the build, 28 harness records, three-trial offline quote gate at 100/100, and original quote Playwright suite also passed. [Build](../harness/tasks/b48608a2-5279-4246-ae14-784c5845da47-complete.json) · [Harness](../harness/tasks/71b69efd-a453-4f02-84a4-ca5d1cf84936-complete.json) · [Quote gate](../harness/tasks/434e4a90-f133-467b-87a6-d9616bc982c2-complete.json) · [Quote Playwright](../harness/tasks/8866576a-a0ac-4bc1-af51-486e1fedef91-complete.json)
+
 ## Final account-free release rehearsal
 
 On 2026-12-29, Codex used `gpt-6.2-sol` with Medium reasoning, verified from turn `01a2c2e2-9ffe-7163-b714-d34120f7a6a8`. The implementation under test was `97113e43e1b495449c1011d3be0d2b98b1d9f6e1`. The local application checks and evaluator used synthetic data and no external integration accounts or model credentials. Task records created during the run and the in-progress documentation made the worktree dirty after the first check.
