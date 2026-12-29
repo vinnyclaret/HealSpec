@@ -18,6 +18,8 @@ This task used `gpt-6.2-sol` with High reasoning, verified from Codex metadata f
 | Katalon JUnit fixture | [Record](../harness/tasks/6a1b9ffb-2212-4d98-9d37-acbb3892c642-complete.json) | 0 |
 | Selenium JUnit fixture, NO-GO as expected | [Record](../harness/tasks/24883846-289d-4532-a650-bb2ae87788bc-complete.json) | 1 |
 
+Implementation commit `6605fe6e38590c4a626f354b926ec3b7c8ad939e` passed the [Windows and Ubuntu gate](https://github.com/vinnyclaret/HealSpec/actions/runs/52504184296) and [Pages deployment](https://github.com/vinnyclaret/HealSpec/actions/runs/52504174958). On the deployed dashboard, Edge verified all 32 switch combinations, the share-link round trip, 390 px and 1280 px layouts, and a downloaded HTML digest that matched the preview.
+
 ## Offline PDF and Excel evidence retrieval
 
 This task used `gpt-6.2-sol` with High reasoning, verified from Codex metadata for turn `01a2c09d-a73f-75d2-bf57-46b213273413`. It began at revision `d50152a`.
