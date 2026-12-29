@@ -1,5 +1,7 @@
 # HealSpec verification
 
+The build and verification records identify the Codex models used during development (`gpt-6.2-sol` and `gpt-6.1-sol`). At runtime, HealSpec's optional live planner defaults to `gpt-5-mini` when `OPENAI_API_KEY` enables it and `HEALSPEC_OPENAI_MODEL` is unset. Offline runs use no live planner.
+
 ## Final account-free release rehearsal
 
 On 2026-12-29, Codex used `gpt-6.2-sol` with Medium reasoning, verified from turn `01a2c2e2-9ffe-7163-b714-d34120f7a6a8`. The implementation under test was `97113e43e1b495449c1011d3be0d2b98b1d9f6e1`. The local application checks and evaluator used synthetic data and no external integration accounts or model credentials. Task records created during the run and the in-progress documentation made the worktree dirty after the first check.

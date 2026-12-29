@@ -1,6 +1,14 @@
 # HealSpec v1.0
 
-HealSpec checks releases of a synthetic insurance checkout. It proposes a one-line locator repair when the quote contract, latency budget and safety rules pass and the matching button is unambiguous.
+## At a Glance
+
+[Live dashboard](https://vinnyclaret.github.io/HealSpec/) · [![HealSpec gate](https://github.com/vinnyclaret/HealSpec/actions/workflows/healspec-gate.yml/badge.svg?branch=master)](https://github.com/vinnyclaret/HealSpec/actions/workflows/healspec-gate.yml)<br>
+**2-minute quickstart** (Node 22.18+) · `npm ci && npm run gate -- --offline`
+- **What it blocks** — Wrong premiums even on HTTP 200, latency breaches, unsafe input, and failing imported test reports.
+- **What it heals** — A single, unambiguous selector change that passes the targeted test. Applying it requires explicit approval.
+- **Offline-first** — Run the gate and produce a release report without an API key after installing dependencies.
+
+HealSpec demonstrates an end-to-end **insurance quote release scenario** using the built-in synthetic `quote-v1` app. A browser or Android test requests a discounted premium and checks the result. HealSpec independently probes the quote API for contract and pricing accuracy, checks latency and safety, and can ingest JUnit XML from Playwright, Selenium, or Android Appium. The release decision, findings, and evidence go into a digest. A renamed quote button can lead to a verified repair proposal, while a wrong premium blocks release even when the button also changed.
 
 ## Run locally
 
@@ -161,9 +169,10 @@ The smoke check defaults to Edge on Windows and Chrome on other platforms. Set `
 npm run history
 npm run compare -- --before PREVIOUS_RUN_ID --after CURRENT_RUN_ID
 npm run ask -- --run RUN_ID --lang es --question "¿Por qué falló el lanzamiento?"
+npm run ask -- --run RUN_ID --lang ta --question "வெளியீட்டு முடிவு என்ன?"
 ```
 
-History lists saved release reports. Comparison shows decision, confidence, p95, rule changes and recorded source references for the same application and test. The assistant uses report data and localized templates in English (`en`), Spanish (`es`) and Tamil (`ta`). Omit `--question` for an interactive session, and enter `/exit` to stop. Use **Copy scenario link** in the dashboard to share the selected synthetic switches.
+History lists saved release reports. Replace `RUN_ID` with a saved report ID from that list. Comparison shows decision, confidence, p95, rule changes and recorded source references for the same application and test. The assistant uses report data and localized templates in English (`en`), Spanish (`es`) and Tamil (`ta`). Omit `--question` for an interactive session, and enter `/exit` to stop. Use **Copy scenario link** in the dashboard to share the selected synthetic switches.
 
 ## Preview and approve delivery
 
