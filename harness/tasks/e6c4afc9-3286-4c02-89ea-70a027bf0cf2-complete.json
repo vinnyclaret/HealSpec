@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "e6c4afc9-3286-4c02-89ea-70a027bf0cf2",
+  "task": "final-release-rehearsal",
+  "check": "playwright-live",
+  "model": "gpt-6.2-sol",
+  "reasoning": "medium",
+  "provenance": {
+    "source": "codex-turn:01a2c2e2-9ffe-7163-b714-d34120f7a6a8",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "97113e43e1b495449c1011d3be0d2b98b1d9f6e1",
+  "dirty": true,
+  "sourceSha256": "ce626d4619fb2260440958657f3775fa27fcd054d60bf145bf3b889d50dc8824",
+  "node": "v22.23.1",
+  "event": "complete",
+  "time": "2026-12-29T17:42:50.286Z",
+  "runs": [
+    {
+      "command": [
+        "node",
+        "scripts/playwright-demo.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null
+    }
+  ],
+  "exitCode": 0,
+  "outcome": "passed"
+}

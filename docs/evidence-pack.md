@@ -1,5 +1,30 @@
 # HealSpec verification
 
+## Final account-free release rehearsal
+
+On 2026-12-29, Codex used `gpt-6.2-sol` with Medium reasoning, verified from turn `01a2c2e2-9ffe-7163-b714-d34120f7a6a8`. The implementation under test was `97113e43e1b495449c1011d3be0d2b98b1d9f6e1`. The local application checks and evaluator used synthetic data and no external integration accounts or model credentials. Task records created during the run and the in-progress documentation made the worktree dirty after the first check.
+
+| Check | Observed result | Task record |
+| --- | --- | --- |
+| Harness and build | 26 phase events validated. TypeScript and dashboard build passed. | [Harness](../harness/tasks/589f96f2-b7f9-4e9b-b841-2608e6f9420f-complete.json), [build](../harness/tasks/737e54c1-238b-4b3d-8e06-5c307ea1c1b7-complete.json) |
+| Repository tests | All 21 passed, including explicit repair approval, discovery bounds, and mock delivery and duplicate prevention. | [Tests](../harness/tasks/2c216bf8-8486-44d8-84fe-300d4202cc84-complete.json) |
+| Offline gate | Three fresh baseline trials returned GO at 100/100 with 17.6 ms p95 and 0% HTTP errors. Release run `55da4d42-b03b-421b-8da2-1de15fb06ef6`. | [Gate](../harness/tasks/56f8feb4-1293-4f4b-bb32-57988f450285-complete.json) |
+| PDF and Excel evidence | Discount bug returned NO-GO at 55/100 with expected exit 1. Cited `checkout-requirements.pdf` page 2 and `checkout-cases.xlsx` cell `Checkout!D7`. Release run `39cd6aac-bcef-457d-bb47-94c24885399b`. | [Evidence demo](../harness/tasks/62e3a009-0313-4bfd-bd63-487cb41ac884-complete.json) |
+| Selenium in Edge | Baseline 2 passed, GO, run `6686d6a0-fd31-4663-9e58-ce2db21c70e2`. Drift 1 passed and 1 failed, NO-GO, run `30c4164a-14f0-4afd-b3f2-7354010529f7`. | [Selenium](../harness/tasks/b2ae7334-813c-4e3c-9dff-fec181a82df7-complete.json) |
+| Playwright in Edge | Baseline 3 passed, GO, run `ce994a07-9269-4af2-8427-a80078b3f41e`. UI drift and incorrect HTTP 200 quote each had 2 passes and 1 failure and returned NO-GO, runs `151649b7-5af1-470e-bd59-1eb7c63bf142` and `f9164ad6-ac08-422c-918b-9d0cf9251a13`. The suite also covered invalid input returning HTTP 400. | [Playwright](../harness/tasks/e6c4afc9-3286-4c02-89ea-70a027bf0cf2-complete.json) |
+| Native Appium on Android 11 | Baseline 2 passed, GO at 100/100, run `2e0e40d9-18f7-4ccd-bdae-a86b966aee35`. UI drift 1 passed and 1 failed, NO-GO at 90/100 with `EXTERNAL_TEST_FAILURE`, run `98e68a4c-d749-4e97-aaad-f4d671dd0ec3`. The recorded JUnit hashes matched both generated reports. | [Appium rerun](../harness/tasks/8e42f7d7-edc3-40c0-9c6a-8d80563aeeaa-complete.json) |
+| Synthetic JUnit imports | Generic and Katalon fixtures returned GO, exit 0. Failed Appium fixture returned NO-GO, exit 1. | [Generic](../harness/tasks/9f8cb0d2-9bf6-4b16-82bf-1e1374047df9-complete.json), [Katalon](../harness/tasks/c53c9726-3b8c-4fc6-8321-0504323155d7-complete.json), [Appium fixture](../harness/tasks/c9ee0494-787a-42d4-adaf-6958dd5e663a-complete.json) |
+
+The [initial Appium attempt](../harness/tasks/b8cde3b8-290a-4716-8886-bdcedb9e1152-complete.json) exited 1 when an Android System UI hang dialog took focus. The rerun started after rebooting the dedicated emulator and confirming the launcher was in focus. It completed with exit 0 and reproduced the expected baseline and drift verdicts.
+
+The isolated offline evaluator passed three trials with gate verification and export enabled. All seven exported assertions passed through the offline provider directly. The Promptfoo CLI was outside this rehearsal. Pure UI drift produced HEAL. UI drift combined with ambiguity, injection, the API bug, or excess latency produced NO-GO and exit 1. A smoke check compared the baseline and bad release, returned the Excel citation in Spanish, and confirmed that a repeated Jira preview reused its receipt and still required explicit approval for delivery.
+
+The Windows and Ubuntu jobs passed on the same implementation commit. [Workflow run](https://github.com/vinnyclaret/HealSpec/actions/runs/52577193284)
+
+Edge exercised all 32 switch combinations on the live dashboard. One produced GO, one produced HEAL, and 30 produced NO-GO. The release digest downloaded and matched its HTML preview. The page fit 390 px and 1280 px viewports. Shared links restored the baseline and combined scenarios, and the copy fallback exposed the link when clipboard access was unavailable. [Pages deployment](https://github.com/vinnyclaret/HealSpec/actions/runs/52566227184) · [Live dashboard](https://vinnyclaret.github.io/HealSpec/)
+
+The [roadmap assessment](roadmap.md) records the remaining work. Katalon native execution and authenticated Jira, Rally, SharePoint and SMTP delivery remain unverified. Raw test XML and emulator logs stay in ignored local artifacts because they can contain machine metadata.
+
 ## Native Appium Android verification
 
 Codex used `gpt-6.2-sol` with High reasoning, verified for turn `01a2c206-bcdf-7e43-93e3-78d0c8067700`. This task began at `27ece87`.
