@@ -26,7 +26,8 @@
     "ask": "node src/cli/operations.ts ask",
     "delivery": "node src/cli/operations.ts delivery",
     "selenium:verify": "node scripts/selenium-demo.mjs",
-    "playwright:verify": "node scripts/playwright-demo.mjs"
+    "playwright:verify": "node scripts/playwright-demo.mjs",
+    "appium:verify": "node scripts/appium-demo.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",

@@ -1,5 +1,15 @@
 # HealSpec verification
 
+## Native Appium setup in progress
+
+Codex used `gpt-6.2-sol` with High reasoning, verified for turn `01a2c206-bcdf-7e43-93e3-78d0c8067700`. This task began at `27ece87`.
+
+A user-local setup installed Appium 4.1.0, UiAutomator2 10.13.2, OpenJDK 17.0.21.1, Appium Python Client 6.8.3, and pytest 9.0.2. The loopback Appium server reported ready and loaded UiAutomator2. Driver diagnostics confirmed Java and identified the missing Android SDK, ADB, and emulator. Java and Python fixture syntax checks and Node runner syntax checks passed.
+
+The [synthetic Appium import](../harness/tasks/c8f4043f-29cc-4da2-af5f-be6ad8cfcaa4-complete.json) returned NO-GO with `EXTERNAL_TEST_FAILURE` and exit 1 as expected. [All 21 repository tests passed](../harness/tasks/ad4bc99d-80d2-479f-87d5-6e765a7cc55c-complete.json).
+
+Native verification awaits acceptance of Google's Android SDK License Agreement, SDK installation, and emulator boot. No native Android session ran and no native Appium JUnit report was generated or imported during this setup. [Android SDK download and terms](https://developer.android.com/studio#terms-and-conditions)
+
 ## Native Playwright, API checks and JUnit imports
 
 Codex used `gpt-6.2-sol` with High reasoning, verified from turn `01a2c19a-b71f-7010-871a-89c9c5f538b4`. This task began at `c64f286`. Playwright Test 1.66.1 ran in headless Edge 159.0.4402.78 on Windows. The same suite checked the checkout button, the correct API quote, and HTTP 400 for invalid input.

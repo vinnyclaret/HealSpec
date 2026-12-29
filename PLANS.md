@@ -12,3 +12,4 @@
 - [x] Phase 9 — Controlled discovery, external test evidence, multilingual help and approved delivery
 - [x] Phase 10 — Native Selenium browser verification and JUnit import
 - [x] Phase 11 — Playwright browser and API verification with framework-neutral JUnit import
+- [ ] Phase 12 — Native Appium Android checkout and JUnit import

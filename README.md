@@ -124,6 +124,24 @@ Playwright Test is a development dependency for browser actions, direct HTTP ass
 
 The check starts the synthetic checkout on loopback. It verifies the button in the browser, the quote API's discount and premium, and rejection of invalid API input. It then verifies that HealSpec imports the passing baseline and blocks both a missing locator and an HTTP 200 response with wrong values. The outer command succeeds when all three expected outcomes are reproduced. The JUnit files and a verification summary are stored in `artifacts/imports/playwright/`. The task journal check is `playwright-live`. [Playwright JUnit reporter](https://playwright.dev/docs/test-reporters#junit-reporter) · [Playwright API testing](https://playwright.dev/docs/api-testing)
 
+### Run the native Appium smoke check
+
+Install a JDK, Android SDK Command-line Tools, platform-tools, the emulator, Android Platform 35 and Build-Tools 35.0.0. Create and boot a dedicated Android Virtual Device. An AOSP system image can be used without signing in to Google Play. Install Appium 4 and its UiAutomator2 driver, then start Appium on loopback. [Android SDK setup](https://developer.android.com/tools/sdkmanager) · [Appium UiAutomator2 setup](https://appium.io/docs/en/latest/quickstart/uiauto2-driver/)
+
+```text
+appium driver install uiautomator2
+appium --address 127.0.0.1 --port 4723
+```
+
+In a second shell, set `JAVA_HOME`, `ANDROID_HOME`, and `HEALSPEC_ANDROID_SERIAL` to the local JDK, SDK, and dedicated emulator serial from `adb devices`. The Appium URL defaults to `http://127.0.0.1:4723`. Set `HEALSPEC_APPIUM_PYTHON` if the test needs a specific Python executable.
+
+```text
+python -m pip install -r tests/appium/requirements.txt
+npm run appium:verify
+```
+
+The check builds a disposable native fixture APK and runs the synthetic checkout through real Appium sessions when the emulator is available. It expects a passing baseline followed by a missing-locator failure in the drift scenario. The Android emulator uses its host-loopback alias `10.0.2.2` to reach the local quote API. The command imports both pytest JUnit reports through HealSpec and verifies their fingerprints and decisions. Its output is stored in `artifacts/imports/appium/`. Use the `appium-live` task check with the applicable model, reasoning, and turn metadata to journal the run. [Android Emulator networking](https://developer.android.com/studio/run/emulator-networking-address)
+
 ### Run the native Selenium smoke check
 
 With Node dependencies installed and a Python environment active, run:

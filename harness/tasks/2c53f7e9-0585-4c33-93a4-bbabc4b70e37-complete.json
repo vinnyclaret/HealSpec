@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "2c53f7e9-0585-4c33-93a4-bbabc4b70e37",
+  "task": "native-appium",
+  "check": "harness",
+  "model": "gpt-6.2-sol",
+  "reasoning": "high",
+  "provenance": {
+    "source": "codex-turn:01a2c206-bcdf-7e43-93e3-78d0c8067700",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "27ece870677d975222ccc04e018fee87e13014d8",
+  "dirty": true,
+  "sourceSha256": "4791a14ea5a77c0f84d9b35c451a02f090454769327fe2e7b5f71bc95b66f9a5",
+  "node": "v22.23.1",
+  "event": "complete",
+  "time": "2026-12-29T13:45:17.054Z",
+  "runs": [
+    {
+      "command": [
+        "node",
+        "scripts/check-harness.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null
+    }
+  ],
+  "exitCode": 0,
+  "outcome": "passed"
+}
