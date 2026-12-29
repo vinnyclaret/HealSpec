@@ -16,6 +16,8 @@ All 15 tests passed, including concurrent grouping, repeat-run evidence counts, 
 
 Previews are local synthetic artifacts. Every preview declares that delivery requires approval. A Jira account and live delivery transport have not been configured or verified. Duplicate prevention is local and does not query existing Jira issues. A future sender must validate project metadata and require explicit approval before sending the reviewed payload. The preview description follows the Jira Cloud document shape. [Jira create-issue reference](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-post)
 
+Implementation commit `4a5874c919efe1fbd52e60729a8315a2299109cf`, authored and committed by Vinny Claret, passed the [Windows and Ubuntu gate](https://github.com/vinnyclaret/HealSpec/actions/runs/52465545906) and [Pages build and deployment](https://github.com/vinnyclaret/HealSpec/actions/runs/52465544406).
+
 ## Application registration and task logging
 
 Implementation used `gpt-6.1-sol` with High reasoning, verified from Codex thread metadata for turn `01a2c076-9011-79f1-8e61-ee004102a6ad`. The work began at revision `512a02b`.
