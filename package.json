@@ -24,7 +24,8 @@
     "compare": "node src/cli/operations.ts compare",
     "history": "node src/cli/operations.ts history",
     "ask": "node src/cli/operations.ts ask",
-    "delivery": "node src/cli/operations.ts delivery"
+    "delivery": "node src/cli/operations.ts delivery",
+    "selenium:verify": "node scripts/selenium-demo.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

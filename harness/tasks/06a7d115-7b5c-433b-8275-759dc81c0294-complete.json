@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "06a7d115-7b5c-433b-8275-759dc81c0294",
+  "task": "native-selenium",
+  "check": "test",
+  "model": "gpt-6.2-sol",
+  "reasoning": "high",
+  "provenance": {
+    "source": "codex-turn:01a2c16c-3d9e-75d0-9be0-3e09b2ad22d2",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "93f13d87a71b71b3d1c9d1d5139c7d0f0733f2ea",
+  "dirty": true,
+  "sourceSha256": "eeb8fcff88cbdd583df0b171c74039ed6768dce1b6fec3407f27c536c0533efc",
+  "node": "v22.23.1",
+  "event": "complete",
+  "time": "2026-12-29T10:53:34.412Z",
+  "runs": [
+    {
+      "command": [
+        "node",
+        "scripts/test.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null
+    }
+  ],
+  "exitCode": 0,
+  "outcome": "passed"
+}

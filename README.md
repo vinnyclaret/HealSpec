@@ -111,6 +111,19 @@ npm run gate -- --offline --runner katalon --junit fixtures/runners/katalon-juni
 
 The synthetic Selenium fixture exits 1 and the synthetic Katalon fixture exits 0. For application runs, add `--application` and supply a fresh workspace JUnit XML report produced by your own stack. HealSpec records a fingerprint, case outcomes and locator signals. Failed, unreadable and all-skipped reports block the gate. The registered Node test provides the locator repair proof and explicit apply workflow. Selenium and Katalon execution belongs to their native runners. [Surefire XML format](https://maven.apache.org/surefire/maven-surefire-common/apidocs/org/apache/maven/plugin/surefire/report/StatelessXmlReporter.html) · [Katalon reports](https://docs.katalon.com/docs/execute/execute-tests-with-katalon-studio/execute-tests-with-katalon-studio-overview/)
 
+### Run the native Selenium smoke check
+
+With Node dependencies installed and a Python environment active, run:
+
+```text
+python -m pip install -r tests/selenium/requirements.txt
+npm run selenium:verify
+```
+
+The check starts the synthetic checkout on loopback and uses real WebDriver sessions. It expects two passing tests on baseline and one missing-locator failure under UI drift. It imports both pytest JUnit reports through the release gate and verifies their fingerprints and decisions. The outer command passes when both expected outcomes are reproduced. Reports are stored under `artifacts/imports/selenium/` and `artifacts/reports/`. Jira and Katalon accounts are unnecessary.
+
+The smoke check defaults to Edge on Windows and Chrome on other platforms. Set `HEALSPEC_SELENIUM_BROWSER` to select either browser, and set `HEALSPEC_SELENIUM_PYTHON` to select a Python executable. Selenium Manager can obtain a matching driver on first use. Set `HEALSPEC_SELENIUM_DRIVER` or `HEALSPEC_SELENIUM_BINARY` to use a local installation. Use `npm run task -- --task native-selenium --check selenium-live` with the applicable provenance options to journal the run. [Selenium Manager](https://www.selenium.dev/documentation/selenium_manager/) · [pytest JUnit XML](https://docs.pytest.org/en/stable/how-to/output.html#creating-junitxml-format-files)
+
 ## Review saved releases
 
 ```text

@@ -10,3 +10,4 @@
 - [x] Phase 7 — Synthetic Jira previews and duplicate prevention
 - [x] Phase 8 — Offline PDF and Excel evidence retrieval
 - [x] Phase 9 — Controlled discovery, external test evidence, multilingual help and approved delivery
+- [x] Phase 10 — Native Selenium browser verification and JUnit import

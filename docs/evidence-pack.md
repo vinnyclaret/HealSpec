@@ -1,5 +1,18 @@
 # HealSpec verification
 
+## Native Selenium and JUnit verification
+
+Codex used `gpt-6.2-sol` with High reasoning, verified for turn `01a2c16c-3d9e-75d0-9be0-3e09b2ad22d2`. This task began at `93f13d8`. The [task record](../harness/tasks/6a998a3b-9bd9-4d34-9868-16f80d5b99b7-complete.json) captures `node scripts/selenium-demo.mjs` and its exit code 0.
+
+On Windows, Selenium 4.44.0 drove headless Edge 159.0.4402.78 against the synthetic checkout. pytest 9.0.2 generated both JUnit reports. The smoke check imported each through `gate --offline --runner selenium --junit FILE`, adding `--scenario DRIFT_UI` for the drift run. Jira and Katalon credentials were unnecessary.
+
+| Scenario | Browser result | pytest exit | HealSpec result | Gate exit | Release run ID |
+| --- | --- | --- | --- | --- | --- |
+| Baseline | 2 passed | 0 | GO at 100/100 | 0 | `fda2ad3a-bc7b-4525-b65e-77c3afd97e63` |
+| UI drift | 1 passed, 1 failed with `NoSuchElementException` | 1 | NO-GO at 90/100 with `EXTERNAL_TEST_FAILURE` | 1 | `35d47a67-9d26-4447-b38e-6097da42bdbb` |
+
+The imported SHA-256 values matched the original XML. Baseline was `fb68314123f587739425151827ff9f09e4eae8d45490939a636bdc55437008ce` and drift was `20821458d05ef3d8212a14f522d2cffd7405e00b6e3522039393b2e61b28ffed`. The drift report records one locator signal and no repair. Raw reports remain in the local ignored artifacts directory because browser diagnostics can contain hostnames and machine paths.
+
 ## Roadmap workflows
 
 This task used `gpt-6.2-sol` with High reasoning, verified from Codex metadata for turn `01a2c15b-14fc-7841-b688-aa63a246a0ff`. It began at revision `b479f92`.

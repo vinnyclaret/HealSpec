@@ -14,3 +14,4 @@ The create-only JSON events in `harness/build/` record the start and completion 
 | 7 | Synthetic Jira preview CLI verified with retry and concurrent duplicate prevention, scope separation and rejected delivery flags; 15 local tests passed |
 | 8 | Offline PDF page and Excel cell citations verified in release JSON and HTML; 16 local tests passed |
 | 9 | Approved-path discovery, JUnit gate imports, release history, multilingual help, scenario links and synthetic delivery verification; 21 local tests passed |
+| 10 | Native Selenium Edge baseline passed and locator drift failed as expected; both generated JUnit reports imported into the release gate |

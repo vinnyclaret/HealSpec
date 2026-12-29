@@ -1,0 +1,5 @@
+{
+  "phase": 10,
+  "event": "start",
+  "evidence": "Native Selenium browser, pytest JUnit XML, and HealSpec import; gpt-6.2-sol high."
+}

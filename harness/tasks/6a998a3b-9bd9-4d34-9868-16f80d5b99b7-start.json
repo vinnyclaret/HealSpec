@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "6a998a3b-9bd9-4d34-9868-16f80d5b99b7",
+  "task": "native-selenium",
+  "check": "selenium-live",
+  "model": "gpt-6.2-sol",
+  "reasoning": "high",
+  "provenance": {
+    "source": "codex-turn:01a2c16c-3d9e-75d0-9be0-3e09b2ad22d2",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "93f13d87a71b71b3d1c9d1d5139c7d0f0733f2ea",
+  "dirty": true,
+  "sourceSha256": "f5147e9281b46cf8c3a43c424d59922a601238abf21befeb33771cd82e489d02",
+  "node": "v22.23.1",
+  "event": "start",
+  "time": "2026-12-29T10:52:19.182Z",
+  "commands": [
+    [
+      "node",
+      "scripts/selenium-demo.mjs"
+    ]
+  ]
+}

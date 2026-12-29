@@ -1,0 +1,5 @@
+{
+  "phase": 10,
+  "event": "complete",
+  "evidence": "Native Selenium 4.44.0 in Edge 159.0.4402.78; pytest and gate exits 0 for baseline and 1 for UI drift; both JUnit fingerprints verified"
+}

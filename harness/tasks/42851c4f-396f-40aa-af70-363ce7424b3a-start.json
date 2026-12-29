@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "42851c4f-396f-40aa-af70-363ce7424b3a",
+  "task": "native-selenium",
+  "check": "harness",
+  "model": "gpt-6.2-sol",
+  "reasoning": "high",
+  "provenance": {
+    "source": "codex-turn:01a2c16c-3d9e-75d0-9be0-3e09b2ad22d2",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "93f13d87a71b71b3d1c9d1d5139c7d0f0733f2ea",
+  "dirty": true,
+  "sourceSha256": "eeb8fcff88cbdd583df0b171c74039ed6768dce1b6fec3407f27c536c0533efc",
+  "node": "v22.23.1",
+  "event": "start",
+  "time": "2026-12-29T10:53:13.428Z",
+  "commands": [
+    [
+      "node",
+      "scripts/check-harness.mjs"
+    ]
+  ]
+}
