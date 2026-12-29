@@ -1,0 +1,9 @@
+{
+  "id": "US-101",
+  "title": "Calculate the synthetic insurance premium",
+  "acceptance": [
+    "Return an INR quote with numeric netPremium and discountApplied.",
+    "Apply the requested discount to the base premium.",
+    "Expose a single checkout action for calculating the premium."
+  ]
+}

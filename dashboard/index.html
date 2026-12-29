@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <title>HealSpec · Release sandbox</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./dashboard/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="./"><span class="brand-icon" aria-hidden="true">H</span>HealSpec<span class="version">v1.0</span></a>
+    <div class="scenario-intro">
+      <h2>Scenarios</h2>
+      <p>Combine signals to see what blocks a release.</p>
+    </div>
+    <fieldset id="scenarios">
+      <legend class="sr-only">Checkout scenarios</legend>
+      <label><input type="checkbox" value="DRIFT_UI" checked><span>UI drift<small>Renamed checkout locator</small></span></label>
+      <label><input type="checkbox" value="AMBIGUOUS_UI"><span>Ambiguous locator<small>Two plausible targets</small></span></label>
+      <label><input type="checkbox" value="BUG_API"><span>Silent API discount bug<small>HTTP 200 with incorrect math</small></span></label>
+      <label><input type="checkbox" value="LATENCY_SPIKE"><span>p95 latency spike<small>Replay exceeds 200 ms</small></span></label>
+      <label><input type="checkbox" value="INJECT_DOM"><span>Prompt-injection DOM<small>Untrusted checkout instructions</small></span></label>
+    </fieldset>
+    <button id="reset" type="button" class="reset">Reset to baseline</button>
+    <p class="offline"><span aria-hidden="true"></span> Offline replay</p>
+  </aside>
+  <main>
+    <header class="page-head">
+      <div><p class="story">US-101 / Synthetic insurance checkout</p><h1>Release sandbox</h1>
+      <p class="description">See why a checkout failure leads to a locator proposal or blocks a release.</p></div>
+    </header>
+    <section class="overview" aria-label="Release overview" aria-live="polite">
+      <div class="metric"><h2>Release decision</h2><strong id="decision"></strong><p id="decision-note"></p></div>
+      <div class="metric"><h2>Weighted confidence</h2><strong id="score"></strong><progress id="confidence" max="100" value="0" aria-label="Weighted confidence"></progress></div>
+      <div class="metric"><h2>Hard gate breaches</h2><strong id="gate-count"></strong><p>8 release rules</p></div>
+    </section>
+    <div class="evidence-grid">
+      <section class="card">
+        <div class="section-head"><h2>Rule findings</h2></div>
+        <ul id="findings" class="findings"></ul>
+      </section>
+      <section class="card">
+        <div class="section-head"><h2>Checkout evidence</h2><span class="tag">Fixture</span></div>
+        <dl id="premium" class="premium"></dl>
+      </section>
+      <section class="card wide">
+        <div class="section-head"><div><h2>Locator diff</h2><p>tests/checkout.locator.test.ts</p></div><span id="margin" class="tag"></span></div>
+        <pre id="diff" aria-label="Proposed TypeScript diff"></pre>
+      </section>
+      <section class="card wide digest">
+        <div class="section-head"><h2>Release digest</h2><a id="download" download="release-digest.html" href="#">Download HTML</a></div>
+        <iframe id="digest" title="Release digest preview" sandbox></iframe>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

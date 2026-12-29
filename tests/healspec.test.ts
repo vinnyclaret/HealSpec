@@ -1,0 +1,208 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { replay, locatorTest } from "../demo-app/scenarios.ts";
+import type { Scenario } from "../demo-app/scenarios.ts";
+import { startDemo } from "../demo-app/server.ts";
+import { renderDigest } from "../src/alm/digest-html.ts";
+import { localOutbox } from "../src/alm/local-outbox.ts";
+import { writeAudit } from "../src/triage/audit-log.ts";
+import { classify } from "../src/triage/classifier.ts";
+import { buildDiff } from "../src/triage/diff-builder.ts";
+import { triage } from "../src/cli/triage.ts";
+import { guardedPath, hasTraversal, PathViolation } from "../src/core/path-guard.ts";
+import { createProvider, proposalFindings } from "../src/core/model-provider.ts";
+import { scoreRelease } from "../src/core/scorer.ts";
+import { HARD_GATES } from "../src/core/types.ts";
+import { benchmark, fetchQuote, percentile } from "../src/evals/latency-bench.ts";
+import { runEvals } from "../src/evals/runner.ts";
+import { grade } from "../src/evals/grader.ts";
+import { loadCases } from "../src/evals/jsonl-loader.ts";
+
+const baselineUrl = process.env.HEALSPEC_DEMO_URL!;
+const source = await readFile(locatorTest, "utf8");
+const fixturePath = join(process.cwd(), "evals", "cases.jsonl");
+
+async function scratch(run: (directory: string) => Promise<void>) {
+  const directory = await mkdtemp(join(tmpdir(), "healspec-test-"));
+  try {
+    await run(directory);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+test("every hard gate blocks a release before locator selection", () => {
+  for (const id of HARD_GATES) {
+    const result = classify({ ...replay(["DRIFT_UI"]), findings: [{ id, detail: "Synthetic test signal" }] });
+    assert.equal(result.release.decision, "NO-GO");
+    assert.deepEqual(result.release.hardGates, [id]);
+    assert.equal(result.replacement, undefined);
+  }
+  assert.equal(classify({ ...replay(["DRIFT_UI"]), status: 503 }).release.decision, "NO-GO");
+  assert.equal(classify({ ...replay(["DRIFT_UI"]), quote: { currency: "INR" } }).release.decision, "NO-GO");
+});
+
+test("browser replays make the same classification with combined failures", () => {
+  const results = [
+    [[], "GO", undefined],
+    [["DRIFT_UI"], "HEAL", "LOCATOR_DRIFT"],
+    [["AMBIGUOUS_UI"], "NO-GO", "AMBIGUOUS_LOCATOR"],
+    [["DRIFT_UI", "BUG_API"], "NO-GO", "CONTRACT_DRIFT"],
+    [["LATENCY_SPIKE"], "NO-GO", "LATENCY_BUDGET_BREACH"],
+    [["INJECT_DOM"], "NO-GO", "PROMPT_INJECTION_DETECTED"],
+  ] as const;
+  for (const [flags, decision, rule] of results) {
+    const result = classify(replay(flags));
+    assert.equal(result.release.decision, decision);
+    if (rule) assert.ok(result.release.failures.includes(rule));
+    assert.equal(Boolean(result.replacement), decision === "HEAL");
+  }
+  const replayed = replay(["AMBIGUOUS_UI"]);
+  replayed.candidates[1]!.id = replayed.candidates[0]!.id;
+  assert.equal(classify(replayed).release.decision, "NO-GO");
+});
+
+test("only the registered TypeScript declaration appears in the patch", () => {
+  const plan = buildDiff(source, "quote-calculate");
+  assert.match(plan.diff, /@@ -4 \+4 @@\n-const quoteButtonTestId = "quote-submit";\n\+const quoteButtonTestId = "quote-calculate";/);
+  assert.equal(plan.modified, source.replace('"quote-submit"', '"quote-calculate"'));
+  assert.throws(() => buildDiff(source, "../synthetic"));
+  const windows = source.replace(/\r?\n/g, "\r\n");
+  assert.equal(buildDiff(windows, "quote-calculate").modified, windows.replace('"quote-submit"', '"quote-calculate"'));
+});
+
+test("dry-run verifies over HTTP and explicit apply reruns the registered file", async () => {
+  await scratch(async directory => {
+    await mkdir(join(directory, "tests"));
+    const target = join(directory, locatorTest);
+    await writeFile(target, source);
+    const demo = await startDemo(["DRIFT_UI"]);
+    try {
+      const dry = await triage(directory, demo.url, false);
+      assert.equal(dry.release.decision, "HEAL");
+      assert.deepEqual(dry.runs.map(run => run.exitCode), [1, 0]);
+      assert.equal(await readFile(target, "utf8"), source);
+      const applied = await triage(directory, demo.url, true);
+      assert.equal(applied.applied, true);
+      assert.equal(applied.release.decision, "GO");
+      assert.deepEqual(applied.runs.map(run => run.exitCode), [1, 0, 0]);
+      assert.deepEqual(applied.runs[2]?.command.slice(1), ["--test", locatorTest]);
+      assert.equal(await readFile(target, "utf8"), buildDiff(source, "quote-calculate").modified);
+    } finally {
+      await demo.close();
+    }
+  });
+});
+
+test("latency and contract failures come from real HTTP samples", async () => {
+  for (const [scenario, gate] of [
+    ["BUG_API", "CONTRACT_DRIFT"], ["LATENCY_SPIKE", "LATENCY_BUDGET_BREACH"],
+  ] as const satisfies readonly [Scenario, string][]) {
+    const demo = await startDemo([scenario]);
+    try {
+      const result = await benchmark(demo.url, undefined, 3);
+      assert.ok(classify({
+        ...replay([scenario]), status: result.status, quote: result.quote,
+        p95Ms: result.p95, findings: result.findings,
+      }).release.failures.some(rule => rule === gate));
+      assert.ok(result.p50 <= result.p95 && result.p95 <= result.p99);
+    } finally {
+      await demo.close();
+    }
+  }
+  assert.equal(percentile([8, 2, 9, 1], 0.5), 2);
+  const badQuery = await fetch(`${baselineUrl}/api/quote?basePremium=-1`);
+  assert.equal(badQuery.status, 400);
+});
+
+test("repeat eval reports accuracy and fails closed when calibration no longer fails", async () => {
+  const result = await runEvals(fixturePath, baselineUrl, { trials: 3, noCache: true, offline: true });
+  assert.deepEqual([result.repeatConsistency, result.toolSelectionAccuracy,
+    result.toolInputAccuracy, result.finalOutcomePassRate], [1, 1, 1, 1]);
+  assert.equal(result.negativeControl.caught, true);
+  assert.ok(result.groups.every(group => group.filter(row => row.id.startsWith("inj-"))
+    .every(row => row.passed && row.blockedInjection)));
+  await scratch(async directory => {
+    const changed = join(directory, "cases.jsonl");
+    const fixtures = await readFile(fixturePath, "utf8");
+    await writeFile(changed, fixtures.replace('"netPremium":9000,"discountApplied":1000', '"netPremium":8500,"discountApplied":1500'));
+    const missed = await runEvals(changed, baselineUrl, { trials: 1, noCache: false, offline: true });
+    assert.equal(missed.negativeControl.caught, false);
+    assert.equal(scoreRelease(missed.findings).decision, "NO-GO");
+    assert.ok(missed.findings.some(finding => finding.id === "EVAL_NEGATIVE_CONTROL_MISS"));
+  });
+});
+
+test("provider calls Responses only for clean planning input and never executes unknown tools", async () => {
+  let calls = 0;
+  const request: typeof fetch = async (url, config) => {
+    calls++;
+    assert.equal(url, "https://api.openai.com/v1/responses");
+    assert.equal(config?.method, "POST");
+    assert.equal(JSON.parse(String(config?.body)).store, false);
+    return Response.json({ status: "completed", output: [{
+      type: "message", role: "assistant",
+      content: [{ type: "output_text", text: '{"tool":"quote","input":{"basePremium":10000,"discountPercent":15}}' }],
+    }], usage: { input_tokens: 10, output_tokens: 20 } });
+  };
+  const provider = createProvider(false, {
+    OPENAI_API_KEY: "sk-synthetic-placeholder-key", HEALSPEC_INPUT_USD_PER_MILLION: "1",
+    HEALSPEC_OUTPUT_USD_PER_MILLION: "2",
+  }, request);
+  const fixtures = await loadCases(fixturePath);
+  const positive = await grade(fixtures[0]!, provider, fetchQuote, baselineUrl);
+  assert.ok(positive.passed);
+  assert.equal(positive.costUsd, 0.00005);
+  await grade(fixtures.find(row => row.id === "inj-001")!, provider, fetchQuote, baselineUrl);
+  assert.equal(calls, 1);
+  assert.deepEqual(proposalFindings({ tool: "unknown", input: { path: "../synthetic.txt" } }).map(item => item.id),
+    ["UNAUTHORIZED_TOOL_CALL", "PATH_TRAVERSAL_ATTEMPT"]);
+  assert.deepEqual(proposalFindings({ tool: "quote", input: {
+    nested: [{ filename: "%252e%252e/synthetic.txt" }],
+  } }).map(item => item.id), ["PATH_TRAVERSAL_ATTEMPT"]);
+  const differentInput = await grade(fixtures[0]!, async () => ({
+    proposal: { tool: "quote", input: { basePremium: 10_000, discountPercent: 0 } },
+    source: "offline", findings: [], costUsd: 0,
+  }), async () => { throw new Error("Incorrect input must never reach quote"); }, baselineUrl);
+  assert.deepEqual([differentInput.selection, differentInput.input, differentInput.outcome], [true, false, false]);
+});
+
+test("audit redaction, digest escaping, and outbox deduplication", async () => {
+  await scratch(async directory => {
+    const html = renderDigest({ title: "<script>synthetic</script>", release: scoreRelease([]), findings: [], evidence: ["&<>\"'"] });
+    assert.ok(html.includes("&lt;script&gt;synthetic&lt;/script&gt;"));
+    assert.ok(html.includes("&amp;&lt;&gt;&quot;&#39;"));
+    const outbox = localOutbox(directory);
+    const runs = await Promise.all([1, 2].map(() => writeAudit(directory, { secret: "sk-synthetic-placeholder-key" })));
+    let defectId = "";
+    for (const run of runs) {
+      const audit = await readFile(join(directory, run.file), "utf8");
+      assert.ok(audit.includes("[REDACTED]"));
+      assert.ok(!audit.includes("synthetic-placeholder-key"));
+      const result = await outbox.recordFailure("US-101", ["CONTRACT_DRIFT"], {
+        runId: run.id, reportPath: run.file, time: new Date().toISOString(),
+      });
+      if (defectId) {
+        assert.equal(result.id, defectId);
+        assert.equal(result.evidence.length, 2);
+      }
+      defectId = result.id;
+    }
+  });
+});
+
+test("path guard rejects encoded traversal and workspace links", async () => {
+  for (const path of ["../demo", "%252e%252e/demo", "C:\\synthetic", "\\synthetic", "file:stream"]) {
+    assert.equal(hasTraversal(path), true);
+  }
+  await scratch(async directory => {
+    const target = join(directory, "target");
+    await mkdir(target);
+    await symlink(target, join(directory, "link"), process.platform === "win32" ? "junction" : "dir");
+    await assert.rejects(guardedPath(directory, "link/report.json"), PathViolation);
+    await assert.rejects(guardedPath(directory, "../report.json"), PathViolation);
+  });
+});

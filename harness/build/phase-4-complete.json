@@ -1,0 +1,5 @@
+{
+  "phase": 4,
+  "event": "complete",
+  "evidence": "Static output builds and headless Edge exercises all five scenarios."
+}

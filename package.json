@@ -1,0 +1,23 @@
+{
+  "name": "healspec",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18 <23" },
+  "scripts": {
+    "build": "tsc && node scripts/build-dashboard.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs",
+    "start": "node src/cli/index.ts",
+    "demo": "node src/cli/index.ts demo",
+    "triage": "node src/cli/index.ts triage",
+    "eval": "node src/cli/index.ts eval",
+    "gate": "node src/cli/index.ts gate",
+    "dashboard": "npm run build && node scripts/serve-dashboard.mjs",
+    "check:harness": "node scripts/check-harness.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.3"
+  }
+}

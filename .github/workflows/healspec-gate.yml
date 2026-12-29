@@ -1,0 +1,41 @@
+name: HealSpec gate
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run check:harness
+      - if: github.event_name == 'pull_request'
+        env:
+          HEALSPEC_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/check-harness.mjs --against "${{ env.HEALSPEC_BASE_SHA }}"
+      - run: npm run build
+        id: build
+      - run: npm test
+      - name: Deterministic release gate and Markdown summary
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run gate -- --offline --trials 3 --no-cache
+      - name: Upload release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: healspec-evidence-${{ runner.os }}
+          path: artifacts/
+          if-no-files-found: ignore

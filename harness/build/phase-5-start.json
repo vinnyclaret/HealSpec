@@ -1,0 +1,5 @@
+{
+  "phase": 5,
+  "event": "start",
+  "evidence": "Run final gate, CLI artifact and integration checks."
+}

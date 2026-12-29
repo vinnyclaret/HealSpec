@@ -1,0 +1,99 @@
+import { originalLocator, replay, scenarios } from "../demo-app/scenarios.ts";
+import type { Scenario } from "../demo-app/scenarios.ts";
+import { renderDigest } from "../src/alm/digest-html.ts";
+import { isRecord } from "../src/core/types.ts";
+import { classify } from "../src/triage/classifier.ts";
+import { buildDiff } from "../src/triage/diff-builder.ts";
+
+const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const toggles = [...document.querySelectorAll<HTMLInputElement>("#scenarios input")];
+const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+let digestUrl: string | undefined;
+let testSource = "";
+
+function draw() {
+  const flags = toggles.filter(toggle => toggle.checked).map(toggle => toggle.value)
+    .filter((flag): flag is Scenario => scenarios.some(scenario => scenario === flag));
+  const observation = replay(flags);
+  const result = classify(observation);
+  const { decision, confidence, hardGates } = result.release;
+  element("decision").textContent = decision;
+  element("decision").dataset.state = decision;
+  element("decision-note").textContent = decision === "HEAL" ? "Locator proposal available" :
+    decision === "NO-GO" ? "Release blocked" : "All replay checks passed";
+  element("score").textContent = `${confidence} / 100`;
+  element<HTMLProgressElement>("confidence").value = confidence;
+  element("gate-count").textContent = String(hardGates.length);
+  element("margin").textContent = result.margin === undefined ? "No competing candidate" :
+    `Margin ${result.margin.toFixed(2)} · minimum 0.15`;
+
+  const findings = result.findings.map(finding => {
+    const item = document.createElement("li");
+    const code = document.createElement("code");
+    code.textContent = finding.id;
+    item.append(code, document.createTextNode(finding.detail));
+    return item;
+  });
+  if (!findings.length) {
+    const item = document.createElement("li");
+    item.textContent = "All replay rules passed.";
+    findings.push(item);
+  }
+  element("findings").replaceChildren(...findings);
+
+  const quote = isRecord(observation.quote) ? observation.quote : {};
+  const details = [
+    ["HTTP status", String(observation.status)],
+    ["Net premium", money.format(Number(quote.netPremium))],
+    ["Discount applied", money.format(Number(quote.discountApplied))],
+    ["p95 latency · replay", `${observation.p95Ms} ms`],
+    ["Registered test ID", originalLocator],
+  ];
+  element("premium").replaceChildren(...details.flatMap(([label, value]) => {
+    const term = document.createElement("dt");
+    term.textContent = label!;
+    const definition = document.createElement("dd");
+    definition.textContent = value!;
+    return [term, definition];
+  }));
+
+  const diff = result.replacement && testSource ? buildDiff(testSource, result.replacement).diff : "";
+  const viewer = element("diff");
+  viewer.replaceChildren();
+  if (diff) {
+    for (const line of diff.trimEnd().split("\n")) {
+      const row = document.createElement("span");
+      row.textContent = line;
+      if (/^\+(?!\+\+)/.test(line)) row.className = "add";
+      if (/^-(?!--)/.test(line)) row.className = "remove";
+      viewer.append(row);
+    }
+  } else {
+    viewer.textContent = result.replacement ? "Loading registered locator test…" : "No locator change proposed.";
+  }
+  const digest = renderDigest({
+    title: "Synthetic insurance checkout", release: result.release, findings: result.findings,
+    evidence: [`Browser replay · ${flags.join(", ") || "BASELINE"}`,
+      `HTTP ${observation.status} · replay p95 ${observation.p95Ms} ms`,
+      diff ? "Locator proposal generated. The CLI provides the real HTTP test run." : "No patch generated."],
+  });
+  element<HTMLIFrameElement>("digest").srcdoc = digest;
+  if (digestUrl) URL.revokeObjectURL(digestUrl);
+  digestUrl = URL.createObjectURL(new Blob([digest], { type: "text/html" }));
+  element<HTMLAnchorElement>("download").href = digestUrl;
+}
+
+element("scenarios").addEventListener("change", draw);
+element("reset").addEventListener("click", () => {
+  for (const toggle of toggles) toggle.checked = false;
+  draw();
+});
+draw();
+try {
+  const response = await fetch(new URL("../checkout.locator.txt", import.meta.url));
+  if (!response.ok) throw new Error("Missing test fixture");
+  testSource = await response.text();
+  draw();
+} catch {
+  element("diff").textContent = "The registered locator test could not be loaded.";
+}

@@ -1,0 +1,8 @@
+# Build phases
+
+- [x] Phase 0 — Repository, runtime and build harness
+- [x] Phase 1 — Synthetic checkout, classifier and release scorer
+- [x] Phase 2 — Real HTTP evals, calibration and provider
+- [x] Phase 3 — CLI verification, ALM outbox and release digest
+- [x] Phase 4 — Static browser sandbox and CI workflows
+- [x] Phase 5 — End-to-end verification and evidence

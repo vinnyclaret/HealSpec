@@ -1,0 +1,5 @@
+{
+  "phase": 5,
+  "event": "complete",
+  "evidence": "Windows build and 10 tests, offline release gate, isolated CLI apply and refusal, seven Promptfoo assertions, headless Edge and workflow parsing passed."
+}

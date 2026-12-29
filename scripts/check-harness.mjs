@@ -1,0 +1,51 @@
+import { readFile, readdir, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+
+const folder = new URL("../harness/build/", import.meta.url);
+const plans = new URL("../PLANS.md", import.meta.url);
+const files = await readdir(folder);
+const events = new Map();
+for (const file of files) {
+  const name = /^phase-([0-5])-(start|complete)\.json$/.exec(file);
+  if (!name) throw new Error(`Invalid harness record name: ${file}`);
+  const data = JSON.parse(await readFile(new URL(file, folder), "utf8"));
+  if (data.phase !== Number(name[1]) || data.event !== name[2] ||
+      typeof data.evidence !== "string" || !data.evidence.trim()) {
+    throw new Error(`Invalid harness record: ${file}`);
+  }
+  events.set(`${data.phase}:${data.event}`, data);
+}
+
+const [operation, number, ...words] = process.argv.slice(2);
+if (operation === "--against") {
+  if (!/^[0-9a-f]{40}$/u.test(number ?? "") || words.length) throw new Error("Expected the base commit SHA");
+  const changed = execFileSync("git", [
+    "diff", "--name-only", "--no-renames", "--diff-filter=CDMRTUXB",
+    number, "HEAD", "--", "harness/build/",
+  ], { encoding: "utf8", cwd: new URL("../", folder) });
+  if (changed.trim()) throw new Error("Existing build records may only be extended by adding new event files");
+} else if (operation) {
+  if (!["start", "complete"].includes(operation) || !/^[0-5]$/.test(number ?? "") || !words.join(" ").trim()) {
+    throw new Error("Usage: npm run check:harness -- start|complete PHASE EVIDENCE");
+  }
+  const phase = Number(number);
+  if (operation === "complete" && !events.has(`${phase}:start`)) throw new Error("Start the phase first");
+  if (phase > 0 && !events.has(`${phase - 1}:complete`)) throw new Error("Complete the preceding phase first");
+  const data = { phase, event: operation, evidence: words.join(" ").trim() };
+  const name = `phase-${phase}-${operation}.json`;
+  await writeFile(new URL(name, folder), JSON.stringify(data, null, 2) + "\n", { flag: "wx" });
+  events.set(`${phase}:${operation}`, data);
+}
+
+const markdown = await readFile(plans, "utf8");
+const rows = [...markdown.matchAll(/^- \[([ xX])\] Phase ([0-5])\b/gm)];
+if (rows.length !== 6 || new Set(rows.map(row => row[2])).size !== 6) throw new Error("PLANS.md must track each phase once");
+for (let phase = 0; phase <= 5; phase++) {
+  const row = rows.find(candidate => Number(candidate[2]) === phase);
+  const started = events.has(`${phase}:start`);
+  const completed = events.has(`${phase}:complete`);
+  if (started && phase > 0 && !events.has(`${phase - 1}:complete`)) throw new Error(`Phase ${phase} started out of order`);
+  if ((completed || row[1].toLowerCase() === "x") && !started) throw new Error(`Phase ${phase} was never started`);
+  if (row[1].toLowerCase() === "x" && !completed) throw new Error(`Phase ${phase} has no completion evidence`);
+}
+console.log(`Harness checked ${events.size} immutable-by-command phase records.`);

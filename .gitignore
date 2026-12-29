@@ -1,0 +1,7 @@
+node_modules/
+dist/
+artifacts/
+promptfooconfig.yaml
+tests/.healspec-apply.lock
+.env
+.env.*

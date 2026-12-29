@@ -1,0 +1,5 @@
+{
+  "phase": 3,
+  "event": "complete",
+  "evidence": "Dry run, isolated apply and evidence deduplication tests pass."
+}

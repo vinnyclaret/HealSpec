@@ -1,0 +1,5 @@
+{
+  "phase": 2,
+  "event": "start",
+  "evidence": "Implement isolated evals, calibration and the Responses planner."
+}
