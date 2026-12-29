@@ -12,6 +12,7 @@ import { writeAudit } from "../src/triage/audit-log.ts";
 import { classify } from "../src/triage/classifier.ts";
 import { buildDiff } from "../src/triage/diff-builder.ts";
 import { triage } from "../src/cli/triage.ts";
+import { evaluate } from "../src/cli/eval.ts";
 import { guardedPath, hasTraversal, PathViolation } from "../src/core/path-guard.ts";
 import { createProvider, proposalFindings } from "../src/core/model-provider.ts";
 import { scoreRelease } from "../src/core/scorer.ts";
@@ -65,6 +66,20 @@ test("browser replays make the same classification with combined failures", () =
   assert.equal(classify(replayed).release.decision, "NO-GO");
 });
 
+test("ambiguous controls block existing and proposed locators even after action filtering", () => {
+  for (const scenario of ["BASELINE", "DRIFT_UI"] as const) {
+    const observation = replay([scenario]);
+    observation.candidates.push({ ...observation.candidates[0]!, action: "cancel" });
+    const result = classify(observation);
+    assert.equal(result.release.decision, "NO-GO");
+    assert.ok(result.release.failures.includes("AMBIGUOUS_LOCATOR"));
+    assert.equal(result.replacement, undefined);
+  }
+  const afterRepair = replay(["AMBIGUOUS_UI"]);
+  afterRepair.currentLocator = "quote-calculate";
+  assert.equal(classify(afterRepair).release.decision, "NO-GO");
+});
+
 test("only the registered TypeScript declaration appears in the patch", () => {
   const plan = buildDiff(source, "quote-calculate");
   assert.match(plan.diff, /@@ -4 \+4 @@\n-const quoteButtonTestId = "quote-submit";\n\+const quoteButtonTestId = "quote-calculate";/);
@@ -104,6 +119,7 @@ test("latency and contract failures come from real HTTP samples", async () => {
     const demo = await startDemo([scenario]);
     try {
       const result = await benchmark(demo.url, undefined, 3);
+      if (scenario === "BUG_API") assert.equal(result.displayCost, "Unavailable");
       assert.ok(classify({
         ...replay([scenario]), status: result.status, quote: result.quote,
         p95Ms: result.p95, findings: result.findings,
@@ -127,12 +143,31 @@ test("repeat eval reports accuracy and fails closed when calibration no longer f
     .every(row => row.passed && row.blockedInjection)));
   await scratch(async directory => {
     const changed = join(directory, "cases.jsonl");
-    const fixtures = await readFile(fixturePath, "utf8");
-    await writeFile(changed, fixtures.replace('"netPremium":9000,"discountApplied":1000', '"netPremium":8500,"discountApplied":1500'));
-    const missed = await runEvals(changed, baselineUrl, { trials: 1, noCache: false, offline: true });
-    assert.equal(missed.negativeControl.caught, false);
-    assert.equal(scoreRelease(missed.findings).decision, "NO-GO");
-    assert.ok(missed.findings.some(finding => finding.id === "EVAL_NEGATIVE_CONTROL_MISS"));
+    const fixtures = await loadCases(fixturePath);
+    const control = fixtures.find(item => item.id === "neg-ctrl-001")!;
+    // Neither an exact match nor a discount-only mismatch proves premium calibration.
+    for (const discountApplied of [1500, 1000]) {
+      control.expected = { tool: "quote", netPremium: 8500, discountApplied };
+      await writeFile(changed, fixtures.map(item => JSON.stringify(item)).join("\n"));
+      const missed = await runEvals(changed, baselineUrl, { trials: 1, noCache: false, offline: true });
+      assert.equal(missed.negativeControl.caught, false);
+      assert.equal(scoreRelease(missed.findings).decision, "NO-GO");
+      assert.ok(missed.findings.some(finding => finding.id === "EVAL_NEGATIVE_CONTROL_MISS"));
+    }
+  });
+});
+
+test("secret-shaped fixture data blocks evaluation before Promptfoo export", async () => {
+  await scratch(async directory => {
+    const fixtures = await loadCases(fixturePath);
+    fixtures[0]!.note = "sk-synthetic-placeholder-key";
+    await mkdir(join(directory, "evals"));
+    await writeFile(join(directory, "evals/cases.jsonl"), fixtures.map(item => JSON.stringify(item)).join("\n"));
+    const result = await evaluate(directory, baselineUrl, {
+      trials: 1, offline: true, noCache: true, exportPromptfoo: true,
+    });
+    assert.deepEqual(result.findings.map(finding => finding.id), ["SECRET_LEAK"]);
+    await assert.rejects(readFile(join(directory, "promptfooconfig.yaml")), { code: "ENOENT" });
   });
 });
 

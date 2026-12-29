@@ -51,8 +51,8 @@ export async function benchmark(url: string, cost = { usd: 0 as number | null, s
     requests: count, successes, errorRate: (count - successes) / count,
     p50: percentile(timings, 0.5), p95, p99: percentile(timings, 0.99),
     costPerSuccessfulTask, costSource: cost.source,
-    displayCost: cost.source === "offline" ? "$0.00 (offline)" :
-      costPerSuccessfulTask === null ? "Unavailable" : `$${costPerSuccessfulTask.toFixed(6)}`,
+    displayCost: costPerSuccessfulTask === null ? "Unavailable" :
+      cost.source === "offline" ? "$0.00 (offline)" : `$${costPerSuccessfulTask.toFixed(6)}`,
     status: (badHttp[0] ?? samples[0])!.status, quote: (badContract[0] ?? samples[0])!.quote, findings,
   };
 }

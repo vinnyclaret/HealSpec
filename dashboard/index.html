@@ -33,7 +33,15 @@
     </header>
     <section class="overview" aria-label="Release overview" aria-live="polite">
       <div class="metric"><h2>Release decision</h2><strong id="decision"></strong><p id="decision-note"></p></div>
-      <div class="metric"><h2>Weighted confidence</h2><strong id="score"></strong><progress id="confidence" max="100" value="0" aria-label="Weighted confidence"></progress></div>
+      <div class="metric">
+        <h2>Weighted confidence</h2>
+        <strong id="score"></strong>
+        <progress id="confidence" max="100" value="0" aria-label="Weighted confidence"></progress>
+        <details>
+          <summary>Score breakdown</summary>
+          <dl id="breakdown"></dl>
+        </details>
+      </div>
       <div class="metric"><h2>Hard gate breaches</h2><strong id="gate-count"></strong><p>8 release rules</p></div>
     </section>
     <div class="evidence-grid">

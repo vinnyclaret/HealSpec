@@ -39,9 +39,7 @@ export async function runEvals(path: string, url: string, options: {
   }
   const regular = groups.flat().filter(row => row.id !== "neg-ctrl-001");
   const negative = groups.flat().filter(row => row.id === "neg-ctrl-001");
-  const negativeCaught = negative.length === options.trials && negative.every(row =>
-    row.selection && row.input && !row.outcome && !row.passed && row.findings.length === 0 &&
-    row.observedQuote?.netPremium === 8500 && row.observedQuote?.discountApplied === 1500);
+  const negativeCaught = negative.length === options.trials && negative.every(row => row.calibrationCaught);
   const findings: Finding[] = groups.flat().flatMap(row => row.findings);
   if (!negativeCaught) findings.push({
     id: "EVAL_NEGATIVE_CONTROL_MISS", detail: "The calibration case did not fail specifically on the deliberately wrong expected premium.",

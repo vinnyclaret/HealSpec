@@ -2,7 +2,7 @@ import { guardedPath, PathViolation } from "../core/path-guard.ts";
 import type { Finding } from "../core/types.ts";
 import { runEvals } from "../evals/runner.ts";
 import { exportPromptfoo } from "../evals/promptfoo-export.ts";
-import { loadCases } from "../evals/jsonl-loader.ts";
+import { loadCases, SecretFixtureError } from "../evals/jsonl-loader.ts";
 
 export async function evaluate(root: string, url: string, options: {
   trials: number; noCache: boolean; offline: boolean; exportPromptfoo: boolean;
@@ -13,6 +13,10 @@ export async function evaluate(root: string, url: string, options: {
     if (options.exportPromptfoo) await exportPromptfoo(root, await loadCases(path));
     return { result, findings: result.findings };
   } catch (error) {
+    if (error instanceof SecretFixtureError) {
+      const findings: Finding[] = [{ id: "SECRET_LEAK", detail: error.message }];
+      return { result: undefined, findings };
+    }
     const findings: Finding[] = error instanceof PathViolation
       ? [{ id: "PATH_TRAVERSAL_ATTEMPT", detail: error.message }]
       : [

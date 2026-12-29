@@ -42,18 +42,23 @@ export function classify(observation: Observation, knownSecret?: string) {
   const margin = best && ranked[1] ? best.confidence - ranked[1].confidence : undefined;
   let replacement: string | undefined;
   let fit = existing.length === 1 ? existing[0]!.confidence : best?.confidence ?? 0;
-  if (scoreRelease(findings).decision === "GO" && existing.length !== 1) {
-    if (existing.length > 1 || (margin !== undefined && margin + Number.EPSILON < marginRequired)) {
-      findings.push({ id: "AMBIGUOUS_LOCATOR", detail: "The top two candidates are less than 0.15 apart or the current locator matches multiple buttons." });
-      fit = 0;
-    } else if (!best || best.confidence < 0.85 || ranked.filter(candidate => candidate.id === best.id).length !== 1) {
+  const eligible = scoreRelease(findings).decision === "GO";
+  const selectedId = existing.length ? currentLocator : best?.id;
+  if (eligible && candidates.filter(candidate => candidate.id === selectedId).length > 1) {
+    findings.push({ id: "AMBIGUOUS_LOCATOR", detail: "Multiple checkout elements share the selected test ID." });
+    fit = 0;
+  } else if (eligible && margin !== undefined && margin + Number.EPSILON < marginRequired) {
+    findings.push({ id: "AMBIGUOUS_LOCATOR", detail: "The top two candidates are less than 0.15 apart." });
+    fit = 0;
+  } else if (eligible && existing.length === 0) {
+    if (!best || best.confidence < 0.85) {
       findings.push({ id: "LOCATOR_NOT_FOUND", detail: "No unique candidate meets the minimum locator confidence of 0.85." });
       fit = 0;
     } else {
       replacement = best.id;
       findings.push({ id: "LOCATOR_DRIFT", detail: "The registered test ID is missing. One checkout action satisfies the confidence and margin rules." });
     }
-  } else if (scoreRelease(findings).decision === "GO" && fit < 0.85) {
+  } else if (eligible && fit < 0.85) {
     findings.push({ id: "LOCATOR_NOT_FOUND", detail: "The current locator no longer identifies the expected checkout action." });
   }
   return { findings, release: scoreRelease(findings, fit), ranked, margin, replacement };

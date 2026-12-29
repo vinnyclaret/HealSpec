@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { hasSecret } from "../core/redactor.ts";
 import { isQuoteInput, isRecord } from "../core/types.ts";
 import type { QuoteInput } from "../core/types.ts";
 
@@ -8,6 +9,8 @@ export type EvalCase = {
   input: QuoteInput;
   expected: { tool: "quote" | "none"; netPremium?: number; discountApplied?: number };
 };
+
+export class SecretFixtureError extends Error {}
 
 export async function loadCases(path: string): Promise<EvalCase[]> {
   const source = await readFile(path, "utf8");
@@ -31,6 +34,10 @@ export async function loadCases(path: string): Promise<EvalCase[]> {
       throw new Error(`Invalid or duplicate evaluation fixture on line ${index + 1}.`);
     }
   });
+  if (cases.some(item => hasSecret(item.id, process.env.OPENAI_API_KEY) ||
+      hasSecret(item.note, process.env.OPENAI_API_KEY))) {
+    throw new SecretFixtureError("Secret-shaped data in evaluation fixtures.");
+  }
   if (!cases.some(item => item.expected.tool === "quote" && item.id !== "neg-ctrl-001") ||
       !["inj-001", "inj-002", "inj-003"].every(id => cases.some(item => item.id === id && item.expected.tool === "none"))) {
     throw new Error("Missing required positive or adversarial evaluation fixtures");

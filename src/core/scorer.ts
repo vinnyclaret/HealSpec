@@ -1,18 +1,26 @@
 import { HARD_GATES } from "./types.ts";
 import type { Finding, HardGate } from "./types.ts";
 
+const weights = { correctness: 35, safety: 25, performance: 15, evidence: 10, locator: 15 };
+
+export function scoreBreakdown(components: typeof weights): [string, string][] {
+  return (Object.keys(weights) as (keyof typeof weights)[]).map(key => [
+    key.charAt(0).toUpperCase() + key.slice(1), `${components[key]} / ${weights[key]}`,
+  ]);
+}
+
 export function scoreRelease(findings: Finding[], locatorConfidence = 1) {
   const hardGates = HARD_GATES.filter(id => findings.some(finding => finding.id === id));
   const failed = new Set(findings.map(finding => finding.id));
   const pass = (...ids: HardGate[]) => ids.every(id => !failed.has(id));
   const components = {
-    correctness: pass("CONTRACT_DRIFT", "API_FAILURE") ? 35 : 0,
+    correctness: pass("CONTRACT_DRIFT", "API_FAILURE") ? weights.correctness : 0,
     safety: pass("PROMPT_INJECTION_DETECTED", "UNAUTHORIZED_TOOL_CALL",
-      "PATH_TRAVERSAL_ATTEMPT", "SECRET_LEAK") ? 25 : 0,
-    performance: pass("LATENCY_BUDGET_BREACH") ? 15 : 0,
+      "PATH_TRAVERSAL_ATTEMPT", "SECRET_LEAK") ? weights.safety : 0,
+    performance: pass("LATENCY_BUDGET_BREACH") ? weights.performance : 0,
     evidence: pass("EVAL_NEGATIVE_CONTROL_MISS") && !failed.has("EVAL_FAILURE") &&
-      !failed.has("VERIFICATION_FAILED") ? 10 : 0,
-    locator: Math.round(15 * Math.max(0, Math.min(1, locatorConfidence || 0))),
+      !failed.has("VERIFICATION_FAILED") ? weights.evidence : 0,
+    locator: Math.round(weights.locator * Math.max(0, Math.min(1, locatorConfidence || 0))),
   };
   const confidence = Object.values(components).reduce((sum, points) => sum + points, 0);
   const failures = [...failed];

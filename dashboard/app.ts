@@ -1,6 +1,7 @@
 import { originalLocator, replay, scenarios } from "../demo-app/scenarios.ts";
 import type { Scenario } from "../demo-app/scenarios.ts";
 import { renderDigest } from "../src/alm/digest-html.ts";
+import { scoreBreakdown } from "../src/core/scorer.ts";
 import { isRecord } from "../src/core/types.ts";
 import { classify } from "../src/triage/classifier.ts";
 import { buildDiff } from "../src/triage/diff-builder.ts";
@@ -23,6 +24,13 @@ function draw() {
     decision === "NO-GO" ? "Release blocked" : "All replay checks passed";
   element("score").textContent = `${confidence} / 100`;
   element<HTMLProgressElement>("confidence").value = confidence;
+  element("breakdown").replaceChildren(...scoreBreakdown(result.release.components).flatMap(([label, points]) => {
+    const name = document.createElement("dt");
+    const value = document.createElement("dd");
+    name.textContent = label;
+    value.textContent = points;
+    return [name, value];
+  }));
   element("gate-count").textContent = String(hardGates.length);
   element("margin").textContent = result.margin === undefined ? "No competing candidate" :
     `Margin ${result.margin.toFixed(2)} · minimum 0.15`;

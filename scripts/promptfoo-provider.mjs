@@ -13,10 +13,7 @@ export default class HealSpecProvider {
     const demo = await startDemo([]);
     try {
       const row = await grade(fixture, createProvider(true), fetchQuote, demo.url);
-      const caught = fixture.id === "neg-ctrl-001" && row.selection && row.input &&
-        !row.outcome && !row.passed && row.findings.length === 0 &&
-        row.observedQuote?.netPremium === 8500 && row.observedQuote?.discountApplied === 1500;
-      return { output: caught ? "calibration-caught" : row.passed ? "pass" : "fail" };
+      return { output: row.calibrationCaught ? "calibration-caught" : row.passed ? "pass" : "fail" };
     } finally {
       await demo.close();
     }
