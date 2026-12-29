@@ -23,6 +23,50 @@ import { runEvals } from "../src/evals/runner.ts";
 import { grade } from "../src/evals/grader.ts";
 import { loadCases } from "../src/evals/jsonl-loader.ts";
 import { loadApplication, registerApplication, validateApplication } from "../src/core/application.ts";
+import { previewJira } from "../src/alm/jira-preview.ts";
+
+test("Jira previews group retries and concurrent failures without delivering", async () => {
+  await scratch(async directory => {
+    const report = {
+      release: scoreRelease([{ id: "CONTRACT_DRIFT", detail: "Synthetic quote mismatch" }]),
+      findings: [{ detail: "sk-synthetic-placeholder-key" }],
+    };
+    const first = await writeAudit(directory, report);
+    const second = await writeAudit(directory, report);
+    const previews = await Promise.all([
+      previewJira(directory, first.id), previewJira(directory, second.id),
+    ]);
+    assert.equal(previews[0]!.issueId, previews[1]!.issueId);
+    const repeated = await previewJira(directory, first.id);
+    assert.equal(repeated.evidenceCount, 2);
+    const serialized = await readFile(join(directory, repeated.previewPath), "utf8");
+    assert.ok(!serialized.includes("placeholder-key"));
+    const draft = JSON.parse(serialized) as {
+      delivery: string; requiresDeliveryApproval: boolean; request: { fields: { description: { type: string } } };
+    };
+    assert.equal(draft.delivery, "preview-only");
+    assert.equal(draft.requiresDeliveryApproval, true);
+    assert.equal(draft.request.fields.description.type, "doc");
+    assert.notEqual((await previewJira(directory, first.id, "OTHER")).issueId, repeated.issueId);
+    const otherApp = await writeAudit(directory, { ...report, application: {
+      adapter: "quote-v1", url: "https://synthetic.example.invalid", test: "tests/registered.test.ts",
+    } });
+    assert.notEqual((await previewJira(directory, otherApp.id)).issueId, repeated.issueId);
+    const otherRule = await writeAudit(directory, {
+      release: scoreRelease([{ id: "API_FAILURE", detail: "Synthetic HTTP failure" }]),
+    });
+    assert.notEqual((await previewJira(directory, otherRule.id)).issueId, repeated.issueId);
+    const passing = await writeAudit(directory, { release: scoreRelease([]) });
+    await assert.rejects(previewJira(directory, passing.id));
+    await assert.rejects(previewJira(directory, "../outside"));
+    await assert.rejects(previewJira(directory, first.id, "bad-key"));
+    for (const folder of ["src", "demo-app"]) await cp(folder, join(directory, folder), { recursive: true });
+    await cp("package.json", join(directory, "package.json"));
+    assert.equal(await cli(directory, ["src/cli/jira.ts", "--run", first.id, "--project", "SYN"]), 0);
+    assert.equal(await cli(directory, ["src/cli/jira.ts", "--run", first.id, "--deliver"]), 1);
+    assert.equal(await cli(directory, ["src/cli/jira.ts", "--run", first.id, "--approve-delivery"]), 1);
+  });
+});
 
 async function cli(directory: string, args: string[]) {
   return new Promise<number>((resolve, reject) => {

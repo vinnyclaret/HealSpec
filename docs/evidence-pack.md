@@ -1,5 +1,21 @@
 # HealSpec verification
 
+## Synthetic Jira preview milestone
+
+This task used `gpt-6.1-sol` with Medium reasoning, verified against Codex thread metadata for turn `01a2c07f-9739-71d0-bb2c-4d1040dc33d7`. It began at revision `715079b`.
+
+`npm run jira:preview -- --run RUN_ID --project SYN` generates a local Jira-shaped request from a failed release report. Stable draft identities include project, application and sorted failure rules. Atomic per-run evidence receipts preserve concurrent runs and make retries idempotent. Repeated previews are snapshots of the available receipts. Raw findings, test output and application URLs are omitted from payloads.
+
+All 15 tests passed, including concurrent grouping, repeat-run evidence counts, project/application/rule separation, invalid input rejection, passing-release rejection, normal CLI preview and rejected delivery flags. The build passed and the three-trial offline gate returned GO at 100/100.
+
+| Check | Task completion record | Exit |
+| --- | --- | --- |
+| Build | `harness/tasks/252879e0-b650-4e45-8685-6c207241bacd-complete.json` | 0 |
+| 15 tests | `harness/tasks/a9285f5f-de46-4b09-9999-5de5cee4bee6-complete.json` | 0 |
+| Offline gate | `harness/tasks/2beaf3c5-6ba5-40bd-92a0-01a8e4b82bd1-complete.json` | 0 |
+
+Previews are local synthetic artifacts. Every preview declares that delivery requires approval. A Jira account and live delivery transport have not been configured or verified. Duplicate prevention is local and does not query existing Jira issues. A future sender must validate project metadata and require explicit approval before sending the reviewed payload. The preview description follows the Jira Cloud document shape. [Jira create-issue reference](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-post)
+
 ## Application registration and task logging
 
 Implementation used `gpt-6.1-sol` with High reasoning, verified from Codex thread metadata for turn `01a2c076-9011-79f1-8e61-ee004102a6ad`. The work began at revision `512a02b`.

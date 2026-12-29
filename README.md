@@ -61,6 +61,23 @@ Use the actual model, reasoning setting and turn ID for your task. Supported che
 
 Commit the task records with the work they verify. A start record without a completion record indicates interruption. The wrapper executes only the listed repository checks.
 
+## Preview a synthetic Jira issue
+
+A Jira account is unnecessary for local previews. Generate a failed run, then use the run ID from its printed `artifacts/reports/RUN_ID.json` path.
+
+```text
+npm run gate -- --offline --scenario BUG_API
+npm run jira:preview -- --run RUN_ID --project SYN
+```
+
+The first command deliberately returns exit 1. Replace `RUN_ID` in the second command with the actual UUID. Open the returned `previewPath` JSON file to inspect its synthetic project, summary, labels, description and evidence references.
+
+Each project, application and set of failing rules maps to one local draft identity under `artifacts/jira/`. Repeating a run preserves a single evidence receipt. Later runs add evidence under the same draft. Concurrent calls preserve each run's receipt. Each preview is a separate snapshot, so regenerate it to include receipts written after an earlier snapshot.
+
+Every preview requires delivery approval. Delivery flags are rejected in this release. Real delivery will need a configured Jira account, project metadata and explicit approval of the reviewed payload. Duplicate detection against an existing Jira server remains unverified.
+
+Descriptions use Jira Cloud's Atlassian Document Format. Actual issue types and required fields depend on the configured Jira project. [Jira create-issue reference](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-post)
+
 ## Optional integrations
 
 - Run the generated suite with `npx promptfoo eval -c promptfooconfig.yaml` from the repository root. Its custom provider runs the local synthetic checkout.

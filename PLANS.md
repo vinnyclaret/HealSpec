@@ -7,3 +7,4 @@
 - [x] Phase 4 — Static browser sandbox and CI workflows
 - [x] Phase 5 — End-to-end verification and evidence
 - [x] Phase 6 — Application registration and task provenance
+- [x] Phase 7 — Synthetic Jira previews and duplicate prevention

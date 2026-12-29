@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "6e3a77ed-9d6f-4305-bcb5-33e87e5f51ac",
+  "task": "jira-preview",
+  "check": "harness",
+  "model": "gpt-6.1-sol",
+  "reasoning": "medium",
+  "provenance": {
+    "source": "codex-turn:01a2c07f-9739-71d0-bb2c-4d1040dc33d7",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "715079b947a955f15bdfd44ec97beb4b0d79e75d",
+  "dirty": true,
+  "sourceSha256": "99b42f6ca5647b01d6c958921c48cc685708e5c05870c5503c13ce2a4b133a25",
+  "node": "v22.23.1",
+  "event": "complete",
+  "time": "2026-12-29T06:34:56.382Z",
+  "runs": [
+    {
+      "command": [
+        "node",
+        "scripts/check-harness.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null
+    }
+  ],
+  "exitCode": 0,
+  "outcome": "passed"
+}
