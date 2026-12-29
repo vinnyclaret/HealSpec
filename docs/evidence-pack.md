@@ -23,6 +23,8 @@ The gate's recorded fingerprints matched the generated XML. Baseline was `0dc1df
 
 Appium was verified at the import layer using the synthetic fixture. Native mobile execution is unverified because no Appium driver and device or emulator were configured. No external accounts were used.
 
+Implementation commit `b43a87ad9c0aa966e6abfb2c0afc8dc09da10802` passed the [Windows and Ubuntu gate](https://github.com/vinnyclaret/HealSpec/actions/runs/52532205445) and [Pages deployment](https://github.com/vinnyclaret/HealSpec/actions/runs/52532204279). The native browser checks above ran locally.
+
 ## Native Selenium and JUnit verification
 
 Codex used `gpt-6.2-sol` with High reasoning, verified for turn `01a2c16c-3d9e-75d0-9be0-3e09b2ad22d2`. This task began at `93f13d8`. The [task record](../harness/tasks/6a998a3b-9bd9-4d34-9868-16f80d5b99b7-complete.json) captures `node scripts/selenium-demo.mjs` and its exit code 0.
