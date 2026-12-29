@@ -25,9 +25,11 @@
     "history": "node src/cli/operations.ts history",
     "ask": "node src/cli/operations.ts ask",
     "delivery": "node src/cli/operations.ts delivery",
-    "selenium:verify": "node scripts/selenium-demo.mjs"
+    "selenium:verify": "node scripts/selenium-demo.mjs",
+    "playwright:verify": "node scripts/playwright-demo.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@types/node": "^22.0.0",
     "@types/nodemailer": "8.0.2",
     "typescript": "~5.9.3"

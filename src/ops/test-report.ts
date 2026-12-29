@@ -3,12 +3,11 @@ import { lstat, readFile } from "node:fs/promises";
 import { parseXml, XmlCdata, XmlElement, XmlText } from "@rgrove/parse-xml";
 import { guardedPath } from "../core/path-guard.ts";
 import { hasSecret } from "../core/redactor.ts";
+import type { TestRunner } from "../core/types.ts";
 
-export const runners = ["selenium", "katalon"] as const;
-export type Runner = typeof runners[number];
 type Case = { label: string; outcome: "passed" | "failed" | "skipped"; locatorSignal: boolean };
 
-export async function readTestReport(root: string, file: string, runner: Runner) {
+export async function readTestReport(root: string, file: string, runner: TestRunner) {
   if (!/^[A-Za-z0-9_/-]+(?:\.[A-Za-z0-9_-]+)*\.xml$/.test(file) || hasSecret(file, process.env.OPENAI_API_KEY)) {
     throw new Error("Expected a workspace JUnit XML path");
   }
@@ -22,7 +21,7 @@ export async function readTestReport(root: string, file: string, runner: Runner)
   if (!suite || !["testsuite", "testsuites"].includes(suite.name)) throw new Error("Expected a JUnit report");
   const pending = [suite];
   const cases: Case[] = [];
-  const locator = /\b(?:NoSuchElementException|StaleElementReferenceException|ElementNotFoundException|WebElementNotFoundException)\b/;
+  const locator = /\b(?:NoSuchElementException|StaleElementReferenceException|ElementNotFoundException|WebElementNotFoundException|HEALSPEC_LOCATOR_MISMATCH)\b/;
   while (pending.length) {
     const parent = pending.pop()!;
     for (const child of parent.children) {

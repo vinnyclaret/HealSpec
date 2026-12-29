@@ -102,7 +102,7 @@ npm run discover -- --allow /,/checkout --depth 1 --limit 5
 
 Discovery starts at `/`. Use `--start` for a different path from the list. It visits linked approved paths on that origin, with a maximum depth of 3, up to 20 requests and a 256 KiB limit per page. It records status, canonical locator IDs and a page fingerprint in an audit report. Discovery uses GET requests over HTTPS or loopback HTTP. It skips redirects, queries, embedded resources and links outside the approved paths. Pages with injection or secret signals are blocked from further discovery.
 
-## Import Selenium or Katalon results
+## Import results from other test frameworks
 
 ```text
 npm run gate -- --offline --runner selenium --junit fixtures/runners/selenium-junit.xml
@@ -110,6 +110,19 @@ npm run gate -- --offline --runner katalon --junit fixtures/runners/katalon-juni
 ```
 
 The synthetic Selenium fixture exits 1 and the synthetic Katalon fixture exits 0. For application runs, add `--application` and supply a fresh workspace JUnit XML report produced by your own stack. HealSpec records a fingerprint, case outcomes and locator signals. Failed, unreadable and all-skipped reports block the gate. The registered Node test provides the locator repair proof and explicit apply workflow. Selenium and Katalon execution belongs to their native runners. [Surefire XML format](https://maven.apache.org/surefire/maven-surefire-common/apidocs/org/apache/maven/plugin/surefire/report/StatelessXmlReporter.html) · [Katalon reports](https://docs.katalon.com/docs/execute/execute-tests-with-katalon-studio/execute-tests-with-katalon-studio-overview/)
+
+Use `--runner playwright` for Playwright Test and `--runner appium` for JUnit XML produced by the framework driving an Appium session. Use `--runner junit` for other compatible JUnit XML reports, including browser, mobile, and API suites. The runner label describes the report's source. Generate reports in the suite that actually tests the target and provide each fresh report using `--junit`. HealSpec imports the outcomes alongside its own quote checks. APIs with other contracts are covered by the supplied suite's assertions. [Appium installation and drivers](https://appium.io/docs/en/latest/quickstart/install/)
+
+### Run the Playwright browser and API check
+
+```text
+npm ci
+npm run playwright:verify
+```
+
+Playwright Test is a development dependency for browser actions, direct HTTP assertions, and its native JUnit reporter. The runner uses installed Edge by default on Windows. On other platforms, install Chromium with `npx playwright install chromium`. To select an installed browser explicitly, set `HEALSPEC_PLAYWRIGHT_CHANNEL` to `msedge` or `chrome`. Choose `chromium` to use Playwright Chromium.
+
+The check starts the synthetic checkout on loopback. It verifies the button in the browser, the quote API's discount and premium, and rejection of invalid API input. It then verifies that HealSpec imports the passing baseline and blocks both a missing locator and an HTTP 200 response with wrong values. The outer command succeeds when all three expected outcomes are reproduced. The JUnit files and a verification summary are stored in `artifacts/imports/playwright/`. The task journal check is `playwright-live`. [Playwright JUnit reporter](https://playwright.dev/docs/test-reporters#junit-reporter) · [Playwright API testing](https://playwright.dev/docs/api-testing)
 
 ### Run the native Selenium smoke check
 

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "de2bbd81-629e-42b9-a80e-1e45fcba3d64",
+  "task": "playwright-and-junit",
+  "check": "appium-import",
+  "model": "gpt-6.2-sol",
+  "reasoning": "high",
+  "provenance": {
+    "source": "codex-turn:01a2c19a-b71f-7010-871a-89c9c5f538b4",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "c64f286469812e317c9d2fe0927b8da5ccf0f455",
+  "dirty": true,
+  "sourceSha256": "caaf85b20ff9305d57894931806924cd9d405deced5982864a9a914dd0486a61",
+  "node": "v22.23.1",
+  "event": "complete",
+  "time": "2026-12-29T13:35:41.767Z",
+  "runs": [
+    {
+      "command": [
+        "node",
+        "src/cli/index.ts",
+        "gate",
+        "--offline",
+        "--runner",
+        "appium",
+        "--junit",
+        "fixtures/runners/appium-junit.xml"
+      ],
+      "exitCode": 1,
+      "signal": null
+    }
+  ],
+  "exitCode": 1,
+  "outcome": "failed"
+}

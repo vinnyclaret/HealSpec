@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "9a86dbea-2e94-4f4a-b35f-96a4a6075292",
+  "task": "playwright-and-junit",
+  "check": "build",
+  "model": "gpt-6.2-sol",
+  "reasoning": "high",
+  "provenance": {
+    "source": "codex-turn:01a2c19a-b71f-7010-871a-89c9c5f538b4",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "c64f286469812e317c9d2fe0927b8da5ccf0f455",
+  "dirty": true,
+  "sourceSha256": "61359e6acb4c899cce85603c28e4e1ae580045286d1f5bce5e0f0d8b90e65c02",
+  "node": "v22.23.1",
+  "event": "complete",
+  "time": "2026-12-29T11:44:41.063Z",
+  "runs": [
+    {
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc"
+      ],
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "command": [
+        "node",
+        "scripts/build-dashboard.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null
+    }
+  ],
+  "exitCode": 0,
+  "outcome": "passed"
+}

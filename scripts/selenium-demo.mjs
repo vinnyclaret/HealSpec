@@ -1,10 +1,10 @@
-import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { startDemo, envScenarios } from "../demo-app/server.ts";
 import { guardedPath } from "../src/core/path-guard.ts";
 import { readTestReport } from "../src/ops/test-report.ts";
+import { runCheck, verifyImportedGate } from "./browser-gate.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const python = process.env.HEALSPEC_SELENIUM_PYTHON || (process.platform === "win32" ? "python" : "python3");
@@ -17,25 +17,12 @@ const env = {
 for (const scenario of envScenarios(env)) delete env[scenario];
 delete env.OPENAI_API_KEY;
 
-function run(executable, args, environment) {
-  return new Promise((resolve, reject) => {
-    const child = spawn(executable, args, { cwd: root, env: environment, stdio: ["ignore", "pipe", "inherit"], windowsHide: true, timeout: 120000 });
-    let stdout = "";
-    child.stdout.setEncoding("utf8").on("data", chunk => {
-      stdout += chunk;
-      process.stdout.write(chunk);
-    });
-    child.once("error", reject);
-    child.once("close", code => resolve({ code, stdout }));
-  });
-}
-
 async function verify(scenario, file) {
   const drift = scenario === "DRIFT_UI";
   const expected = drift ? 1 : 0;
   const demo = await startDemo(drift ? [scenario] : []);
   try {
-    const result = await run(python, [
+    const result = await runCheck(root, python, [
       "-m", "pytest", "-q", "-s", "--tb=short", "-p", "no:cacheprovider",
       "tests/selenium/test_checkout.py", `--junitxml=${file}`,
     ], { ...env, HEALSPEC_SELENIUM_URL: demo.url });
@@ -47,20 +34,9 @@ async function verify(scenario, file) {
       imported.cases.filter(item => item.locatorSignal).length !== expected) {
     throw new Error(`Unexpected browser test results for ${scenario}`);
   }
-  const gate = await run(process.execPath, [
-    "src/cli/index.ts", "gate", "--offline", "--runner", "selenium", "--junit", file,
-    ...(drift ? ["--scenario", scenario] : []),
-  ], env);
-  const path = /^Report: (artifacts\/reports\/[a-f0-9-]{36}\.json)$/m.exec(gate.stdout)?.[1];
-  if (gate.code !== expected || !path) throw new Error(`Unexpected HealSpec gate exit for ${scenario}: ${gate.code}`);
-  const audit = JSON.parse(await readFile(await guardedPath(root, path), "utf8"));
-  if (audit.release.decision !== (drift ? "NO-GO" : "GO") || audit.externalReport?.sha256 !== imported.sha256 ||
-      (drift && (!audit.release.failures.includes("EXTERNAL_TEST_FAILURE") || audit.applied || audit.runs.length))) {
-    throw new Error(`HealSpec did not preserve the expected external evidence for ${scenario}`);
-  }
+  const gate = await verifyImportedGate(root, { scenario, file, report: imported, expected, env });
   return {
-    scenario, junit: file, sha256: imported.sha256, result: audit.release.decision,
-    pytestExit: expected, gateExit: gate.code, report: path,
+    scenario, junit: file, sha256: imported.sha256, pytestExit: expected, ...gate,
   };
 }
 

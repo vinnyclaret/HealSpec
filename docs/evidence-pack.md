@@ -1,5 +1,28 @@
 # HealSpec verification
 
+## Native Playwright, API checks and JUnit imports
+
+Codex used `gpt-6.2-sol` with High reasoning, verified from turn `01a2c19a-b71f-7010-871a-89c9c5f538b4`. This task began at `c64f286`. Playwright Test 1.66.1 ran in headless Edge 159.0.4402.78 on Windows. The same suite checked the checkout button, the correct API quote, and HTTP 400 for invalid input.
+
+| Scenario | Playwright | HealSpec | Release run ID |
+| --- | --- | --- | --- |
+| Baseline | 3 passed, exit 0 | GO at 100/100, exit 0 | `72c29949-6426-43d1-b279-c537c092a05c` |
+| UI drift | 2 passed, 1 missing-locator failure, exit 1 | NO-GO at 90/100, exit 1 with `EXTERNAL_TEST_FAILURE` | `2dabea92-75e6-411c-9360-a36aa17544d9` |
+| Discount bug | 2 passed, 1 wrong quote on HTTP 200, exit 1 | NO-GO at 55/100, exit 1 with `CONTRACT_DRIFT` and `EXTERNAL_TEST_FAILURE` | `ade74027-7dab-4613-a190-e346458931fd` |
+
+The gate's recorded fingerprints matched the generated XML. Baseline was `0dc1df72901bddb4711c7c04a357f215cdb973d24a683979085717f8daf90e55`, UI drift was `b91f0898439b43516a62eae0b82cfd7946424bfc6227b5a1dda7ca73a17ef809`, and the discount bug was `e458ea8e23d5e55c182351addb18fe59a4fd25041d5578fdcfeff4f358e35331`. The browser reports are local ignored artifacts.
+
+| Check | Task completion record | Exit |
+| --- | --- | --- |
+| Native Playwright and all three gate imports | [Record](../harness/tasks/33381603-d3cc-4a97-8ded-dea7eb267679-complete.json) | 0 |
+| Native Selenium rerun after sharing the import verifier | [Record](../harness/tasks/2b130d63-af49-4776-bdfd-2751fc7d6aa2-complete.json) | 0 |
+| Synthetic Appium report, NO-GO as expected | [Record](../harness/tasks/de2bbd81-629e-42b9-a80e-1e45fcba3d64-complete.json) | 1 |
+| Generic JUnit report, GO | [Record](../harness/tasks/f1294730-a588-4a9c-ab57-59cec67ea4ab-complete.json) | 0 |
+| Build | [Record](../harness/tasks/9a86dbea-2e94-4f4a-b35f-96a4a6075292-complete.json) | 0 |
+| 21 repository tests | [Record](../harness/tasks/3176ea83-c8aa-4777-a50d-e289bc7c03f7-complete.json) | 0 |
+
+Appium was verified at the import layer using the synthetic fixture. Native mobile execution is unverified because no Appium driver and device or emulator were configured. No external accounts were used.
+
 ## Native Selenium and JUnit verification
 
 Codex used `gpt-6.2-sol` with High reasoning, verified for turn `01a2c16c-3d9e-75d0-9be0-3e09b2ad22d2`. This task began at `93f13d8`. The [task record](../harness/tasks/6a998a3b-9bd9-4d34-9868-16f80d5b99b7-complete.json) captures `node scripts/selenium-demo.mjs` and its exit code 0.

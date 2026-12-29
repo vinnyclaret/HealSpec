@@ -10,6 +10,7 @@ import { evaluate } from "./eval.ts";
 import { publish } from "./gate.ts";
 import { triage } from "./triage.ts";
 import type { Finding } from "../core/types.ts";
+import { isTestRunner, TEST_RUNNERS } from "../core/types.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const help = `HealSpec 1.0
@@ -67,8 +68,8 @@ async function main() {
   if (command === "demo") return demo(flags, port);
   const runner = values.get("--runner");
   const junit = values.get("--junit");
-  if ((runner || junit) && (!junit || (runner !== "selenium" && runner !== "katalon"))) {
-    throw new Error("Supply --runner selenium or katalon together with --junit FILE");
+  if ((runner !== undefined || junit !== undefined) && (!junit || !isTestRunner(runner))) {
+    throw new Error(`Supply --runner ${TEST_RUNNERS.join("|")} together with --junit FILE`);
   }
   if (values.has("--application") && flags.length) throw new Error("Application runs cannot use demo scenarios");
   const application = values.has("--application") ? await loadApplication(root) : undefined;
@@ -76,7 +77,7 @@ async function main() {
   try {
     const externalFindings: Finding[] = [];
     let externalReport;
-    if ((runner === "selenium" || runner === "katalon") && junit) {
+    if (isTestRunner(runner) && junit) {
       try {
         const { readTestReport } = await import("../ops/test-report.ts");
         externalReport = await readTestReport(root, junit, runner);

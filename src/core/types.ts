@@ -12,6 +12,13 @@ export type Rule = typeof RULES[number];
 export function isRule(value: unknown): value is Rule {
   return RULES.some(rule => rule === value);
 }
+
+export const TEST_RUNNERS = ["selenium", "katalon", "playwright", "appium", "junit"] as const;
+export type TestRunner = typeof TEST_RUNNERS[number];
+
+export function isTestRunner(value: unknown): value is TestRunner {
+  return TEST_RUNNERS.some(runner => runner === value);
+}
 export type Finding = { id: Rule; detail: string };
 
 export type Quote = { netPremium: number; discountApplied: number; currency: "INR" };

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "30ad660f-71a5-4726-82a1-86e73130ca31",
+  "task": "playwright-and-junit",
+  "check": "harness",
+  "model": "gpt-6.2-sol",
+  "reasoning": "high",
+  "provenance": {
+    "source": "codex-turn:01a2c19a-b71f-7010-871a-89c9c5f538b4",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "c64f286469812e317c9d2fe0927b8da5ccf0f455",
+  "dirty": true,
+  "sourceSha256": "5d38ea354f7e0e50205dd2765ae0d9c007d075c7667fe47732b31f8e010e8677",
+  "node": "v22.23.1",
+  "event": "start",
+  "time": "2026-12-29T13:36:20.478Z",
+  "commands": [
+    [
+      "node",
+      "scripts/check-harness.mjs"
+    ]
+  ]
+}

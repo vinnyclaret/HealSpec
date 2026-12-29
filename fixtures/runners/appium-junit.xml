@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Synthetic Appium checkout" tests="2" failures="1">
+  <testcase classname="synthetic.MobileCheckout" name="launchesCheckout"/>
+  <testcase classname="synthetic.MobileCheckout" name="findsQuoteButton">
+    <failure type="org.openqa.selenium.NoSuchElementException" message="Synthetic accessibility ID absent"/>
+  </testcase>
+</testsuite>
