@@ -15,6 +15,9 @@ fieldset label:has(:checked) { background: #2c3a68; border-color: #a2b3fd; }
 fieldset label small { display: block; color: #c0cae3; font-size: .73rem; margin-top: .18rem; }
 input { accent-color: #afc1ff; width: 1rem; height: 1rem; flex-shrink: 0; }
 .reset { align-self: flex-start; border: 1px solid #647191; color: #dae3ff; background: transparent; border-radius: .45rem; padding: .5rem .75rem; cursor: pointer; }
+#share-status:empty { display: none; }
+#share-status { font-size: .85rem; }
+#share-link { width: 100%; height: auto; padding: .45rem; }
 .offline { margin: 0; padding-top: 1.2rem; display: flex; gap: .5rem; align-items: center; }
 .offline span { width: .52rem; height: .52rem; border-radius: 50%; background: #86e6c5; }
 main { width: 100%; max-width: 92rem; padding: clamp(1rem, 4vw, 3.25rem); min-width: 0; }

@@ -9,3 +9,4 @@
 - [x] Phase 6 — Application registration and task provenance
 - [x] Phase 7 — Synthetic Jira previews and duplicate prevention
 - [x] Phase 8 — Offline PDF and Excel evidence retrieval
+- [x] Phase 9 — Controlled discovery, external test evidence, multilingual help and approved delivery

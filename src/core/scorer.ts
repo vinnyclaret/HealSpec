@@ -19,7 +19,7 @@ export function scoreRelease(findings: Finding[], locatorConfidence = 1) {
       "PATH_TRAVERSAL_ATTEMPT", "SECRET_LEAK") ? weights.safety : 0,
     performance: pass("LATENCY_BUDGET_BREACH") ? weights.performance : 0,
     evidence: pass("EVAL_NEGATIVE_CONTROL_MISS") && !failed.has("EVAL_FAILURE") &&
-      !failed.has("VERIFICATION_FAILED") ? weights.evidence : 0,
+      !failed.has("VERIFICATION_FAILED") && !failed.has("EXTERNAL_TEST_FAILURE") ? weights.evidence : 0,
     locator: Math.round(weights.locator * Math.max(0, Math.min(1, locatorConfidence || 0))),
   };
   const confidence = Object.values(components).reduce((sum, points) => sum + points, 0);

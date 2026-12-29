@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "a4b97d62-f950-4d90-a5fb-a283c972b76c",
+  "task": "remaining-roadmap",
+  "check": "harness",
+  "model": "gpt-6.2-sol",
+  "reasoning": "high",
+  "provenance": {
+    "source": "codex-turn:01a2c15b-14fc-7841-b688-aa63a246a0ff",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "b479f925d81710df881f2ae82da5115102d62b24",
+  "dirty": true,
+  "sourceSha256": "a163ce47b9986660323301494118178b529a0ed875e9fbd343a4c43cc44cbbc1",
+  "node": "v22.23.1",
+  "event": "start",
+  "time": "2026-12-29T10:47:20.269Z",
+  "commands": [
+    [
+      "node",
+      "scripts/check-harness.mjs"
+    ]
+  ]
+}

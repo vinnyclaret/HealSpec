@@ -92,6 +92,59 @@ PDF.js provides page-aware text extraction, and `read-excel-file` preserves work
 
 Use `npm run task -- --task document-evidence --check evidence-demo` to journal the blocked demo and its expected exit 1. Supply the actual Codex model, reasoning setting and turn ID to record provenance.
 
+## Discover approved pages
+
+Register an authorized application first. Then list the exact paths that the discovery run may visit.
+
+```text
+npm run discover -- --allow /,/checkout --depth 1 --limit 5
+```
+
+Discovery starts at `/`. Use `--start` for a different path from the list. It visits linked approved paths on that origin, with a maximum depth of 3, up to 20 requests and a 256 KiB limit per page. It records status, canonical locator IDs and a page fingerprint in an audit report. Discovery uses GET requests over HTTPS or loopback HTTP. It skips redirects, queries, embedded resources and links outside the approved paths. Pages with injection or secret signals are blocked from further discovery.
+
+## Import Selenium or Katalon results
+
+```text
+npm run gate -- --offline --runner selenium --junit fixtures/runners/selenium-junit.xml
+npm run gate -- --offline --runner katalon --junit fixtures/runners/katalon-junit.xml
+```
+
+The synthetic Selenium fixture exits 1 and the synthetic Katalon fixture exits 0. For application runs, add `--application` and supply a fresh workspace JUnit XML report produced by your own stack. HealSpec records a fingerprint, case outcomes and locator signals. Failed, unreadable and all-skipped reports block the gate. The registered Node test provides the locator repair proof and explicit apply workflow. Selenium and Katalon execution belongs to their native runners. [Surefire XML format](https://maven.apache.org/surefire/maven-surefire-common/apidocs/org/apache/maven/plugin/surefire/report/StatelessXmlReporter.html) · [Katalon reports](https://docs.katalon.com/docs/execute/execute-tests-with-katalon-studio/execute-tests-with-katalon-studio-overview/)
+
+## Review saved releases
+
+```text
+npm run history
+npm run compare -- --before PREVIOUS_RUN_ID --after CURRENT_RUN_ID
+npm run ask -- --run RUN_ID --lang es --question "¿Por qué falló el lanzamiento?"
+```
+
+History lists saved release reports. Comparison shows decision, confidence, p95, rule changes and recorded source references for the same application and test. The assistant uses report data and localized templates in English (`en`), Spanish (`es`) and Tamil (`ta`). Omit `--question` for an interactive session, and enter `/exit` to stop. Use **Copy scenario link** in the dashboard to share the selected synthetic switches.
+
+## Preview and approve delivery
+
+Create a named JSON file at `artifacts/delivery-targets/NAME.json` using one of these synthetic examples. Configure an authorized destination when using real delivery.
+
+| Target | Example configuration |
+| --- | --- |
+| Jira | `{"service":"jira","origin":"https://healspec-example.atlassian.net","project":"SYN"}` |
+| Rally | `{"service":"rally","workspaceId":"43","projectId":"42"}` |
+| SharePoint | `{"service":"sharepoint","driveId":"synthetic","folderId":"folder"}` |
+| SMTP | `{"service":"smtp","host":"smtp.example.invalid","port":465,"from":"from@example.invalid","to":"to@example.invalid"}` |
+
+```text
+npm run delivery -- preview --run RUN_ID --target NAME
+npm run delivery -- send --run RUN_ID --target NAME --approve FINGERPRINT
+```
+
+Review the preview's destination and payload before copying its approval fingerprint. Set `HEALSPEC_DELIVERY_TOKEN` in the local environment to the Jira API token, Rally API key, Microsoft Graph access token, or SMTP password. Jira and SMTP also require `HEALSPEC_DELIVERY_USER`. Use an approved Jira project with the Bug issue type and an authorized SharePoint drive folder. SMTP uses TLS on port 465 or 587.
+
+Jira and Rally reuse the issue created for the same target, application and rule set. Later runs add a comment. SharePoint uploads a run-specific text file and SMTP sends one text message per run. Local receipts prevent repeated delivery for the same run. The delivery audit records the outcome and keeps credentials out of request previews. An uncertain result pauses that group. Check the destination, generate a fresh preview, then use `delivery -- reconcile` with its `--approve` fingerprint and `--status confirmed-sent` or `confirmed-unsent`. For a confirmed tracker creation, include `--issue REFERENCE`. Live accounts, tenant permissions and duplicates already present on a remote server require separate verification.
+
+[Jira issue API](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/) · [Rally API authentication](https://knowledge.broadcom.com/external/article/11568/rally-wsapi-api-key-and-oauth-client-faq.html) · [Microsoft Graph upload](https://learn.microsoft.com/graph/api/driveitem-put-content?view=graph-rest-1.0) · [SMTP transport](https://nodemailer.com/smtp)
+
+The new dependencies handle specific input and transport formats. `parse5` parses HTML links without running scripts, `@rgrove/parse-xml` parses JUnit XML, and Nodemailer handles authenticated SMTP with TLS.
+
 ## Optional integrations
 
 - Run the generated suite with `npx promptfoo eval -c promptfooconfig.yaml` from the repository root. Its custom provider runs the local synthetic checkout.

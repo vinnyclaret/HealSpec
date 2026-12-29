@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Synthetic Katalon checkout" tests="2" failures="0" skipped="1">
+  <testcase classname="Test Suites.Checkout" name="Calculate quote"/>
+  <testcase classname="Test Suites.Checkout" name="Optional confirmation">
+    <skipped/>
+  </testcase>
+</testsuite>

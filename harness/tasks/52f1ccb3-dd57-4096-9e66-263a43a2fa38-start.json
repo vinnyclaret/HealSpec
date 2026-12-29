@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "52f1ccb3-dd57-4096-9e66-263a43a2fa38",
+  "task": "remaining-roadmap",
+  "check": "gate",
+  "model": "gpt-6.2-sol",
+  "reasoning": "high",
+  "provenance": {
+    "source": "codex-turn:01a2c15b-14fc-7841-b688-aa63a246a0ff",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "b479f925d81710df881f2ae82da5115102d62b24",
+  "dirty": true,
+  "sourceSha256": "890969fbd68ed84ce257ebe8a50ac412afd0c8f8c2b1725117e9f5acf99faeb6",
+  "node": "v22.23.1",
+  "event": "start",
+  "time": "2026-12-29T10:45:10.990Z",
+  "commands": [
+    [
+      "node",
+      "src/cli/index.ts",
+      "gate",
+      "--offline",
+      "--trials",
+      "3",
+      "--no-cache"
+    ]
+  ]
+}

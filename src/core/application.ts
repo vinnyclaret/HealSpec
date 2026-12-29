@@ -19,7 +19,7 @@ export async function validateApplication(root: string, value: unknown): Promise
       hasSecret(value.url, process.env.OPENAI_API_KEY)) {
     throw new Error("Expected an HTTP(S) origin without credentials, query or fragment");
   }
-  if (!/^tests\/[a-zA-Z0-9_/-]+\.test\.ts$/.test(value.test)) {
+  if (!/^tests\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*\.test\.ts$/.test(value.test)) {
     throw new Error("Expected a workspace test under tests/ ending in .test.ts");
   }
   const source = await readFile(await guardedPath(root, value.test), "utf8");

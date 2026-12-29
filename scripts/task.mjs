@@ -12,6 +12,8 @@ const checks = {
   gate: [["src/cli/index.ts", "gate", "--offline", "--trials", "3", "--no-cache"]],
   "evidence-demo": [["src/cli/index.ts", "gate", "--offline", "--trials", "3", "--no-cache",
     "--scenario", "BUG_API", "--evidence"]],
+  "selenium-demo": [["src/cli/index.ts", "gate", "--offline", "--runner", "selenium", "--junit", "fixtures/runners/selenium-junit.xml"]],
+  "katalon-demo": [["src/cli/index.ts", "gate", "--offline", "--runner", "katalon", "--junit", "fixtures/runners/katalon-junit.xml"]],
   "application-gate": [["src/cli/index.ts", "gate", "--application", "--offline", "--trials", "3", "--no-cache"]],
   harness: [["scripts/check-harness.mjs"]],
   typecheck: [["node_modules/typescript/bin/tsc", "--noEmit"]],

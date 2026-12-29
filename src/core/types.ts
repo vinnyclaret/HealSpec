@@ -5,8 +5,13 @@ export const HARD_GATES = [
 ] as const;
 
 export type HardGate = typeof HARD_GATES[number];
-export type Rule = HardGate | "AMBIGUOUS_LOCATOR" | "LOCATOR_NOT_FOUND" |
-  "VERIFICATION_FAILED" | "EVAL_FAILURE" | "LOW_CONFIDENCE" | "LOCATOR_DRIFT";
+export const RULES = [...HARD_GATES, "AMBIGUOUS_LOCATOR", "LOCATOR_NOT_FOUND",
+  "VERIFICATION_FAILED", "EVAL_FAILURE", "LOW_CONFIDENCE", "LOCATOR_DRIFT", "EXTERNAL_TEST_FAILURE"] as const;
+export type Rule = typeof RULES[number];
+
+export function isRule(value: unknown): value is Rule {
+  return RULES.some(rule => rule === value);
+}
 export type Finding = { id: Rule; detail: string };
 
 export type Quote = { netPremium: number; discountApplied: number; currency: "INR" };

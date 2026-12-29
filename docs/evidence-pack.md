@@ -1,5 +1,23 @@
 # HealSpec verification
 
+## Roadmap workflows
+
+This task used `gpt-6.2-sol` with High reasoning, verified from Codex metadata for turn `01a2c15b-14fc-7841-b688-aa63a246a0ff`. It began at revision `b479f92`.
+
+- Controlled discovery followed approved links in a loopback test. The test checked depth and request limits, rejected redirects and recorded a blocked page without quoting its contents.
+- Synthetic Selenium and Katalon JUnit reports entered the release gate. The failed Selenium report returned NO-GO at 90/100 with `EXTERNAL_TEST_FAILURE`. The passing Katalon fixture returned GO. The native Katalon and Selenium execution environments were not used.
+- The CLI smoke checks exercised discovery, history, comparison, Spanish report help, Jira delivery preview and rejection of an unapproved send. The documented test filename exposed a registration bug with dotted names. It was fixed and the smoke check passed on rerun. Automated checks also verified English and Tamil answers and source references.
+- Synthetic delivery tests covered Jira and Rally issue reuse, SharePoint and SMTP payloads, fingerprint approval, duplicate prevention, timeout reconciliation and credential exclusion. The HTTP client was checked against mocked responses. Live destinations and SMTP account settings are unverified. No external issue, file or email was delivered.
+- Edge verified that shareable links restore combined and baseline scenarios, that the copy fallback works, and that the dashboard fits the 390 px viewport.
+
+| Check | Task completion record | Exit |
+| --- | --- | --- |
+| Build | [Record](../harness/tasks/e7fc8f1d-f12f-41c6-8eea-29aa5e2e3840-complete.json) | 0 |
+| 21 automated tests | [Record](../harness/tasks/1b896be9-dcf5-49c1-b2e3-874a13ec8139-complete.json) | 0 |
+| Offline baseline gate, GO at 100/100 | [Record](../harness/tasks/865ba904-5933-4798-a1dd-29a77e139f42-complete.json) | 0 |
+| Katalon JUnit fixture | [Record](../harness/tasks/6a1b9ffb-2212-4d98-9d37-acbb3892c642-complete.json) | 0 |
+| Selenium JUnit fixture, NO-GO as expected | [Record](../harness/tasks/24883846-289d-4532-a650-bb2ae87788bc-complete.json) | 1 |
+
 ## Offline PDF and Excel evidence retrieval
 
 This task used `gpt-6.2-sol` with High reasoning, verified from Codex metadata for turn `01a2c09d-a73f-75d2-bf57-46b213273413`. It began at revision `d50152a`.

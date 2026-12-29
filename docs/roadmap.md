@@ -1,9 +1,10 @@
-# Future interfaces
+# Roadmap interfaces
 
-| Future interface | Intended extension point |
+| Interface | Available workflow |
 | --- | --- |
-| Rally, Jira, SharePoint and SMTP | Authorized external ALM adapters and delivery transports |
-| PDF and Excel retrieval | Document ingestion and indexing adapters for a future evidence service |
-| Autonomous URL crawling | A discovery interface with independently configured authorization and boundaries |
-| Selenium and Katalon migration | A test runner adapter for supported external stacks |
-| Multilingual chatbot | A conversational interface for future help workflows |
+| Rally, Jira, SharePoint and SMTP | Local preview, explicitly approved delivery, per-run deduplication and reconciliation. Live service checks require configured accounts. |
+| PDF and Excel retrieval | Offline rule lookup from synthetic sources with page and cell citations. |
+| Controlled application discovery | Follow approved paths linked from a registered origin within set depth, request and response limits. |
+| Selenium and Katalon migration | Import JUnit XML into the gate as evidence. Run the native suite in its own stack and supply a fresh report on each release. |
+| Multilingual assistant | Ask about saved release reports in English, Spanish or Tamil with offline answers and evidence references. |
+| Run history and sharing | List and compare saved runs. Copy a dashboard link that restores the selected synthetic scenarios. |

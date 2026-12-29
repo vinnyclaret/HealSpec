@@ -9,13 +9,14 @@ import { demo } from "./demo.ts";
 import { evaluate } from "./eval.ts";
 import { publish } from "./gate.ts";
 import { triage } from "./triage.ts";
+import type { Finding } from "../core/types.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const help = `HealSpec 1.0
 npm run demo -- [--scenario NAME] [--port PORT]
 npm run triage -- [--scenario NAME] [--apply]
 npm run eval -- [--scenario NAME] [--verify-gate] [--trials K] [--no-cache] [--offline] [--export-promptfoo]
-npm run gate -- [--scenario NAME] [--trials K] [--no-cache] [--offline] [--evidence]
+npm run gate -- [--scenario NAME] [--trials K] [--no-cache] [--offline] [--evidence] [--runner NAME --junit FILE]
 npm run register -- --url ORIGIN --test tests/NAME.test.ts
 Add --application to triage, eval or gate to use healspec.application.json.
 Scenarios: ${scenarios.join(", ")}. Repeat --scenario to combine signals.`;
@@ -24,7 +25,7 @@ function parse(command: string, args: string[]) {
   const allowed = new Set(command === "register" ? ["--url", "--test"] :
     command === "demo" ? ["--port"] : command === "triage" ? ["--apply", "--application"] :
     ["--application", "--trials", "--no-cache", "--offline",
-      ...(command === "eval" ? ["--verify-gate", "--export-promptfoo"] : ["--evidence"])]);
+      ...(command === "eval" ? ["--verify-gate", "--export-promptfoo"] : ["--evidence", "--runner", "--junit"])]);
   const values = new Map<string, string>();
   const flags = new Set<Scenario>(envScenarios());
   for (let index = 0; index < args.length; index++) {
@@ -36,7 +37,7 @@ function parse(command: string, args: string[]) {
       flags.add(scenario);
     } else {
       if (!allowed.has(arg) || values.has(arg)) throw new Error("Unknown or repeated option");
-      const value = ["--port", "--trials", "--url", "--test"].includes(arg) ? args[++index] : "true";
+      const value = ["--port", "--trials", "--url", "--test", "--runner", "--junit"].includes(arg) ? args[++index] : "true";
       if (value === undefined || (["--port", "--trials"].includes(arg) && !/^\d+$/.test(value))) {
         throw new Error("Expected an integer option value");
       }
@@ -64,15 +65,37 @@ async function main() {
     return;
   }
   if (command === "demo") return demo(flags, port);
+  const runner = values.get("--runner");
+  const junit = values.get("--junit");
+  if ((runner || junit) && (!junit || (runner !== "selenium" && runner !== "katalon"))) {
+    throw new Error("Supply --runner selenium or katalon together with --junit FILE");
+  }
   if (values.has("--application") && flags.length) throw new Error("Application runs cannot use demo scenarios");
   const application = values.has("--application") ? await loadApplication(root) : undefined;
   const server = application ? { url: application.url, close: async () => {} } : await startDemo(flags);
   try {
+    const externalFindings: Finding[] = [];
+    let externalReport;
+    if ((runner === "selenium" || runner === "katalon") && junit) {
+      try {
+        const { readTestReport } = await import("../ops/test-report.ts");
+        externalReport = await readTestReport(root, junit, runner);
+        if (externalReport.failed || !externalReport.passed) {
+          externalFindings.push({ id: "EXTERNAL_TEST_FAILURE", detail: "The imported test report failed or had no passing cases." });
+        }
+      } catch (error) {
+        externalFindings.push(error instanceof PathViolation
+          ? { id: "PATH_TRAVERSAL_ATTEMPT", detail: "The imported test report path was rejected." }
+          : { id: "EXTERNAL_TEST_FAILURE", detail: "The external test report could not be read." });
+      }
+    }
     const evalResult = command !== "triage" || application ? await evaluate(root, server.url, {
       trials, noCache: values.has("--no-cache"), offline: command === "triage" || values.has("--offline"),
       exportPromptfoo: values.has("--export-promptfoo"),
     }) : undefined;
-    const result = await triage(root, server.url, values.has("--apply"), evalResult?.findings, application?.test);
+    const result = await triage(root, server.url, values.has("--apply"), [
+      ...externalFindings, ...(evalResult?.findings ?? []),
+    ], application?.test);
     const { release, findings, metrics, ranked, margin, runs, diff, applied, rationale } = result;
     const evaluation = evalResult?.result;
     const runInfo = runs.map(run =>
@@ -82,6 +105,7 @@ async function main() {
       `HTTP p50 ${metrics.p50.toFixed(1)} ms · p95 ${metrics.p95.toFixed(1)} ms · p99 ${metrics.p99.toFixed(1)} ms`,
       `HTTP error rate ${(metrics.errorRate * 100).toFixed(1)}% · cost per successful HTTP task ${metrics.displayCost}`,
       ...runInfo,
+      ...(externalReport ? [`${externalReport.runner} JUnit · ${externalReport.passed} passed · ${externalReport.failed} failed · ${externalReport.skipped} skipped`] : []),
     ];
     if (evaluation) {
       const pct = (value: number | null) => value === null ? "n/a (one trial)" : `${(value * 100).toFixed(1)}%`;
@@ -99,7 +123,7 @@ async function main() {
 
     await publish(root, {
       release, findings, evidence, appliedDiff: applied ? diff : undefined, documents: values.has("--evidence"),
-      audit: { command, flags, application, release, findings, metrics, ranked, margin, runs, applied, rationale, evaluation },
+      audit: { command, flags, application, release, findings, metrics, ranked, margin, runs, applied, rationale, evaluation, externalReport },
     });
     if (diff) console.log(redact(diff, process.env.OPENAI_API_KEY));
     process.exitCode = release.decision === "GO" || (command === "triage" && release.decision === "HEAL") ? 0 : 1;

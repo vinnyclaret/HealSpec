@@ -122,7 +122,7 @@ test("registered application uses only the approved test and preserves hard gate
     for (const folder of ["src", "demo-app", "evals", ".agents"]) await cp(folder, join(directory, folder), { recursive: true });
     await cp("package.json", join(directory, "package.json"));
     await mkdir(join(directory, "tests"));
-    const registeredTest = "tests/registered.test.ts";
+    const registeredTest = "tests/registered.locator.test.ts";
     await writeFile(join(directory, registeredTest), source);
     const demo = await startDemo(["DRIFT_UI"]);
     try {

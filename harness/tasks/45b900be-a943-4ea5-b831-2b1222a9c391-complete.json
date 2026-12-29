@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "45b900be-a943-4ea5-b831-2b1222a9c391",
+  "task": "remaining-roadmap",
+  "check": "test",
+  "model": "gpt-6.2-sol",
+  "reasoning": "high",
+  "provenance": {
+    "source": "codex-turn:01a2c15b-14fc-7841-b688-aa63a246a0ff",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "b479f925d81710df881f2ae82da5115102d62b24",
+  "dirty": true,
+  "sourceSha256": "b746b6da7aaa01dce1d1773a183937adb434dac76db72e3600ebc60765aac8d8",
+  "node": "v22.23.1",
+  "event": "complete",
+  "time": "2026-12-29T10:41:43.739Z",
+  "runs": [
+    {
+      "command": [
+        "node",
+        "scripts/test.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null
+    }
+  ],
+  "exitCode": 0,
+  "outcome": "passed"
+}

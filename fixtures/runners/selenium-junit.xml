@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="2" failures="1">
+  <testsuite name="Synthetic Selenium checkout" tests="2" failures="1">
+    <testcase classname="synthetic.CheckoutTest" name="quotePageLoads"/>
+    <testcase classname="synthetic.CheckoutTest" name="quoteButtonVisible">
+      <failure type="org.openqa.selenium.NoSuchElementException" message="Synthetic quote control absent"/>
+    </testcase>
+  </testsuite>
+</testsuites>

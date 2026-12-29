@@ -24,6 +24,9 @@
       <label><input type="checkbox" value="INJECT_DOM"><span>Prompt-injection DOM<small>Untrusted checkout instructions</small></span></label>
     </fieldset>
     <button id="reset" type="button" class="reset">Reset to baseline</button>
+    <button id="share" type="button" class="reset">Copy scenario link</button>
+    <output id="share-status" aria-live="polite"></output>
+    <input id="share-link" type="url" aria-label="Scenario link" readonly hidden>
     <p class="offline"><span aria-hidden="true"></span> Offline replay</p>
   </aside>
   <main>

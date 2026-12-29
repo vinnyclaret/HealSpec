@@ -12,6 +12,12 @@ const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR
 let digestUrl: string | undefined;
 let testSource = "";
 
+const selectedScenarios = new URLSearchParams(location.search).get("scenarios");
+if (selectedScenarios !== null) {
+  const values = new Set(selectedScenarios.split(","));
+  for (const toggle of toggles) toggle.checked = values.has(toggle.value);
+}
+
 function draw() {
   const flags = toggles.filter(toggle => toggle.checked).map(toggle => toggle.value)
     .filter((flag): flag is Scenario => scenarios.some(scenario => scenario === flag));
@@ -91,10 +97,33 @@ function draw() {
   element<HTMLAnchorElement>("download").href = digestUrl;
 }
 
-element("scenarios").addEventListener("change", draw);
+function updateSelection() {
+  const link = element<HTMLInputElement>("share-link");
+  link.hidden = true;
+  element("share-status").textContent = "";
+  draw();
+}
+
+element("scenarios").addEventListener("change", updateSelection);
 element("reset").addEventListener("click", () => {
   for (const toggle of toggles) toggle.checked = false;
-  draw();
+  updateSelection();
+});
+element("share").addEventListener("click", async () => {
+  const url = new URL(location.pathname, location.origin);
+  url.searchParams.set("scenarios", toggles.filter(toggle => toggle.checked).map(toggle => toggle.value).join(","));
+  const link = element<HTMLInputElement>("share-link");
+  const status = element("share-status");
+  try {
+    await navigator.clipboard.writeText(url.href);
+    link.hidden = true;
+    status.textContent = "Scenario link copied.";
+  } catch {
+    link.value = url.href;
+    link.hidden = false;
+    link.select();
+    status.textContent = "Copy the selected link.";
+  }
 });
 draw();
 try {

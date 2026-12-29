@@ -19,13 +19,22 @@
     "check:harness": "node scripts/check-harness.mjs",
     "register": "node src/cli/index.ts register",
     "task": "node scripts/task.mjs",
-    "jira:preview": "node src/cli/jira.ts"
+    "jira:preview": "node src/cli/jira.ts",
+    "discover": "node src/cli/operations.ts discover",
+    "compare": "node src/cli/operations.ts compare",
+    "history": "node src/cli/operations.ts history",
+    "ask": "node src/cli/operations.ts ask",
+    "delivery": "node src/cli/operations.ts delivery"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/nodemailer": "8.0.2",
     "typescript": "~5.9.3"
   },
   "dependencies": {
+    "@rgrove/parse-xml": "5.2.1",
+    "nodemailer": "11.4.1",
+    "parse5": "8.1.1",
     "pdfjs-dist": "6.5.438",
     "read-excel-file": "9.3.33"
   }

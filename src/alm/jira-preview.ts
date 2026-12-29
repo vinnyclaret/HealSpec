@@ -1,12 +1,10 @@
 import { readFile, readdir } from "node:fs/promises";
 import { atomicWrite, guardedPath } from "../core/path-guard.ts";
 import { hasSecret } from "../core/redactor.ts";
-import { HARD_GATES, isRecord } from "../core/types.ts";
+import { isRule, isRecord } from "../core/types.ts";
 import { writeAudit } from "../triage/audit-log.ts";
 import { failureSignature } from "./dedup.ts";
 
-const rules = new Set<string>([...HARD_GATES, "AMBIGUOUS_LOCATOR", "LOCATOR_NOT_FOUND",
-  "VERIFICATION_FAILED", "EVAL_FAILURE", "LOW_CONFIDENCE", "LOCATOR_DRIFT"]);
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 
 export async function previewJira(root: string, runId: string, project = "SYN") {
@@ -15,7 +13,7 @@ export async function previewJira(root: string, runId: string, project = "SYN") 
   const report: unknown = JSON.parse(await readFile(await guardedPath(root, reportPath), "utf8"));
   if (!isRecord(report) || report.id !== runId || !isRecord(report.release) ||
       report.release.decision !== "NO-GO" || !Array.isArray(report.release.failures) ||
-      report.release.failures.length === 0 || report.release.failures.some(rule => typeof rule !== "string" || !rules.has(rule))) {
+      report.release.failures.length === 0 || !report.release.failures.every(isRule)) {
     throw new Error("Expected a failed HealSpec release report with recognized rules");
   }
   let scope = "demo";
