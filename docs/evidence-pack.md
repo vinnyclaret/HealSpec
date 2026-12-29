@@ -15,6 +15,8 @@ This task used `gpt-6.2-sol` with High reasoning, verified from Codex metadata f
 
 The journal also preserves two failed test runs from development. The first expectation omitted the generated LOW_CONFIDENCE rule. The second exposed the Windows path separator requirement for PDF.js font resources. Both were corrected before the successful rerun.
 
+Implementation commit `cec88aa32cbb5602565008c114e34cdbabd7c359` passed the [Windows and Ubuntu gate](https://github.com/vinnyclaret/HealSpec/actions/runs/52471078700) and [Pages build and deployment](https://github.com/vinnyclaret/HealSpec/actions/runs/52471077631).
+
 ## Synthetic Jira preview milestone
 
 This task used `gpt-6.1-sol` with Medium reasoning, verified against Codex thread metadata for turn `01a2c07f-9739-71d0-bb2c-4d1040dc33d7`. It began at revision `715079b`.
