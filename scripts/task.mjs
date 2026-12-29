@@ -10,6 +10,8 @@ const checks = {
   build: [["node_modules/typescript/bin/tsc"], ["scripts/build-dashboard.mjs"]],
   test: [["scripts/test.mjs"]],
   gate: [["src/cli/index.ts", "gate", "--offline", "--trials", "3", "--no-cache"]],
+  "evidence-demo": [["src/cli/index.ts", "gate", "--offline", "--trials", "3", "--no-cache",
+    "--scenario", "BUG_API", "--evidence"]],
   "application-gate": [["src/cli/index.ts", "gate", "--application", "--offline", "--trials", "3", "--no-cache"]],
   harness: [["scripts/check-harness.mjs"]],
   typecheck: [["node_modules/typescript/bin/tsc", "--noEmit"]],

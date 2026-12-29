@@ -1,5 +1,20 @@
 # HealSpec verification
 
+## Offline PDF and Excel evidence retrieval
+
+This task used `gpt-6.2-sol` with High reasoning, verified from Codex metadata for turn `01a2c09d-a73f-75d2-bf57-46b213273413`. It began at revision `d50152a`.
+
+`npm run gate -- --offline --trials 3 --no-cache --scenario BUG_API --evidence` returned NO-GO and exit 1. The JSON report and HTML digest cite the synthetic requirement at `fixtures/evidence/checkout-requirements.pdf`, page 2, and the expected result at `fixtures/evidence/checkout-cases.xlsx`, `Checkout!D7`. The JSON includes a SHA-256 fingerprint for each source. The integration test also verified that a missing PDF is reported and the Excel citation remains available. Rules without supporting text are labeled explicitly.
+
+| Check | Task completion record | Exit |
+| --- | --- | --- |
+| Build | [Record](../harness/tasks/fa4534a5-2858-4bad-9c9c-422249583a7b-complete.json) | 0 |
+| 16 tests | [Record](../harness/tasks/7f66b852-52b4-4f81-9ef0-1223ee6d8413-complete.json) | 0 |
+| Offline baseline gate, GO at 100/100 | [Record](../harness/tasks/f61e3a18-c533-4bb7-968e-ecc9bb2c8301-complete.json) | 0 |
+| Document evidence demo, NO-GO as expected | [Record](../harness/tasks/85bccf11-ea06-4f85-b7dd-5088a8903ec5-complete.json) | 1 |
+
+The journal also preserves two failed test runs from development. The first expectation omitted the generated LOW_CONFIDENCE rule. The second exposed the Windows path separator requirement for PDF.js font resources. Both were corrected before the successful rerun.
+
 ## Synthetic Jira preview milestone
 
 This task used `gpt-6.1-sol` with Medium reasoning, verified against Codex thread metadata for turn `01a2c07f-9739-71d0-bb2c-4d1040dc33d7`. It began at revision `715079b`.

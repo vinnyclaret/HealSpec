@@ -1,0 +1,5 @@
+{
+  "phase": 8,
+  "event": "complete",
+  "evidence": "Verified exact page 2 and Checkout D7 citations in release JSON and HTML; 16 tests, baseline GO, evidence demo NO-GO exit 1"
+}

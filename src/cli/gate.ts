@@ -9,10 +9,22 @@ import { writeAudit } from "../triage/audit-log.ts";
 
 export async function publish(root: string, result: {
   release: ReturnType<typeof scoreRelease>; findings: Finding[]; evidence: string[];
-  audit: object; appliedDiff?: string;
+  audit: object; appliedDiff?: string; documents?: boolean;
 }) {
   const { release, findings, evidence, audit } = result;
-  const run = await writeAudit(root, audit);
+  const documents = result.documents
+    ? await (await import("../alm/document-evidence.ts")).retrieveDocumentEvidence(root, release.failures)
+    : undefined;
+  const citations = documents ? [
+    ...documents.citations.map(citation => {
+      const location = citation.kind === "pdf" ? `page ${citation.page}` : `${citation.sheet}!${citation.cell}`;
+      return `${citation.rule} · ${citation.file}, ${location} · ${citation.excerpt}`;
+    }),
+    ...documents.unavailableSources.map(file => `Document source unavailable · ${file}`),
+    ...documents.unmatchedRules.map(rule => `No document evidence matched ${rule}.`),
+    ...(release.failures.length === 0 ? ["Document evidence lookup found no failed rules."] : []),
+  ] : [];
+  const run = await writeAudit(root, { ...audit, documentEvidence: documents });
   const alm = localOutbox(root);
   const story = await alm.getStory("US-101");
   const defect = release.decision !== "GO" ? await alm.recordFailure(story.id, [...release.failures], {
@@ -22,7 +34,7 @@ export async function publish(root: string, result: {
   const digest = renderDigest({
     title: story.title, release,
     findings: findings.map(finding => ({ ...finding, detail: redactEvidence(finding.detail) })),
-    evidence: [...evidence.map(redactEvidence), `Report ${run.file}`,
+    evidence: [...evidence.map(redactEvidence), ...citations.map(redactEvidence), `Report ${run.file}`,
       ...(defect ? [`Defect ${defect.id} · ${defect.evidence.length} evidence attachment(s)`] : [])],
   });
   await atomicWrite(await guardedPath(root, "artifacts/release-digest.html"), digest);
@@ -36,6 +48,7 @@ export async function publish(root: string, result: {
     `Hard gates: ${release.hardGates.join(", ") || "none"}`,
     `Rule IDs: ${release.failures.join(", ") || "none"}`, "",
     ...evidence.map(item => `- ${redactEvidence(item)}`), "",
+    ...citations.map(item => `- ${redactEvidence(item).replace(/[&<>\[\]`]/g, character => `&#${character.charCodeAt(0)};`)}`),
     `Report: ${run.file}`, "",
   ].join("\n");
   if (process.env.GITHUB_ACTIONS === "true" && process.env.GITHUB_STEP_SUMMARY) {

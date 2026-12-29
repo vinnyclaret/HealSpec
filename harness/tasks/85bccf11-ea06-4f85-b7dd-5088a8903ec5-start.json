@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "85bccf11-ea06-4f85-b7dd-5088a8903ec5",
+  "task": "document-evidence",
+  "check": "evidence-demo",
+  "model": "gpt-6.2-sol",
+  "reasoning": "high",
+  "provenance": {
+    "source": "codex-turn:01a2c09d-a73f-75d2-bf57-46b213273413",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "d50152a203d24a67b5cd50ec5549a82a5389c70b",
+  "dirty": true,
+  "sourceSha256": "1c60c5787dcdcf0af63080b2fbbfb7ace4460ceb7ba2eb5997e4fd1b687f9d12",
+  "node": "v22.23.1",
+  "event": "start",
+  "time": "2026-12-29T07:14:07.661Z",
+  "commands": [
+    [
+      "node",
+      "src/cli/index.ts",
+      "gate",
+      "--offline",
+      "--trials",
+      "3",
+      "--no-cache",
+      "--scenario",
+      "BUG_API",
+      "--evidence"
+    ]
+  ]
+}

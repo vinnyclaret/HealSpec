@@ -15,7 +15,7 @@ const help = `HealSpec 1.0
 npm run demo -- [--scenario NAME] [--port PORT]
 npm run triage -- [--scenario NAME] [--apply]
 npm run eval -- [--scenario NAME] [--verify-gate] [--trials K] [--no-cache] [--offline] [--export-promptfoo]
-npm run gate -- [--scenario NAME] [--trials K] [--no-cache] [--offline]
+npm run gate -- [--scenario NAME] [--trials K] [--no-cache] [--offline] [--evidence]
 npm run register -- --url ORIGIN --test tests/NAME.test.ts
 Add --application to triage, eval or gate to use healspec.application.json.
 Scenarios: ${scenarios.join(", ")}. Repeat --scenario to combine signals.`;
@@ -23,7 +23,8 @@ Scenarios: ${scenarios.join(", ")}. Repeat --scenario to combine signals.`;
 function parse(command: string, args: string[]) {
   const allowed = new Set(command === "register" ? ["--url", "--test"] :
     command === "demo" ? ["--port"] : command === "triage" ? ["--apply", "--application"] :
-    ["--application", "--trials", "--no-cache", "--offline", ...(command === "eval" ? ["--verify-gate", "--export-promptfoo"] : [])]);
+    ["--application", "--trials", "--no-cache", "--offline",
+      ...(command === "eval" ? ["--verify-gate", "--export-promptfoo"] : ["--evidence"])]);
   const values = new Map<string, string>();
   const flags = new Set<Scenario>(envScenarios());
   for (let index = 0; index < args.length; index++) {
@@ -97,7 +98,7 @@ async function main() {
     }
 
     await publish(root, {
-      release, findings, evidence, appliedDiff: applied ? diff : undefined,
+      release, findings, evidence, appliedDiff: applied ? diff : undefined, documents: values.has("--evidence"),
       audit: { command, flags, application, release, findings, metrics, ranked, margin, runs, applied, rationale, evaluation },
     });
     if (diff) console.log(redact(diff, process.env.OPENAI_API_KEY));

@@ -12,3 +12,4 @@ The create-only JSON events in `harness/build/` record the start and completion 
 | 5 | Windows gate, Promptfoo export, hook smoke checks and workflow YAML verified locally |
 | 6 | Registered application CLI, explicit repair, hard-gate blocking and task failure journaling verified in 14 tests; Windows and Ubuntu gate passed for d682d03 |
 | 7 | Synthetic Jira preview CLI verified with retry and concurrent duplicate prevention, scope separation and rejected delivery flags; 15 local tests passed |
+| 8 | Offline PDF page and Excel cell citations verified in release JSON and HTML; 16 local tests passed |

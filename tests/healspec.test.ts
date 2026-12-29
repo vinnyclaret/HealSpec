@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -24,6 +25,46 @@ import { grade } from "../src/evals/grader.ts";
 import { loadCases } from "../src/evals/jsonl-loader.ts";
 import { loadApplication, registerApplication, validateApplication } from "../src/core/application.ts";
 import { previewJira } from "../src/alm/jira-preview.ts";
+import { publish } from "../src/cli/gate.ts";
+import type { DocumentEvidence } from "../src/alm/document-evidence.ts";
+import type { Finding } from "../src/core/types.ts";
+
+test("release evidence cites the PDF page and sparse Excel cell and reports missing sources", async () => {
+  await scratch(async directory => {
+    await cp("fixtures", join(directory, "fixtures"), { recursive: true });
+    await mkdir(join(directory, "src/alm"), { recursive: true });
+    await cp("src/alm/stories.json", join(directory, "src/alm/stories.json"));
+    const findings: Finding[] = [
+      { id: "CONTRACT_DRIFT", detail: "Synthetic quote mismatch" },
+      { id: "EVAL_FAILURE", detail: "Synthetic evaluation failure" },
+    ];
+    const release = scoreRelease(findings);
+    const options = { release, findings, evidence: [], audit: { release }, documents: true };
+    const reportDirectory = join(directory, "artifacts/reports");
+    await publish(directory, options);
+    const [first] = await readdir(reportDirectory);
+    const report = JSON.parse(await readFile(join(reportDirectory, first!), "utf8")) as { documentEvidence: DocumentEvidence };
+    const { citations, unmatchedRules, unavailableSources } = report.documentEvidence;
+    assert.deepEqual(citations.map(citation => citation.kind === "pdf" ? citation.page : [citation.sheet, citation.cell]), [2, ["Checkout", "D7"]]);
+    for (const { file, sha256, excerpt } of citations) {
+      assert.equal(sha256, createHash("sha256").update(await readFile(join(directory, file))).digest("hex"));
+      assert.match(excerpt, /discount/);
+    }
+    assert.deepEqual(unmatchedRules, ["EVAL_FAILURE", "LOW_CONFIDENCE"]);
+    assert.deepEqual(unavailableSources, []);
+    const digestPath = join(directory, "artifacts/release-digest.html");
+    const html = await readFile(digestPath, "utf8");
+    assert.match(html, /checkout-requirements\.pdf, page 2/);
+    assert.match(html, /checkout-cases\.xlsx, Checkout!D7/);
+    assert.match(html, /No document evidence matched EVAL_FAILURE/);
+    await rm(join(directory, "fixtures/evidence/checkout-requirements.pdf"));
+    await publish(directory, options);
+    const partial = await readFile(digestPath, "utf8");
+    assert.match(partial, /Document source unavailable · fixtures\/evidence\/checkout-requirements\.pdf/);
+    assert.match(partial, /Checkout!D7/);
+    assert.match(partial, /NO-GO/);
+  });
+});
 
 test("Jira previews group retries and concurrent failures without delivering", async () => {
   await scratch(async directory => {

@@ -13,7 +13,7 @@ npm test
 npm run gate -- --offline --trials 3 --no-cache
 ```
 
-With Node 22 available, the CLI, tests and demo run offline without installed dev dependencies. The first `npm ci` for the TypeScript build needs the packages from the registry or a populated npm cache.
+The demo and default offline gate run on Node 22. Run `npm ci` before building, running the full test suite, or retrieving document evidence. The initial install needs the registry or a populated npm cache.
 
 | Task | Command |
 | --- | --- |
@@ -77,6 +77,20 @@ Each project, application and set of failing rules maps to one local draft ident
 Every preview requires delivery approval. Delivery flags are rejected in this release. Real delivery will need a configured Jira account, project metadata and explicit approval of the reviewed payload. Duplicate detection against an existing Jira server remains unverified.
 
 Descriptions use Jira Cloud's Atlassian Document Format. Actual issue types and required fields depend on the configured Jira project. [Jira create-issue reference](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-post)
+
+## Retrieve offline evidence
+
+```text
+npm run gate -- --offline --scenario BUG_API --evidence
+```
+
+The synthetic failure exits 1 and cites `fixtures/evidence/checkout-requirements.pdf`, page 2, and `fixtures/evidence/checkout-cases.xlsx`, cell `Checkout!D7`. Open `artifacts/release-digest.html` for the excerpts or the printed JSON report for exact locations and a SHA-256 fingerprint of each cited file.
+
+The feature reads the two checked-in fixtures and matches lines or plain text cells that start with the failed rule ID followed by a colon. Each source can contribute one citation per rule. The report lists unavailable files and rules with no match. Retrieved text is supporting evidence for the verdict. Supported inputs are text PDFs and static text cells in `.xlsx` files.
+
+PDF.js provides page-aware text extraction, and `read-excel-file` preserves workbook sheet and cell positions. These parsers are loaded only when evidence retrieval is requested. Extraction requires neither a model nor a network connection. [PDF.js documentation](https://mozilla.github.io/pdf.js/examples/) · [Workbook parser](https://github.com/catamphetamine/read-excel-file)
+
+Use `npm run task -- --task document-evidence --check evidence-demo` to journal the blocked demo and its expected exit 1. Supply the actual Codex model, reasoning setting and turn ID to record provenance.
 
 ## Optional integrations
 

@@ -1,1 +1,3 @@
 * text=auto eol=lf
+fixtures/evidence/*.pdf binary
+fixtures/evidence/*.xlsx binary
