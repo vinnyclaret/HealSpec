@@ -16,6 +16,8 @@ All 14 tests passed. The build passed. The offline three-trial gate returned GO 
 
 The task runner's model fields are caller-supplied and cite a verifiable Codex turn. Omitted settings remain unverified. An isolated regression confirmed that a failing check records and returns exit 1. Source fingerprints describe the pre-command workspace and exclude the task journal itself.
 
+Commit `d682d03cdfc5e761d53b0b8b4a83516b3a5b8790`, authored and committed by Vinny Claret, passed the [Windows and Ubuntu gate](https://github.com/vinnyclaret/HealSpec/actions/runs/52464581271) and [Pages build and deployment](https://github.com/vinnyclaret/HealSpec/actions/runs/52464562044).
+
 ## Task model provenance
 
 The following settings were verified from Codex session `turn_context` records matched to the user task in each turn. Times are UTC turn start times. The records establish the selected Codex model and reasoning setting. They do not establish a separate model invocation for each shell command or test.

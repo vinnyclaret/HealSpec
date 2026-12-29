@@ -10,3 +10,4 @@ The create-only JSON events in `harness/build/` record the start and completion 
 | 3 | Dry-run proof, isolated apply and outbox deduplication checked |
 | 4 | Static build and all browser scenarios checked in Edge |
 | 5 | Windows gate, Promptfoo export, hook smoke checks and workflow YAML verified locally |
+| 6 | Registered application CLI, explicit repair, hard-gate blocking and task failure journaling verified in 14 tests; Windows and Ubuntu gate passed for d682d03 |
