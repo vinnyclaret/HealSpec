@@ -10,7 +10,7 @@ import { buildDiff, readLocator } from "../triage/diff-builder.ts";
 import { runTarget, verifyTriage } from "../triage/verifier.ts";
 import type { TestRun } from "../triage/verifier.ts";
 
-export async function triage(root: string, url: string, apply: boolean, upstream: Finding[] = []) {
+export async function triage(root: string, url: string, apply: boolean, upstream: Finding[] = [], test = locatorTest) {
   const bench = await benchmark(url);
   // Keep raw HTTP bodies in memory. Only metrics and rule findings reach the audit.
   const { quote, status, findings: benchFindings, ...metrics } = bench;
@@ -26,7 +26,7 @@ export async function triage(root: string, url: string, apply: boolean, upstream
     checks.push({ id: "API_FAILURE", detail: "The checkout page could not be read." });
   }
   try {
-    source = await readFile(await guardedPath(root, locatorTest), "utf8");
+    source = await readFile(await guardedPath(root, test), "utf8");
     currentLocator = readLocator(source);
     if (hasSecret(source, process.env.OPENAI_API_KEY)) checks.push({
       id: "SECRET_LEAK", detail: "Secret-shaped data detected in the registered test source.",
@@ -47,11 +47,11 @@ export async function triage(root: string, url: string, apply: boolean, upstream
   if (release.decision === "GO" || (release.decision === "HEAL" && result.replacement)) {
     try {
       if (!result.replacement) {
-        runs.push(await runTarget(root, url));
+        runs.push(await runTarget(root, url, undefined, test));
         if (runs[0]!.exitCode !== 0) throw new Error("Registered test failed");
       } else {
-        const plan = buildDiff(source, result.replacement);
-        const verified = await verifyTriage({ root, url, source, plan, apply });
+        const plan = buildDiff(source, result.replacement, test);
+        const verified = await verifyTriage({ root, url, source, plan, apply, test });
         runs.push(...verified.runs);
         if (!verified.passed) throw new Error("Locator proof failed");
         diff = plan.diff;

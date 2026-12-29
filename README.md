@@ -33,6 +33,34 @@ The fixture app can combine `DRIFT_UI`, `AMBIGUOUS_UI`, `BUG_API`, `LATENCY_SPIK
 
 Publish the contents of `dist/site/` after `npm run build`. The build output uses relative paths and can be served from a GitHub Pages project subpath. On Vercel use build command `npm run build` and output directory `dist/site`. The sandbox uses deterministic replay evidence. The CLI records measured HTTP and test evidence.
 
+## Register an application and test
+
+The first registered adapter is `quote-v1`. The target must implement the synthetic quote contract in `docs/spec.md`, expose canonical checkout button markup, and be authorized for testing. The Node test must use `HEALSPEC_DEMO_URL`, contain exactly one `const quoteButtonTestId = "...";` declaration and emit `HEALSPEC_LOCATOR_MISMATCH` only for a locator assertion failure. Proposed-source verification runs through Node stdin from the repository root. Use standalone tests with Node built-in imports for this adapter.
+
+With your authorized application running, register its origin and existing test. This example uses the local demo.
+
+```text
+npm run demo -- --scenario DRIFT_UI --port 4173
+# In another terminal at the repository root
+npm run register -- --url http://127.0.0.1:4173 --test tests/checkout.locator.test.ts
+npm run triage -- --application
+npm run gate -- --application --offline --trials 3 --no-cache
+# After reviewing the proposal, explicit repair approval
+npm run triage -- --application --apply
+```
+
+Registration creates a local, Git-ignored `healspec.application.json`. Change that file explicitly when approving a different origin or test. Each run validates its schema and guarded test path. Redirects are rejected. Registered runs use the configured origin directly and cannot combine demo scenario flags. The adapter continues to enforce the quote oracle, latency budget, injection, secret, path and evaluation checks. Registered triage also runs offline evaluation calibration before proposing or applying a repair. A dry-run HEAL exits 0 for triage and 1 for the release gate.
+
+## Record task checks
+
+```text
+npm run task -- --task registration --check test --model gpt-6.1-sol --reasoning high --source codex-turn:01a2c076-9011-79f1-8e61-ee004102a6ad
+```
+
+Use the actual model, reasoning setting and turn ID for your task. Supported checks are `build`, `test`, `gate`, `application-gate`, `harness` and `typecheck`. Each invocation creates unique start and completion JSON files in `harness/tasks/`, captures actual command exit codes, and returns the failing check's exit code. Records include the Git revision, dirty flag and a SHA-256 fingerprint of workspace source files. Missing model metadata is marked `unverified`. Provenance is caller-supplied and can be checked against the cited Codex turn. Release audit JSON inherits these settings when run through this wrapper.
+
+Commit the task records with the work they verify. A start record without a completion record indicates interruption. The wrapper executes only the listed repository checks.
+
 ## Optional integrations
 
 - Run the generated suite with `npx promptfoo eval -c promptfooconfig.yaml` from the repository root. Its custom provider runs the local synthetic checkout.

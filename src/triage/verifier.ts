@@ -14,8 +14,9 @@ export type TestRun = {
   locatorMismatch: boolean;
 };
 
-export async function runTarget(root: string, url: string, candidate?: string): Promise<TestRun> {
-  const args = candidate === undefined ? ["--test", locatorTest] : ["--input-type=module", "-"];
+export async function runTarget(root: string, url: string, candidate?: string, test = locatorTest): Promise<TestRun> {
+  await guardedPath(root, test);
+  const args = candidate === undefined ? ["--test", test] : ["--input-type=module", "-"];
   const environment = { HEALSPEC_DEMO_URL: url };
   const systemRoot = process.env.SystemRoot;
   return new Promise<TestRun>((resolve, reject) => {
@@ -41,19 +42,19 @@ export async function runTarget(root: string, url: string, candidate?: string): 
 }
 
 export async function verifyTriage(input: {
-  root: string; url: string; source: string; plan: ReturnType<typeof buildDiff>; apply: boolean;
+  root: string; url: string; source: string; plan: ReturnType<typeof buildDiff>; apply: boolean; test?: string;
 }) {
-  const { root, url, source, plan, apply } = input;
+  const { root, url, source, plan, apply, test = locatorTest } = input;
   const runs: TestRun[] = [];
   const lockPath = await guardedPath(root, "tests/.healspec-apply.lock");
   const lock = apply ? await open(lockPath, "wx") : undefined;
   try {
-    const target = await guardedPath(root, locatorTest);
+    const target = await guardedPath(root, test);
     if (await readFile(target, "utf8") !== source) return { runs, passed: false, applied: false };
-    const baseline = await runTarget(root, url);
+    const baseline = await runTarget(root, url, undefined, test);
     runs.push(baseline);
     if (baseline.exitCode !== 1 || !baseline.locatorMismatch || baseline.signal) return { runs, passed: false, applied: false };
-    const proposed = await runTarget(root, url, plan.modified);
+    const proposed = await runTarget(root, url, plan.modified, test);
     runs.push(proposed);
     if (proposed.exitCode !== 0) return { runs, passed: false, applied: false };
     if (!apply) return { runs, passed: true, applied: false };
@@ -63,7 +64,7 @@ export async function verifyTriage(input: {
     await atomicWrite(target, plan.modified, mode);
     let passed = false;
     try {
-      const applied = await runTarget(root, url);
+      const applied = await runTarget(root, url, undefined, test);
       runs.push(applied);
       passed = applied.exitCode === 0 && await readFile(target, "utf8") === plan.modified;
       return { runs, passed, applied: passed };

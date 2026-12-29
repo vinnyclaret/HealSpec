@@ -3,6 +3,7 @@ import { scenarios } from "../../demo-app/scenarios.ts";
 import type { Scenario } from "../../demo-app/scenarios.ts";
 import { envScenarios, startDemo } from "../../demo-app/server.ts";
 import { PathViolation } from "../core/path-guard.ts";
+import { loadApplication, registerApplication } from "../core/application.ts";
 import { redact } from "../core/redactor.ts";
 import { demo } from "./demo.ts";
 import { evaluate } from "./eval.ts";
@@ -15,11 +16,14 @@ npm run demo -- [--scenario NAME] [--port PORT]
 npm run triage -- [--scenario NAME] [--apply]
 npm run eval -- [--scenario NAME] [--verify-gate] [--trials K] [--no-cache] [--offline] [--export-promptfoo]
 npm run gate -- [--scenario NAME] [--trials K] [--no-cache] [--offline]
+npm run register -- --url ORIGIN --test tests/NAME.test.ts
+Add --application to triage, eval or gate to use healspec.application.json.
 Scenarios: ${scenarios.join(", ")}. Repeat --scenario to combine signals.`;
 
 function parse(command: string, args: string[]) {
-  const allowed = new Set(command === "demo" ? ["--port"] : command === "triage" ? ["--apply"] :
-    ["--trials", "--no-cache", "--offline", ...(command === "eval" ? ["--verify-gate", "--export-promptfoo"] : [])]);
+  const allowed = new Set(command === "register" ? ["--url", "--test"] :
+    command === "demo" ? ["--port"] : command === "triage" ? ["--apply", "--application"] :
+    ["--application", "--trials", "--no-cache", "--offline", ...(command === "eval" ? ["--verify-gate", "--export-promptfoo"] : [])]);
   const values = new Map<string, string>();
   const flags = new Set<Scenario>(envScenarios());
   for (let index = 0; index < args.length; index++) {
@@ -31,7 +35,7 @@ function parse(command: string, args: string[]) {
       flags.add(scenario);
     } else {
       if (!allowed.has(arg) || values.has(arg)) throw new Error("Unknown or repeated option");
-      const value = ["--port", "--trials"].includes(arg) ? args[++index] : "true";
+      const value = ["--port", "--trials", "--url", "--test"].includes(arg) ? args[++index] : "true";
       if (value === undefined || (["--port", "--trials"].includes(arg) && !/^\d+$/.test(value))) {
         throw new Error("Expected an integer option value");
       }
@@ -50,16 +54,24 @@ async function main() {
     console.log(help);
     return;
   }
-  if (!["demo", "triage", "eval", "gate"].includes(command)) throw new Error("Unknown command; see --help");
+  if (!["demo", "triage", "eval", "gate", "register"].includes(command)) throw new Error("Unknown command; see --help");
   const { values, trials, flags, port } = parse(command, args);
+  if (command === "register") {
+    if (flags.length || !values.get("--url") || !values.get("--test")) throw new Error("Register requires --url and --test only");
+    const application = await registerApplication(root, values.get("--url")!, values.get("--test")!);
+    console.log(`Registered ${application.url} with ${application.test} using quote-v1`);
+    return;
+  }
   if (command === "demo") return demo(flags, port);
-  const server = await startDemo(flags);
+  if (values.has("--application") && flags.length) throw new Error("Application runs cannot use demo scenarios");
+  const application = values.has("--application") ? await loadApplication(root) : undefined;
+  const server = application ? { url: application.url, close: async () => {} } : await startDemo(flags);
   try {
-    const evalResult = command !== "triage" ? await evaluate(root, server.url, {
-      trials, noCache: values.has("--no-cache"), offline: values.has("--offline"),
+    const evalResult = command !== "triage" || application ? await evaluate(root, server.url, {
+      trials, noCache: values.has("--no-cache"), offline: command === "triage" || values.has("--offline"),
       exportPromptfoo: values.has("--export-promptfoo"),
     }) : undefined;
-    const result = await triage(root, server.url, values.has("--apply"), evalResult?.findings);
+    const result = await triage(root, server.url, values.has("--apply"), evalResult?.findings, application?.test);
     const { release, findings, metrics, ranked, margin, runs, diff, applied, rationale } = result;
     const evaluation = evalResult?.result;
     const runInfo = runs.map(run =>
@@ -86,7 +98,7 @@ async function main() {
 
     await publish(root, {
       release, findings, evidence, appliedDiff: applied ? diff : undefined,
-      audit: { command, flags, release, findings, metrics, ranked, margin, runs, applied, rationale, evaluation },
+      audit: { command, flags, application, release, findings, metrics, ranked, margin, runs, applied, rationale, evaluation },
     });
     if (diff) console.log(redact(diff, process.env.OPENAI_API_KEY));
     process.exitCode = release.decision === "GO" || (command === "triage" && release.decision === "HEAL") ? 0 : 1;

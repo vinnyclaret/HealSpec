@@ -14,7 +14,9 @@
     "eval": "node src/cli/index.ts eval",
     "gate": "node src/cli/index.ts gate",
     "dashboard": "npm run build && node scripts/serve-dashboard.mjs",
-    "check:harness": "node scripts/check-harness.mjs"
+    "check:harness": "node scripts/check-harness.mjs",
+    "register": "node src/cli/index.ts register",
+    "task": "node scripts/task.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

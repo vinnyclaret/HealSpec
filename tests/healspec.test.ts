@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
+import { spawn, execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { replay, locatorTest } from "../demo-app/scenarios.ts";
@@ -21,6 +22,92 @@ import { benchmark, fetchQuote, percentile } from "../src/evals/latency-bench.ts
 import { runEvals } from "../src/evals/runner.ts";
 import { grade } from "../src/evals/grader.ts";
 import { loadCases } from "../src/evals/jsonl-loader.ts";
+import { loadApplication, registerApplication, validateApplication } from "../src/core/application.ts";
+
+async function cli(directory: string, args: string[]) {
+  return new Promise<number>((resolve, reject) => {
+    const child = spawn(process.execPath, args, { cwd: directory, stdio: "ignore", windowsHide: true });
+    child.once("error", reject);
+    child.once("close", code => resolve(code ?? 1));
+  });
+}
+
+test("registered application uses only the approved test and preserves hard gates", async () => {
+  await scratch(async directory => {
+    for (const folder of ["src", "demo-app", "evals", ".agents"]) await cp(folder, join(directory, folder), { recursive: true });
+    await cp("package.json", join(directory, "package.json"));
+    await mkdir(join(directory, "tests"));
+    const registeredTest = "tests/registered.test.ts";
+    await writeFile(join(directory, registeredTest), source);
+    const demo = await startDemo(["DRIFT_UI"]);
+    try {
+      assert.equal(await cli(directory, ["src/cli/index.ts", "register", "--url", demo.url, "--test", registeredTest]), 0);
+      assert.equal((await loadApplication(directory)).test, registeredTest);
+      await assert.rejects(registerApplication(directory, demo.url, registeredTest), { code: "EEXIST" });
+      for (const value of [
+        { schemaVersion: 1, adapter: "quote-v1", url: demo.url, test: "../outside.test.ts" },
+        { schemaVersion: 1, adapter: "quote-v1", url: "https://synthetic:synthetic@example.invalid", test: registeredTest },
+        { schemaVersion: 1, adapter: "quote-v1", url: demo.url, test: registeredTest, command: "unapproved" },
+      ]) await assert.rejects(validateApplication(directory, value));
+      assert.equal(await cli(directory, ["src/cli/index.ts", "triage", "--application"]), 0);
+      assert.equal(await readFile(join(directory, registeredTest), "utf8"), source);
+      await writeFile(join(directory, "proposal.patch"), buildDiff(source, "quote-calculate", registeredTest).diff);
+      assert.equal(await cli(directory, [".agents/skills/triage-and-verify/scripts/validate-diff.mjs", "proposal.patch", "--application"]), 0);
+      assert.equal(await cli(directory, [".agents/skills/triage-and-verify/scripts/validate-diff.mjs", "proposal.patch"]), 1);
+      assert.equal(await cli(directory, ["src/cli/index.ts", "triage", "--application", "--apply"]), 0);
+      const repaired = await readFile(join(directory, registeredTest), "utf8");
+      assert.ok(repaired.includes('"quote-calculate"'));
+      const reports = await readdir(join(directory, "artifacts/reports"));
+      const audits = await Promise.all(reports.filter(file => file.endsWith(".json"))
+        .map(async file => JSON.parse(await readFile(join(directory, "artifacts/reports", file), "utf8")) as { runs: { exitCode: number }[] }));
+      assert.ok(audits.some(audit => JSON.stringify(audit.runs.map(run => run.exitCode)) === "[1,0,0]"));
+      for (const scenario of ["BUG_API", "LATENCY_SPIKE", "INJECT_DOM", "AMBIGUOUS_UI"] as const) {
+        const blocked = await startDemo(["DRIFT_UI", scenario]);
+        try {
+          const registered = await loadApplication(directory);
+          await writeFile(join(directory, "healspec.application.json"), JSON.stringify({ ...registered, url: blocked.url }));
+          const before = await readdir(join(directory, "artifacts/reports"));
+          assert.equal(await cli(directory, ["src/cli/index.ts", "triage", "--application", "--apply"]), 1);
+          const added = (await readdir(join(directory, "artifacts/reports"))).find(file => !before.includes(file))!;
+          const result = JSON.parse(await readFile(join(directory, "artifacts/reports", added), "utf8")) as {
+            release: { decision: string }; runs: unknown[]; applied: boolean;
+          };
+          assert.equal(result.release.decision, "NO-GO");
+          assert.equal(result.runs.length, 0);
+          assert.equal(result.applied, false);
+          assert.equal(await readFile(join(directory, registeredTest), "utf8"), repaired);
+        } finally { await blocked.close(); }
+      }
+      const registered = await loadApplication(directory);
+      await writeFile(join(directory, "healspec.application.json"), JSON.stringify({ ...registered, url: demo.url }));
+      assert.equal(await cli(directory, ["src/cli/index.ts", "gate", "--application", "--offline"]), 0);
+      assert.equal(await cli(directory, ["src/cli/index.ts", "gate", "--application", "--scenario", "BUG_API"]), 1);
+    } finally { await demo.close(); }
+  });
+});
+
+test("task runner records actual failure, revision and explicit unverified provenance", async () => {
+  await scratch(async directory => {
+    for (const folder of ["src", "scripts", "demo-app"]) await cp(folder, join(directory, folder), { recursive: true });
+    await cp("package.json", join(directory, "package.json"));
+    const git = (args: string[]) => execFileSync("git", args, { cwd: directory, stdio: "ignore" });
+    git(["init"]);
+    git(["-c", "user.name=Synthetic", "-c", "user.email=synthetic@example.invalid", "commit", "--allow-empty", "-m", "Synthetic fixture"]);
+    // The fixture deliberately has no TypeScript installation.
+    assert.equal(await cli(directory, ["scripts/task.mjs", "--task", "failure-proof", "--check", "typecheck"]), 1);
+    const files = await readdir(join(directory, "harness/tasks"));
+    assert.equal(files.length, 2);
+    const result = JSON.parse(await readFile(join(directory, "harness/tasks", files.find(file => file.endsWith("-complete.json"))!), "utf8")) as {
+      model: string; reasoning: string; exitCode: number; revision: string; sourceSha256: string; runs: { exitCode: number }[];
+    };
+    assert.equal(result.model, "unverified");
+    assert.equal(result.reasoning, "unverified");
+    assert.equal(result.exitCode, result.runs[0]!.exitCode);
+    assert.equal(result.exitCode, 1);
+    assert.match(result.revision, /^[a-f0-9]{40}$/);
+    assert.match(result.sourceSha256, /^[a-f0-9]{64}$/);
+  });
+});
 
 const baselineUrl = process.env.HEALSPEC_DEMO_URL!;
 const source = await readFile(locatorTest, "utf8");

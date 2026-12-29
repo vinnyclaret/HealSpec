@@ -6,3 +6,4 @@
 - [x] Phase 3 — CLI verification, ALM outbox and release digest
 - [x] Phase 4 — Static browser sandbox and CI workflows
 - [x] Phase 5 — End-to-end verification and evidence
+- [x] Phase 6 — Application registration and task provenance

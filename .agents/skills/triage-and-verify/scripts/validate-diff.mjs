@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
+import { loadApplication } from "../../../../src/core/application.ts";
 
-const path = "tests/checkout.locator.test.ts";
-const expected = [`diff --git a/${path} b/${path}`, `--- a/${path}`, `+++ b/${path}`];
 try {
+  if (process.argv.length > 4 || (process.argv[3] && process.argv[3] !== "--application")) throw new Error("Unexpected validator arguments");
+  const path = process.argv[3] === "--application"
+    ? (await loadApplication(process.cwd())).test : "tests/checkout.locator.test.ts";
+  const expected = [`diff --git a/${path} b/${path}`, `--- a/${path}`, `+++ b/${path}`];
   const data = readFileSync(process.argv[2] ?? 0, "utf8");
   const lines = data.replace(/\r\n/g, "\n").split("\n");
   const hunk = /^@@ -(\d+) \+(\d+) @@$/.exec(lines[3] ?? "");

@@ -1,5 +1,21 @@
 # HealSpec verification
 
+## Application registration and task logging
+
+Implementation used `gpt-6.1-sol` with High reasoning, verified from Codex thread metadata for turn `01a2c076-9011-79f1-8e61-ee004102a6ad`. The work began at revision `512a02b`.
+
+The quote-v1 adapter registers an authorized origin and a guarded workspace Node test. Integration checks exercised registration through the CLI, dry-run preservation, explicit apply with exits 1 → 0 → 0, registered diff validation, a passing application gate, and blocked repairs for contract, latency, injection and ambiguity failures. The adapter targets the published synthetic quote contract and canonical markup. Proposed-source tests run standalone through Node stdin.
+
+All 14 tests passed. The build passed. The offline three-trial gate returned GO at 100/100. These checks ran through `scripts/task.mjs`, which wrote create-only start/completion records under `harness/tasks/`. Records contain actual command exit codes, model and reasoning settings, the source turn, Git revision/dirty state and a source fingerprint. Earlier passing runs remain in the task journal. The latest implementation checks are:
+
+| Check | Completion record | Exit |
+| --- | --- | --- |
+| Build | `harness/tasks/2fad8b3e-1575-4cbf-ad77-055511e4c309-complete.json` | 0 |
+| 14 tests | `harness/tasks/52590c8e-c8c3-4601-bfcd-0c367a2c9b39-complete.json` | 0 |
+| Offline gate | `harness/tasks/01499919-108b-4d1f-8fa3-8d5b223c7779-complete.json` | 0 |
+
+The task runner's model fields are caller-supplied and cite a verifiable Codex turn. Omitted settings remain unverified. An isolated regression confirmed that a failing check records and returns exit 1. Source fingerprints describe the pre-command workspace and exclude the task journal itself.
+
 ## Task model provenance
 
 The following settings were verified from Codex session `turn_context` records matched to the user task in each turn. Times are UTC turn start times. The records establish the selected Codex model and reasoning setting. They do not establish a separate model invocation for each shell command or test.
