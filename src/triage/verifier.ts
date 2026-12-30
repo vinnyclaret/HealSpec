@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { lstat, open, readFile, unlink } from "node:fs/promises";
 import { locatorTest } from "../../demo-app/scenarios.ts";
 import { atomicWrite, guardedPath } from "../core/path-guard.ts";
+import { repairVerified } from "./repair-proof.ts";
 import type { buildDiff } from "./diff-builder.ts";
 
 export type TestRun = {
@@ -56,7 +57,7 @@ export async function verifyTriage(input: {
     if (baseline.exitCode !== 1 || !baseline.locatorMismatch || baseline.signal) return { runs, passed: false, applied: false };
     const proposed = await runTarget(root, url, plan.modified, test);
     runs.push(proposed);
-    if (proposed.exitCode !== 0) return { runs, passed: false, applied: false };
+    if (!repairVerified(baseline, proposed)) return { runs, passed: false, applied: false };
     if (!apply) return { runs, passed: true, applied: false };
 
     if (await readFile(target, "utf8") !== source) return { runs, passed: false, applied: false };
@@ -66,7 +67,7 @@ export async function verifyTriage(input: {
     try {
       const applied = await runTarget(root, url, undefined, test);
       runs.push(applied);
-      passed = applied.exitCode === 0 && await readFile(target, "utf8") === plan.modified;
+      passed = repairVerified(baseline, proposed, applied) && await readFile(target, "utf8") === plan.modified;
       return { runs, passed, applied: passed };
     } finally {
       if (!passed && await readFile(target, "utf8") === plan.modified) await atomicWrite(target, source, mode);

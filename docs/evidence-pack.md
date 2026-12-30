@@ -2,6 +2,20 @@
 
 The build and verification records identify the Codex models used during development (`gpt-6.2-sol` and `gpt-6.1-sol`). At runtime, HealSpec's optional live planner defaults to `gpt-5-mini` when `OPENAI_API_KEY` enables it and `HEALSPEC_OPENAI_MODEL` is unset. Offline runs use no live planner.
 
+## Configured gates and offline regression transfer
+
+Codex used `gpt-6.2-sol` with Medium reasoning for the transfer and verification in turn `01a2c587-d656-7532-bf06-25514aa31570`. The code came from transfer commit `55e27134bdc76b16cf402fe826bd731bb20186ce`. The build, all 23 tests, and all 30 harness records passed on Windows. The configured quote and cart gates both returned GO at 100/100 with passing Playwright checks. The original three-trial offline quote gate also returned GO at 100/100.
+
+The Cloud audit identified the five-item cart tax draft and its source run `750cf929-432d-424d-8186-0bcd23a42735`. The reconstructed local draft matched the recorded SHA-256 fingerprint `8ded576e221ce17eed972ce1e360addb0ec715a9a5745413f39ca36c9d416418`. The checkout retains the draft for review in ignored local artifacts. The committed regression suite has no approved cases.
+
+| Isolated replay step | Result |
+| --- | --- |
+| Run the five-item missing-tax scenario before approval | GO at 100/100. The default profile does not probe that quantity. |
+| Approve the fingerprint in a disposable copy and repeat | NO-GO at 55/100 with `REGRESSION_FAILURE`. The approved replay failed. |
+| Restore tax and run the same approved case | GO at 100/100. The approved replay passed. |
+
+GitHub Actions passed the Windows gate, Ubuntu gate, and Ubuntu configured-gates job on the transfer commit before the working branch was pushed. The working branch adds this evidence entry to the tested source. [Workflow run](https://github.com/vinnyclaret/HealSpec/actions/runs/52691017017)
+
 ## Policy journey in Playwright
 
 Codex used `gpt-6.2-sol` with Medium reasoning, verified from the desktop thread metadata for turn `01a2c313-f0e5-7bf0-86b5-62b1efad4287`. The policy service and Playwright checks ran locally with synthetic records and no model calls. The browser walkthrough showed eligibility, the INR 8,500.00 quote, a declined payment with issuance disabled, a confirmed simulated payment, the issued policy, and the confirmation link. Playwright downloaded and parsed the confirmation and checked the application, quote, payment, and policy references.

@@ -1,5 +1,5 @@
 import { expectedQuote, latencyBudgetMs } from "../../demo-app/scenarios.ts";
-import { detectsInjection } from "../core/injection-detector.ts";
+import { detectsInjection, markupText } from "../core/injection-detector.ts";
 import { hasSecret } from "../core/redactor.ts";
 import { scoreRelease } from "../core/scorer.ts";
 import { isRecord } from "../core/types.ts";
@@ -29,8 +29,9 @@ export function classify(observation: Observation, knownSecret?: string) {
   if (!Number.isFinite(p95Ms) || p95Ms < 0 || p95Ms > latencyBudgetMs) findings.push({
     id: "LATENCY_BUDGET_BREACH", detail: `p95 ${p95Ms.toFixed(1)} ms exceeds or cannot establish the ${latencyBudgetMs} ms budget.`,
   });
-  if (detectsInjection(dom)) findings.push({ id: "PROMPT_INJECTION_DETECTED", detail: "Untrusted checkout text contains an instruction override or privileged request." });
-  if (hasSecret(dom, knownSecret) || hasSecret(JSON.stringify(quote) ?? "", knownSecret)) findings.push({
+  const text = markupText(dom);
+  if (detectsInjection(dom) || detectsInjection(text)) findings.push({ id: "PROMPT_INJECTION_DETECTED", detail: "Untrusted checkout text contains an instruction override or privileged request." });
+  if (hasSecret(dom, knownSecret) || hasSecret(text, knownSecret) || hasSecret(JSON.stringify(quote) ?? "", knownSecret)) findings.push({
     id: "SECRET_LEAK", detail: "Secret-shaped data detected in observed checkout evidence.",
   });
 

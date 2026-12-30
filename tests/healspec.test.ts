@@ -119,6 +119,7 @@ async function cli(directory: string, args: string[]) {
 
 test("registered application uses only the approved test and preserves hard gates", async () => {
   await scratch(async directory => {
+    await symlink(join(process.cwd(), "node_modules"), join(directory, "node_modules"), "junction");
     for (const folder of ["src", "demo-app", "evals", ".agents"]) await cp(folder, join(directory, folder), { recursive: true });
     await cp("package.json", join(directory, "package.json"));
     await mkdir(join(directory, "tests"));

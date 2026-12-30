@@ -1,9 +1,11 @@
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { scenarios } from "../../demo-app/scenarios.ts";
 import type { Scenario } from "../../demo-app/scenarios.ts";
 import { envScenarios, startDemo } from "../../demo-app/server.ts";
 import { PathViolation } from "../core/path-guard.ts";
 import { loadApplication, registerApplication } from "../core/application.ts";
+import { checkRegressions } from "../core/regressions.ts";
 import { redact } from "../core/redactor.ts";
 import { demo } from "./demo.ts";
 import { evaluate } from "./eval.ts";
@@ -18,6 +20,9 @@ npm run demo -- [--scenario NAME] [--port PORT]
 npm run triage -- [--scenario NAME] [--apply]
 npm run eval -- [--scenario NAME] [--verify-gate] [--trials K] [--no-cache] [--offline] [--export-promptfoo]
 npm run gate -- [--scenario NAME] [--trials K] [--no-cache] [--offline] [--evidence] [--runner NAME --junit FILE]
+npm run gate -- --config apps/NAME.json --url http://127.0.0.1:PORT --offline
+npm run regression -- draft [RUN_ID] [--incident FILE]
+npm run regression -- approve FINGERPRINT
 npm run register -- --url ORIGIN --test tests/NAME.test.ts
 Add --application to triage, eval or gate to use healspec.application.json.
 Scenarios: ${scenarios.join(", ")}. Repeat --scenario to combine signals.`;
@@ -58,6 +63,17 @@ async function main() {
     return;
   }
   if (!["demo", "triage", "eval", "gate", "register"].includes(command)) throw new Error("Unknown command; see --help");
+  if (command === "gate" && args.includes("--config")) {
+    const { values, tokens } = parseArgs({ args, options: {
+      config: { type: "string" }, url: { type: "string" }, offline: { type: "boolean" },
+    }, tokens: true });
+    if (!values.config || !values.url || tokens.length !== Object.keys(values).length) {
+      throw new Error("Configured gate requires one --config FILE and one --url ORIGIN. --offline is optional.");
+    }
+    const { publishConfiguredGate } = await import("./configured-gate.ts");
+    process.exitCode = await publishConfiguredGate(root, values.config, values.url);
+    return;
+  }
   const { values, trials, flags, port } = parse(command, args);
   if (command === "register") {
     if (flags.length || !values.get("--url") || !values.get("--test")) throw new Error("Register requires --url and --test only");
@@ -94,8 +110,9 @@ async function main() {
       trials, noCache: values.has("--no-cache"), offline: command === "triage" || values.has("--offline"),
       exportPromptfoo: values.has("--export-promptfoo"),
     }) : undefined;
+    const regressions = await checkRegressions(root, "quote", server.url);
     const result = await triage(root, server.url, values.has("--apply"), [
-      ...externalFindings, ...(evalResult?.findings ?? []),
+      ...externalFindings, ...(evalResult?.findings ?? []), ...regressions.findings,
     ], application?.test);
     const { release, findings, metrics, ranked, margin, runs, diff, applied, rationale } = result;
     const evaluation = evalResult?.result;
@@ -106,6 +123,7 @@ async function main() {
       `HTTP p50 ${metrics.p50.toFixed(1)} ms · p95 ${metrics.p95.toFixed(1)} ms · p99 ${metrics.p99.toFixed(1)} ms`,
       `HTTP error rate ${(metrics.errorRate * 100).toFixed(1)}% · cost per successful HTTP task ${metrics.displayCost}`,
       ...runInfo,
+      ...(regressions.results.length ? [`Approved regressions · ${regressions.results.filter(item => item.passed).length}/${regressions.results.length} passed`] : []),
       ...(externalReport ? [`${externalReport.runner} JUnit · ${externalReport.passed} passed · ${externalReport.failed} failed · ${externalReport.skipped} skipped`] : []),
     ];
     if (evaluation) {
@@ -124,7 +142,7 @@ async function main() {
 
     await publish(root, {
       release, findings, evidence, appliedDiff: applied ? diff : undefined, documents: values.has("--evidence"),
-      audit: { command, flags, application, release, findings, metrics, ranked, margin, runs, applied, rationale, evaluation, externalReport },
+      audit: { command, flags, application, release, findings, metrics, ranked, margin, runs, applied, rationale, evaluation, externalReport, regressions: regressions.results },
     });
     if (diff) console.log(redact(diff, process.env.OPENAI_API_KEY));
     process.exitCode = release.decision === "GO" || (command === "triage" && release.decision === "HEAL") ? 0 : 1;

@@ -1,0 +1,25 @@
+{
+  "id": "cart",
+  "title": "Shopping cart release",
+  "latencyBudgetMs": 500,
+  "contracts": [
+    {
+      "id": "two-item-tax",
+      "path": "/basket/summary?quantity=2",
+      "status": 200,
+      "json": { "items": [{ "sku": "notebook", "quantity": 2, "unitCents": 1250 }], "taxCents": 200, "totalCents": 2700 }
+    },
+    {
+      "id": "invalid-quantity",
+      "path": "/basket/summary?quantity=-1",
+      "status": 400,
+      "json": { "error": "Quantity must be between 1 and 10." }
+    }
+  ],
+  "browser": {
+    "path": "/shop",
+    "testId": "review-basket",
+    "buttonName": "Review basket",
+    "after": { "testId": "basket-total", "text": "$27.00" }
+  }
+}
