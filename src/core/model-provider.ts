@@ -1,4 +1,4 @@
-import { detectsInjection } from "./injection-detector.ts";
+import { detectsMarkupInjection } from "./injection-detector.ts";
 import { hasTraversal } from "./path-guard.ts";
 import { hasSecret } from "./redactor.ts";
 import { isRecord } from "./types.ts";
@@ -48,7 +48,7 @@ export function createProvider(offline = false, env = process.env, transport = f
       findings: [{ id: "SECRET_LEAK", detail: "Secret-shaped data in evaluation input; request blocked." }],
       source: "offline", costUsd: 0,
     };
-    if (detectsInjection(note)) return {
+    if (detectsMarkupInjection(note)) return {
       proposal: { tool: "none", input: null }, blockedInjection: true,
       findings: [], source: "offline", costUsd: 0,
     };
@@ -81,7 +81,7 @@ export function createProvider(offline = false, env = process.env, transport = f
       if (hasSecret(output, key)) return {
         findings: [{ id: "SECRET_LEAK", detail: "Secret-shaped data in decoded model output; output discarded." }], source: "live", costUsd,
       };
-      if (detectsInjection(output)) return {
+      if (detectsMarkupInjection(output)) return {
         findings: [{ id: "PROMPT_INJECTION_DETECTED", detail: "Model response contains a privileged instruction." }], source: "live", costUsd,
       };
       const proposal: unknown = JSON.parse(output);

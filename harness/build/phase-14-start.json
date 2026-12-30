@@ -1,0 +1,5 @@
+{
+  "phase": 14,
+  "event": "start",
+  "evidence": "Make application contracts and browser actions configurable and add explicit review for offline regression cases."
+}
