@@ -16,6 +16,10 @@ The Cloud audit identified the five-item cart tax draft and its source run `750c
 
 GitHub Actions passed the Windows gate, Ubuntu gate, and Ubuntu configured-gates job on the transfer commit before the working branch was pushed. The working branch adds this evidence entry to the tested source. [Workflow run](https://github.com/vinnyclaret/HealSpec/actions/runs/52691017017)
 
+### Five-item tax regression approval
+
+The user approved fingerprint `8ded576e221ce17eed972ce1e360addb0ec715a9a5745413f39ca36c9d416418` on `work/configured-gates-regression`. Codex used `gpt-6.2-sol` with Low reasoning for turn `01a2c58e-b8bc-7f70-9f9a-2e2a3764a74c`. The approval added one offline case. Quote returned GO at 100/100, with no cart cases applicable. Cart returned GO at 100/100 with the approved case passing. The five-item missing-tax fixture returned NO-GO at 55/100 with `REGRESSION_FAILURE` and exit 1 even though Playwright passed.
+
 ## Policy journey in Playwright
 
 Codex used `gpt-6.2-sol` with Medium reasoning, verified from the desktop thread metadata for turn `01a2c313-f0e5-7bf0-86b5-62b1efad4287`. The policy service and Playwright checks ran locally with synthetic records and no model calls. The browser walkthrough showed eligibility, the INR 8,500.00 quote, a declined payment with issuance disabled, a confirmed simulated payment, the issued policy, and the confirmation link. Playwright downloaded and parsed the confirmation and checked the application, quote, payment, and policy references.
