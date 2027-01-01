@@ -41,9 +41,16 @@ async function checkQuote(page) {
   const switches = await page.locator("#scenarios input").all();
   const names = await Promise.all(switches.map(input => input.inputValue()));
   assert.deepEqual(names.slice().sort(), ["AMBIGUOUS_UI", "BUG_API", "DRIFT_UI", "INJECT_DOM", "LATENCY_SPIKE"]);
+  await page.locator("#reset").click();
+  let previous = 0;
   for (let mask = 0; mask < 32; mask++) {
     const active = names.filter((_, i) => mask & (1 << i));
-    for (const [i, control] of switches.entries()) await control.setChecked(active.includes(names[i]));
+    for (const [i, control] of switches.entries()) {
+      if ((previous ^ mask) & (1 << i)) await control.press("Space");
+    }
+    previous = mask;
+    const checked = await page.locator("#scenarios input:checked").evaluateAll(inputs => inputs.map(input => input.value));
+    assert.deepEqual(checked, active);
     const verdict = !mask ? "GO" : active.join() === "DRIFT_UI" ? "HEAL" : "NO-GO";
     assert.equal(await page.locator("#decision").innerText(), verdict, active.join());
     assert.equal(await page.locator("#diff .add").count(), Number(verdict === "HEAL"));
@@ -58,6 +65,7 @@ async function checkQuote(page) {
   assert.equal(digest.suggestedFilename(), "release-digest.html");
   const html = await readFile(await digest.path(), "utf8");
   assert.match(html, /<strong>NO-GO<\/strong>/);
+  assert.ok(html.includes(names.join(", ")));
   assert.equal(html, await page.locator("#digest").getAttribute("srcdoc"));
 }
 

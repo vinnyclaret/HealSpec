@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "0ec07103-5569-49f7-bee2-f9f502105f26",
+  "task": "submission-rehearsal",
+  "check": "submission",
+  "model": "gpt-6.3-astra",
+  "reasoning": "high",
+  "provenance": {
+    "source": "codex-turn:01a2d1ee-3554-78e2-b149-bc6e2037bba8",
+    "verification": "caller-supplied; verify against the cited Codex turn"
+  },
+  "revision": "77ad3c69f63cb277527b0b3754a60b882667c00f",
+  "dirty": false,
+  "sourceSha256": "1bc71a9b5941de2f4d8195f9591e2e03a8df8b74857820cddf839cdcd0dd0c00",
+  "node": "v22.23.1",
+  "event": "start",
+  "time": "2027-01-01T15:51:48.017Z",
+  "commands": [
+    [
+      "node",
+      "scripts/check-harness.mjs"
+    ],
+    [
+      "node",
+      "node_modules/typescript/bin/tsc"
+    ],
+    [
+      "node",
+      "scripts/build-dashboard.mjs"
+    ],
+    [
+      "node",
+      "scripts/test.mjs"
+    ],
+    [
+      "node",
+      "src/cli/index.ts",
+      "gate",
+      "--offline",
+      "--trials",
+      "3",
+      "--no-cache"
+    ],
+    [
+      "node",
+      "scripts/configured-verify.mjs"
+    ],
+    [
+      "node",
+      "scripts/verify-replay.mjs"
+    ]
+  ]
+}
