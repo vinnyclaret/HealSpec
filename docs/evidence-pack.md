@@ -1,5 +1,18 @@
 # HealSpec verification
 
+## Application onboarding wizard
+
+The wizard shipped in `8f4f1d477e17a58811516cd23efe2fac97752a94`. Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d226-4c97-7a71-a86f-7839a8208628`. [Pages deployment](https://github.com/vinnyclaret/HealSpec/actions/runs/53168706868) · [Windows, Ubuntu and configured-gates CI](https://github.com/vinnyclaret/HealSpec/actions/runs/53168709698)
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `npm run dashboard:verify` | 1, then 0 | The first network assertion started before static assets finished loading. The rerun waited for page load and passed the build and browser checks at 390 and 1280 px. |
+| `npm test` | 0 | 25 passed. |
+| `node scripts/verify-investigation.mjs --live` | 0 | Both widths verified two downloads, Copy or its selection fallback, invalid paths, URL and exact-text post-click settings, and inert HTML-shaped data. |
+| `npm run check:harness` | 0 | 48 phase records. |
+
+Downloaded registration and adapter profile files passed the same schema used by the CLI. The registration also passed local test and locator validation. Inputs were not sent over the network. The form generates files for local review, and it leaves registration, gate execution and approvals to the CLI.
+
 ## Visual regression approval workspace
 
 GitHub Pages deployment `9008359885` succeeded for `4fe49b097b89b2ff85e2d5e5d4363ba33db98806` on `work/configured-gates-regression`. Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d220-a347-7590-81bd-393aa1ea3541`. [Pages run](https://github.com/vinnyclaret/HealSpec/actions/runs/53167934305) · [Release gate CI](https://github.com/vinnyclaret/HealSpec/actions/runs/53167936837) · [Live review](https://vinnyclaret.github.io/HealSpec/regression-approval.html)
