@@ -1,0 +1,5 @@
+{
+  "phase": 15,
+  "event": "start",
+  "evidence": "Add fail-closed JUnit binding to legacy and configured release gates."
+}

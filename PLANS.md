@@ -15,3 +15,4 @@
 - [x] Phase 12 — Native Appium Android checkout and JUnit import
 - [x] Phase 13 — Policy journey, release checks and approval-gated selector repair
 - [x] Phase 14 — Configured application gates and approved offline regressions
+- [x] Phase 15 — Bind imported JUnit evidence to app, commit and report bytes

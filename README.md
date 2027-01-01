@@ -157,6 +157,17 @@ Discovery starts at `/`. Use `--start` for a different path from the list. It vi
 
 ## Import results from other test frameworks
 
+To require report binding, run the suite on the candidate revision, then create its sidecar from the runner's app ID and full Git SHA. Supply the expected revision independently from the release candidate.
+
+```text
+npm run junit:bind -- REPORT.xml quote TESTED_COMMIT_SHA
+npm run gate -- --offline --runner junit --junit REPORT.xml --commit RELEASE_COMMIT_SHA
+```
+
+The sidecar is `REPORT.xml.binding.json`. It records the tested app, commit, and SHA-256 of the XML. The built-in gate expects `quote`. A registered target can supply `--app APP_ID` alongside `--application`. The configured gate uses the ID in its profile and accepts the same `--runner`, `--junit`, and `--commit` options. `--require-binding` can make the policy explicit and requires `--commit`. Without either option, legacy imports still work.
+
+Missing, invalid, or modified evidence blocks with `JUNIT_BINDING_INVALID`. A different app or commit blocks with `JUNIT_APP_MISMATCH` or `JUNIT_COMMIT_MISMATCH`. Generate the sidecar in the trusted test job and preserve it with the XML. It is a consistency check over runner-provided metadata.
+
 ```text
 npm run gate -- --offline --runner selenium --junit fixtures/runners/selenium-junit.xml
 npm run gate -- --offline --runner katalon --junit fixtures/runners/katalon-junit.xml

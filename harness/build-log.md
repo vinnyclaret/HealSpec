@@ -18,3 +18,4 @@ The create-only JSON events in `harness/build/` record the start and completion 
 | 11 | Native Playwright Edge and API checks verified baseline, UI drift, and incorrect HTTP 200 quote; Appium fixture and generic JUnit imports verified |
 | 12 | Native Appium on a local Android 11 AOSP emulator verified baseline and locator drift; both generated JUnit reports imported with matching fingerprints |
 | 13 | Local insurance policy journey, seven native Playwright verdicts, and explicitly approved Pay selector repair in a disposable copy verified |
+| 15 | JUnit app, commit and XML fingerprint checks verified with passing, wrong-app, stale, missing-binding and modified-report cases |

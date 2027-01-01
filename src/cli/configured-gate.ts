@@ -11,6 +11,8 @@ import { scoreRelease } from "../core/scorer.ts";
 import type { Finding } from "../core/types.ts";
 import { percentile } from "../evals/latency-bench.ts";
 import { readTestReport } from "../ops/test-report.ts";
+import { importJUnit } from "../ops/junit-binding.ts";
+import type { JUnitImport } from "../ops/junit-binding.ts";
 import { publish } from "./gate.ts";
 
 async function browserEvidence(root: string, url: string, browser: Awaited<ReturnType<typeof loadApplicationConfig>>["browser"]) {
@@ -42,11 +44,17 @@ async function browserEvidence(root: string, url: string, browser: Awaited<Retur
   return { command: ["node", ...command], exitCode, report };
 }
 
-export async function configuredGate(root: string, file: string, origin: string) {
+export async function configuredGate(root: string, file: string, origin: string, input?: JUnitImport) {
   const config = await loadApplicationConfig(root, file);
   const url = localOrigin(origin);
   const findings: Finding[] = [];
   const evidence: string[] = [];
+  const imported = input ? await importJUnit(root, input, config.id) : undefined;
+  const externalReport = imported?.report;
+  findings.push(...(imported?.findings ?? []));
+  if (externalReport) {
+    evidence.push(`Imported ${externalReport.runner} JUnit · ${externalReport.passed} passed · ${externalReport.failed} failed · ${externalReport.skipped} skipped`);
+  }
   const contracts = [];
   for (const check of config.contracts) {
     const result = await checkContract(url, check);
@@ -92,12 +100,12 @@ export async function configuredGate(root: string, file: string, origin: string)
   const release = scoreRelease(findings);
   return { release, findings, evidence, title: config.title, audit: {
     command: "gate", configuredApp: { id: config.id, file, url }, release, findings,
-    contracts, p95, playwright, regressions: regression.results,
+    contracts, p95, playwright, externalReport, regressions: regression.results,
   } };
 }
 
-export async function publishConfiguredGate(root: string, file: string, origin: string) {
-  const result = await configuredGate(root, file, origin);
+export async function publishConfiguredGate(root: string, file: string, origin: string, input?: JUnitImport) {
+  const result = await configuredGate(root, file, origin, input);
   await publish(root, result);
   return result.release.decision === "GO" ? 0 : 1;
 }

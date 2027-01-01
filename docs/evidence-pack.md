@@ -1,5 +1,9 @@
 # HealSpec verification
 
+## JUnit app and commit binding
+
+Codex used `gpt-6.2-sol` with Medium reasoning in turn `01a2d1c4-9ff5-7bd1-9346-a05f2546fbdd`. The build and all 24 repository tests passed locally. The binding test passed with a matching quote report and verified NO-GO for a passing report from the wrong app or commit. It also checked missing sidecars, changed XML and compatibility for unbound imports. The configured cart gate returned GO for matching evidence and exit 1 with `JUNIT_APP_MISMATCH` and `JUNIT_COMMIT_MISMATCH` in the corresponding negative runs.
+
 The build and verification records identify the Codex models used during development (`gpt-6.2-sol` and `gpt-6.1-sol`). At runtime, HealSpec's optional live planner defaults to `gpt-5-mini` when `OPENAI_API_KEY` enables it and `HEALSPEC_OPENAI_MODEL` is unset. Offline runs use no live planner.
 
 ## Configured gates and offline regression transfer
