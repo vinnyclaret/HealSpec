@@ -22,3 +22,4 @@
 - [x] Phase 19 — Rehearse a clean installation and verify the live dashboard against local evidence
 - [x] Phase 20 — Unify release replays, policy steps and saved evidence in the investigation dashboard
 - [x] Phase 21 — Show investigation status and download the active view's evidence bundle
+- [x] Phase 22 — Review the broken and fixed regression and preview the exact draft fingerprint

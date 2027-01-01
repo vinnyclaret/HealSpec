@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { guardedPath } from "../src/core/path-guard.ts";
 
 const root = fileURLToPath(new URL("../dist/site/", import.meta.url));
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".txt": "text/plain" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".txt": "text/plain", ".json": "application/json" };
 export function serveDashboard(port = 4174) {
   return createServer(async (req, res) => {
     try {

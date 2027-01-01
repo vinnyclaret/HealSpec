@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
@@ -18,6 +19,10 @@ function gate(flags, exitCode) {
 
 const before = gate(["--scenario", "BUG_API", "--evidence"], 1);
 const after = gate([], 0);
+const suite = await readFile("evals/regressions.jsonl", "utf8");
+const approval = suite.trim().split(/\r?\n/u).map(line => JSON.parse(line))
+  .find(entry => entry.case.app === "cart" && entry.case.check.id === "five-item-tax");
+assert.ok(approval);
 const channel = process.env.HEALSPEC_PLAYWRIGHT_CHANNEL || (process.platform === "win32" ? "msedge" : "chromium");
 const browser = await chromium.launch({ channel: channel === "chromium" ? undefined : channel,
   executablePath: process.env.HEALSPEC_PLAYWRIGHT_EXECUTABLE });
@@ -114,10 +119,42 @@ try {
       await expect(page.locator("#workflow-command")).toContainText("npm run");
     }
     assert.equal((await bundle("tools", "Guide")).context.title, "Task receipts and CI");
+    await view("Cart regression");
+    await page.getByRole("link", { name: "Review the regression approval evidence" }).click();
+    await expect(page).toHaveURL(base + "regression-approval.html");
+    const brokenRun = page.getByRole("region", { name: "Broken run" });
+    const fixedRun = page.getByRole("region", { name: "Fixed run" });
+    await expect(brokenRun).toContainText(/NO-GO.*\$62\.50/su);
+    await expect(brokenRun).toContainText("REGRESSION_FAILURE");
+    await expect(brokenRun).toContainText("page 3");
+    await expect(brokenRun).toContainText("CartTax!F9");
+    await expect(fixedRun).toContainText(/GO.*\$67\.50/su);
+    await expect(fixedRun).toContainText("CONTRACT_PASSED");
+    const left = await brokenRun.boundingBox();
+    const right = await fixedRun.boundingBox();
+    assert.ok(width === 1280 ? left.y === right.y && left.x < right.x : left.y < right.y);
+    await expect(page.getByLabel("Reviewed draft SHA-256")).toHaveValue(approval.draft);
+    await expect(page.locator("#approve-command")).toContainText("npm run regression -- approve " + approval.draft);
+    const draftDownload = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Download the exact reviewed draft" }).click();
+    const draftBytes = await readFile(await (await draftDownload).path());
+    assert.equal(createHash("sha256").update(draftBytes).digest("hex"), approval.draft);
+    const fileInput = page.getByLabel("Compare a local draft file");
+    const chooseDraft = buffer => fileInput.setInputFiles({ name: "draft.json", mimeType: "application/json", buffer });
+    const requests = [];
+    page.on("request", request => requests.push(request.method()));
+    await chooseDraft(draftBytes);
+    await expect(page.locator("#draft-status")).toContainText("Matches the reviewed draft bytes");
+    await expect(page.locator("#command-preview")).toBeVisible();
+    await chooseDraft(Buffer.concat([draftBytes, Buffer.from("\n")]));
+    await expect(page.locator("#draft-status")).toContainText("Fingerprint mismatch");
+    await expect(page.locator("#command-preview")).toBeHidden();
+    assert.deepEqual(requests, []);
+    assert.equal(await readFile("evals/regressions.jsonl", "utf8"), suite);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(width + "px: all five views, timeline, JSON downloads, exact citations and inert report text passed");
+    console.log(width + "px: all five views, timeline, drafts, fingerprint match and mismatch, and regression approval review passed");
   }
 } finally {
   await browser.close();

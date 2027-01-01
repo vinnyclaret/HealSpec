@@ -78,6 +78,8 @@ This starts and verifies both apps on free ports. Playwright defaults to Edge on
 
 ## Promote a failure to an offline regression
 
+Open the [regression approval workspace](https://vinnyclaret.github.io/HealSpec/regression-approval.html) to compare the broken and fixed five-item cart responses. The published build runs the same read-only verification as `npm run regression -- verify`. Download the reviewed example or compare a local file's exact SHA-256 in the browser. The preview cannot approve a file. Use the explicit local `regression -- approve` command after reviewing and verifying the draft.
+
 1. Run the gate and open its audit. A reproducible contract failure or rejected selector verification produces a draft when the audit has enough evidence. You can also draft from a saved run with `npm run regression -- draft RUN_ID`.
 2. For an incident found in human review, or a prompt injection whose payload was excluded from the audit, save a small synthetic reproduction in a workspace JSON file. Run `npm run regression -- draft --incident FILE`. Add the run ID before `--incident` to link an existing audit.
 3. Review the draft and run a read-only verification against the broken and fixed reproductions. For the cart, start `npm run cart:demo -- bulk-tax-bug 4176` and `npm run cart:demo -- baseline 4177` in separate terminals.

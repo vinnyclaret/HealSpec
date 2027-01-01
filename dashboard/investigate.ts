@@ -64,6 +64,7 @@ function navigate() {
     return;
   }
   const cart = view === "cart";
+  element("approval-link").hidden = !cart;
   const path = cart ? "./tax-replay.html" : "./";
   if (frame.getAttribute("src") !== path) frame.src = path;
   element<HTMLAnchorElement>("standalone").href = path;

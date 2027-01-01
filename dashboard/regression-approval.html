@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>HealSpec · Regression approval review</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./investigate.css">
+  <script type="module" src="./dashboard/regression-approval.js"></script>
+</head>
+<body class="investigation">
+  <aside class="sidebar">
+    <a class="brand" href="./investigate.html"><span class="brand-icon" aria-hidden="true">H</span>HealSpec</a>
+    <nav id="views" aria-label="Release workflows">
+      <a href="./investigate.html#cart">Cart regression</a>
+      <a href="./investigate.html#reports">Compare saved reports</a>
+      <a href="./regression-approval.html" aria-current="page">Regression approval</a>
+    </nav>
+  </aside>
+  <main>
+    <header class="page-head">
+      <h1>Regression approval review</h1>
+      <p class="description">Review the five-item tax regression against the broken and fixed cart responses verified during the build.</p>
+    </header>
+    <div class="report-grid" aria-label="Broken and fixed runs">
+      <section class="card workspace-card metric" aria-labelledby="broken-title">
+        <h2 id="broken-title">Broken run</h2><strong id="broken-verdict" data-state="NO-GO"></strong>
+        <ul id="broken-evidence"></ul>
+      </section>
+      <section class="card workspace-card metric" aria-labelledby="fixed-title">
+        <h2 id="fixed-title">Fixed run</h2><strong id="fixed-verdict" data-state="GO"></strong>
+        <ul id="fixed-evidence"></ul>
+      </section>
+    </div>
+    <section class="card workspace-card" aria-labelledby="approval-title">
+      <h2 id="approval-title">Local approval fingerprint preview</h2>
+      <p>This example is already in the committed suite. The browser can compare draft bytes. Only the local CLI can approve a draft and update the suite.</p>
+      <label>Reviewed draft SHA-256 <input id="reviewed-fingerprint" type="text" readonly spellcheck="false"></label>
+      <p><a id="download-draft" href="./five-item-tax-draft.json" download>Download the exact reviewed draft</a></p>
+      <label>Compare a local draft file <input id="local-draft" type="file" accept=".json,application/json"></label>
+      <p id="draft-status" role="status"></p>
+      <p id="local-fingerprint"></p>
+      <div id="command-preview">
+        <h3>Verify locally before approving</h3>
+        <p>Save the reviewed file at <code id="draft-path"></code>. Start the broken cart and the corrected cart in separate terminals.</p>
+        <pre>npm run cart:demo -- bulk-tax-bug 4176
+npm run cart:demo -- baseline 4177</pre>
+        <p>Run verification first. Check that the broken response returns <code>CONTRACT_DRIFT</code> and the fixed response returns <code>CONTRACT_PASSED</code>. The separate approval command reruns both checks before adding a case.</p>
+        <pre id="verify-command"></pre>
+        <pre id="approve-command"></pre>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
