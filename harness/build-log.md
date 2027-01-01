@@ -22,3 +22,4 @@ The create-only JSON events in `harness/build/` record the start and completion 
 | 16 | Edge verified the five-item tax replay verdicts, amounts, keyboard navigation and quote sandbox at two viewport widths |
 | 17 | Build, 24 tests and CLI tax verification passed. Swapped origins blocked approval and preserved the suite |
 | 18 | Build and 25 tests passed. Configured cart and quote failures cited their own exact PDF pages and XLSX cells |
+| 19 | [Clean-clone rehearsal](../docs/evidence-pack.md#submission-rehearsal) passed on `9c45b6d` after a browser timeout. Both task receipts, the public replay comparison and the negative scenarios are recorded. |

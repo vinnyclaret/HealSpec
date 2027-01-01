@@ -19,4 +19,4 @@
 - [x] Phase 16 — Public five-item tax regression replay
 - [x] Phase 17 — Verify buggy and corrected reproductions before regression approval
 - [x] Phase 18 — Configure PDF and Excel evidence per application
-- [ ] Phase 19 — Rehearse a clean installation and verify the live dashboard against local evidence
+- [x] Phase 19 — Rehearse a clean installation and verify the live dashboard against local evidence
