@@ -2,6 +2,10 @@
   "id": "quote",
   "title": "Insurance quote release",
   "latencyBudgetMs": 200,
+  "evidenceSources": [
+    "fixtures/evidence/checkout-requirements.pdf",
+    "fixtures/evidence/checkout-cases.xlsx"
+  ],
   "contracts": [
     {
       "id": "discounted-premium",

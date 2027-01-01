@@ -98,14 +98,14 @@ export async function configuredGate(root: string, file: string, origin: string,
     }
   }
   const release = scoreRelease(findings);
-  return { release, findings, evidence, title: config.title, audit: {
+  return { release, findings, evidence, title: config.title, evidenceSources: config.evidenceSources, audit: {
     command: "gate", configuredApp: { id: config.id, file, url }, release, findings,
     contracts, p95, playwright, externalReport, regressions: regression.results,
   } };
 }
 
-export async function publishConfiguredGate(root: string, file: string, origin: string, input?: JUnitImport) {
+export async function publishConfiguredGate(root: string, file: string, origin: string, input?: JUnitImport, documents = false) {
   const result = await configuredGate(root, file, origin, input);
-  await publish(root, result);
+  await publish(root, { ...result, documents });
   return result.release.decision === "GO" ? 0 : 1;
 }

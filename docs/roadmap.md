@@ -18,4 +18,4 @@ The local `policy-v1` demo now provides a second verified contract spanning elig
 
 Imported JUnit reports can be bound to an app and revision by a sidecar that includes the XML fingerprint. Enable strict checking for release imports with `--commit`. A single verification command should also collect the browser, emulator, and CLI outcome records into one portable evidence bundle.
 
-PDF and Excel search currently reads two fixed, rule-tagged synthetic sources. The multilingual assistant answers supported questions from saved reports. Broader document registration and search are follow-on work.
+Configured app profiles can name their own rule-tagged PDF and Excel sources. The multilingual assistant answers supported questions from saved reports. Broader document search remains follow-on work.

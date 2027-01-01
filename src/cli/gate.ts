@@ -10,11 +10,11 @@ import { writeAudit } from "../triage/audit-log.ts";
 
 export async function publish(root: string, result: {
   release: ReturnType<typeof scoreRelease>; findings: Finding[]; evidence: string[];
-  audit: object; appliedDiff?: string; documents?: boolean; title?: string;
+  audit: object; appliedDiff?: string; documents?: boolean; evidenceSources?: readonly string[]; title?: string;
 }) {
   const { release, findings, evidence, audit } = result;
   const documents = result.documents
-    ? await (await import("../alm/document-evidence.ts")).retrieveDocumentEvidence(root, release.failures)
+    ? await (await import("../alm/document-evidence.ts")).retrieveDocumentEvidence(root, release.failures, result.evidenceSources)
     : undefined;
   const citations = documents ? [
     ...documents.citations.map(citation => {

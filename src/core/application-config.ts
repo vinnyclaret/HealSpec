@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { contract, localPath, safeName } from "./contracts.ts";
-import { guardedPath } from "./path-guard.ts";
+import { guardedPath, hasTraversal } from "./path-guard.ts";
 import { hasSecret } from "./redactor.ts";
 import { isRecord } from "./types.ts";
 
@@ -36,8 +36,16 @@ export async function loadApplicationConfig(root: string, file: string) {
     : testId(after.testId) && shortText(after.text) && Object.keys(after).length === 2
       ? { testId: after.testId, text: after.text } : undefined;
   if (!outcome) throw new Error("Expected a post-click relative URL or a test ID and exact text");
+  const evidenceSources: unknown = Object.hasOwn(value, "evidenceSources") ? value.evidenceSources : [];
+  if (!Array.isArray(evidenceSources) || evidenceSources.length > 8 ||
+      new Set(evidenceSources).size !== evidenceSources.length ||
+      !evidenceSources.every((path): path is string => typeof path === "string" && path.length <= 240 &&
+        /^[a-zA-Z0-9_ ./-]+\.(?:pdf|xlsx)$/.test(path) && !hasTraversal(path) &&
+        !hasSecret(path, process.env.OPENAI_API_KEY))) {
+    throw new Error("Expected up to eight unique workspace-relative PDF or XLSX evidence paths");
+  }
   return {
-    id: value.id, title: value.title, latencyBudgetMs: value.latencyBudgetMs, contracts,
+    id: value.id, title: value.title, latencyBudgetMs: value.latencyBudgetMs, contracts, evidenceSources,
     browser: { path: browser.path, testId: browser.testId, buttonName: browser.buttonName, after: outcome },
   };
 }

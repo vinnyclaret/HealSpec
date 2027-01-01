@@ -21,3 +21,4 @@ The create-only JSON events in `harness/build/` record the start and completion 
 | 15 | JUnit app, commit and XML fingerprint checks verified with passing, wrong-app, stale, missing-binding and modified-report cases |
 | 16 | Edge verified the five-item tax replay verdicts, amounts, keyboard navigation and quote sandbox at two viewport widths |
 | 17 | Build, 24 tests and CLI tax verification passed. Swapped origins blocked approval and preserved the suite |
+| 18 | Build and 25 tests passed. Configured cart and quote failures cited their own exact PDF pages and XLSX cells |

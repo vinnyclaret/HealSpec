@@ -24,6 +24,7 @@ import { runEvals } from "../src/evals/runner.ts";
 import { grade } from "../src/evals/grader.ts";
 import { loadCases } from "../src/evals/jsonl-loader.ts";
 import { loadApplication, registerApplication, validateApplication } from "../src/core/application.ts";
+import { loadApplicationConfig } from "../src/core/application-config.ts";
 import { previewJira } from "../src/alm/jira-preview.ts";
 import { publish } from "../src/cli/gate.ts";
 import type { DocumentEvidence } from "../src/alm/document-evidence.ts";
@@ -63,6 +64,45 @@ test("release evidence cites the PDF page and sparse Excel cell and reports miss
     assert.match(partial, /Document source unavailable · fixtures\/evidence\/checkout-requirements\.pdf/);
     assert.match(partial, /Checkout!D7/);
     assert.match(partial, /NO-GO/);
+  });
+});
+
+test("configured app evidence uses only its profile and retains exact source locations", async () => {
+  await scratch(async directory => {
+    await cp("fixtures", join(directory, "fixtures"), { recursive: true });
+    await cp("apps", join(directory, "apps"), { recursive: true });
+    const { evidenceSources } = await loadApplicationConfig(directory, "apps/cart.json");
+    const findings: Finding[] = [
+      { id: "CONTRACT_DRIFT", detail: "Five-item tax is missing." },
+      { id: "REGRESSION_FAILURE", detail: "Approved tax replay failed." },
+    ];
+    const release = scoreRelease(findings);
+    const options = { title: "Shopping cart release", release, findings, evidence: [], audit: { release }, documents: true };
+    await publish(directory, { ...options, evidenceSources });
+    const reports = join(directory, "artifacts/reports");
+    const [reportFile] = await readdir(reports);
+    const report = JSON.parse(await readFile(join(reports, reportFile!), "utf8")) as { documentEvidence: DocumentEvidence };
+    assert.deepEqual(report.documentEvidence.citations.map(citation => [
+      citation.file, citation.rule, citation.kind === "pdf" ? citation.page : `${citation.sheet}!${citation.cell}`,
+    ]), [[evidenceSources[0], "CONTRACT_DRIFT", 3], [evidenceSources[1], "REGRESSION_FAILURE", "CartTax!F9"]]);
+    for (const { file, sha256 } of report.documentEvidence.citations) {
+      assert.equal(sha256, createHash("sha256").update(await readFile(join(directory, file))).digest("hex"));
+    }
+    const html = await readFile(join(directory, "artifacts/release-digest.html"), "utf8");
+    assert.match(html, /cart-tax-rules\.pdf, page 3/);
+    assert.match(html, /cart-tax-cases\.xlsx, CartTax!F9/);
+    assert.doesNotMatch(html, /checkout-requirements|Checkout!D7/);
+    const profile = JSON.parse(await readFile(join(directory, "apps/cart.json"), "utf8"));
+    for (const invalid of [["../secret.pdf"], ["https://example.invalid/source.pdf"], ["bad.docx"], [evidenceSources[0], evidenceSources[0]]]) {
+      await writeFile(join(directory, "apps/cart.json"), JSON.stringify({ ...profile, evidenceSources: invalid }));
+      await assert.rejects(loadApplicationConfig(directory, "apps/cart.json"), /workspace-relative/);
+    }
+    await writeFile(join(directory, "apps/cart.json"), JSON.stringify({ ...profile, evidenceSources: [] }));
+    const empty = await loadApplicationConfig(directory, "apps/cart.json");
+    await publish(directory, { ...options, evidenceSources: empty.evidenceSources });
+    const emptyHtml = await readFile(join(directory, "artifacts/release-digest.html"), "utf8");
+    assert.match(emptyHtml, /No document evidence matched CONTRACT_DRIFT/);
+    assert.doesNotMatch(emptyHtml, /checkout-requirements|cart-tax-rules/);
   });
 });
 

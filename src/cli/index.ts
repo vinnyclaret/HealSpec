@@ -19,7 +19,7 @@ npm run demo -- [--scenario NAME] [--port PORT]
 npm run triage -- [--scenario NAME] [--apply]
 npm run eval -- [--scenario NAME] [--verify-gate] [--trials K] [--no-cache] [--offline] [--export-promptfoo]
 npm run gate -- [--scenario NAME] [--trials K] [--no-cache] [--offline] [--evidence] [--runner NAME --junit FILE]
-npm run gate -- --config apps/NAME.json --url http://127.0.0.1:PORT --offline
+npm run gate -- --config apps/NAME.json --url http://127.0.0.1:PORT --offline [--evidence]
 Add --commit SHA to require bound JUnit evidence. Use --app APP_ID for a registered app, or let the configured gate use its profile ID.
 npm run regression -- draft [RUN_ID] [--incident FILE]
 npm run regression -- verify|approve FINGERPRINT [--broken ORIGIN --fixed ORIGIN] [--fixed-incident FILE]
@@ -72,7 +72,7 @@ async function main() {
   if (!["demo", "triage", "eval", "gate", "register"].includes(command)) throw new Error("Unknown command; see --help");
   if (command === "gate" && args.includes("--config")) {
     const { values, tokens } = parseArgs({ args, options: {
-      config: { type: "string" }, url: { type: "string" }, offline: { type: "boolean" },
+      config: { type: "string" }, url: { type: "string" }, offline: { type: "boolean" }, evidence: { type: "boolean" },
       runner: { type: "string" }, junit: { type: "string" }, commit: { type: "string" },
       "require-binding": { type: "boolean" },
     }, tokens: true });
@@ -81,7 +81,7 @@ async function main() {
     }
     const { publishConfiguredGate } = await import("./configured-gate.ts");
     const input = junitOptions(values.runner, values.junit, values.commit, values["require-binding"]);
-    process.exitCode = await publishConfiguredGate(root, values.config, values.url, input);
+    process.exitCode = await publishConfiguredGate(root, values.config, values.url, input, values.evidence);
     return;
   }
   const { values, trials, flags, port } = parse(command, args);

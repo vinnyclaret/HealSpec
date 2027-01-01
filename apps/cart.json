@@ -2,6 +2,10 @@
   "id": "cart",
   "title": "Shopping cart release",
   "latencyBudgetMs": 500,
+  "evidenceSources": [
+    "fixtures/evidence/cart-tax-rules.pdf",
+    "fixtures/evidence/cart-tax-cases.xlsx"
+  ],
   "contracts": [
     {
       "id": "two-item-tax",

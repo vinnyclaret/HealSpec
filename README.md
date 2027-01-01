@@ -148,7 +148,15 @@ npm run gate -- --offline --scenario BUG_API --evidence
 
 The synthetic failure exits 1 and cites `fixtures/evidence/checkout-requirements.pdf`, page 2, and `fixtures/evidence/checkout-cases.xlsx`, cell `Checkout!D7`. Open `artifacts/release-digest.html` for the excerpts or the printed JSON report for exact locations and a SHA-256 fingerprint of each cited file.
 
-The feature reads the two checked-in fixtures and matches lines or plain text cells that start with the failed rule ID followed by a colon. Each source can contribute one citation per rule. The report lists unavailable files and rules with no match. Retrieved text is supporting evidence for the verdict. Supported inputs are text PDFs and static text cells in `.xlsx` files.
+The legacy quote demo uses its two checked-in fixtures. A configured gate instead reads its profile's optional `evidenceSources` array when you pass `--evidence`. Use up to eight unique workspace-relative PDF or XLSX paths. Omitting the field or using an empty list disables sources for that profile.
+
+```text
+npm run cart:demo -- bulk-tax-bug
+# In a second terminal
+npm run gate -- --config apps/cart.json --url http://127.0.0.1:4176 --offline --evidence
+```
+
+The cart returns NO-GO and cites `cart-tax-rules.pdf` page 3 and `cart-tax-cases.xlsx` cell `CartTax!F9`. Lines and plain text cells must start with the failed rule ID followed by a colon. Each source can contribute one citation per rule. The report lists unavailable files and unmatched rules. Retrieved text supports the verdict without changing it.
 
 PDF.js provides page-aware text extraction, and `read-excel-file` preserves workbook sheet and cell positions. These parsers are loaded only when evidence retrieval is requested. Extraction requires neither a model nor a network connection. [PDF.js documentation](https://mozilla.github.io/pdf.js/examples/) · [Workbook parser](https://github.com/catamphetamine/read-excel-file)
 

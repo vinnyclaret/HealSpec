@@ -1,5 +1,16 @@
 # HealSpec verification
 
+## Application-specific PDF and Excel evidence
+
+Codex used `gpt-6.2-sol` with Medium reasoning in turn `01a2d1de-7daf-7f42-9c12-9b96407e07d2`. The build and all 25 tests passed. Configured gates used only the evidence paths declared in their profiles.
+
+| Configured gate | Result | Local report ID | Exact citations |
+| --- | --- | --- | --- |
+| Cart with missing five-item tax | NO-GO at 55/100, exit 1 | `393408d9-43a6-4696-8b5d-3594cd7c5711` | `cart-tax-rules.pdf` page 3 for `CONTRACT_DRIFT`, and `cart-tax-cases.xlsx` cell `CartTax!F9` for `REGRESSION_FAILURE` |
+| Quote with incorrect discount | NO-GO at 65/100, exit 1 | `11993133-2f0e-4e6e-bc3b-1d291f65a443` | `checkout-requirements.pdf` page 2 and `checkout-cases.xlsx` cell `Checkout!D7` for `CONTRACT_DRIFT` |
+
+Tests matched the cart source fingerprints to the fixture bytes and checked the generated HTML digest. They also checked empty source lists and rejected traversal, URLs, unsupported extensions, and duplicate paths.
+
 ## Verify before regression approval
 
 Codex used `gpt-6.2-sol` with Medium reasoning in turn `01a2d1d9-dcb7-7f31-a471-a8d6b4e93e05`. Build and all 24 tests passed. The five-item tax draft returned `CONTRACT_DRIFT` on the buggy cart and `CONTRACT_PASSED` on the fixed cart. The read-only CLI verification exited 0. Approval with the origins swapped exited 1 and left the suite byte-identical. Correct approval of the already committed case added zero entries. Tests separately verified a fresh case appends only after both checks pass, tampered drafts and transport errors block approval, and injection and repair incident pairs replay offline.
