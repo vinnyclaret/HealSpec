@@ -1,5 +1,21 @@
 # HealSpec verification
 
+## Visual regression approval workspace
+
+GitHub Pages deployment `9008359885` succeeded for `4fe49b097b89b2ff85e2d5e5d4363ba33db98806` on `work/configured-gates-regression`. Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d220-a347-7590-81bd-393aa1ea3541`. [Pages run](https://github.com/vinnyclaret/HealSpec/actions/runs/53167934305) · [Release gate CI](https://github.com/vinnyclaret/HealSpec/actions/runs/53167936837) · [Live review](https://vinnyclaret.github.io/HealSpec/regression-approval.html)
+
+The build used the same read-only verifier as `npm run regression -- verify` and the verification step of `npm run regression -- approve`. The exact published draft hashes to `8ded576e221ce17eed972ce1e360addb0ec715a9a5745413f39ca36c9d416418`, the fingerprint in the committed suite. The broken origin returned `CONTRACT_DRIFT`, the fixed origin returned `CONTRACT_PASSED`, and swapping the origins failed verification.
+
+| Check | Observed result |
+| --- | --- |
+| Broken run | HTTP 200 with $0.00 tax and a $62.50 total. NO-GO with `CONTRACT_DRIFT` and `REGRESSION_FAILURE`, citing `cart-tax-rules.pdf` page 3 and `cart-tax-cases.xlsx` at `CartTax!F9`. |
+| Fixed run | HTTP 200 with $5.00 tax and a $67.50 total. GO with no failed rules. |
+| Exact bytes | Playwright downloaded the draft, matched its SHA-256 to the committed fingerprint, and loaded the same bytes back into the local preview. Adding one newline produced a mismatch and hid the local commands. No request was sent during file selection and no suite change was made. |
+| Browser layout | Local and Pages Playwright checks passed at 390 px and 1280 px. The comparison stacked on the narrower viewport and displayed side by side on the wider viewport. The original five investigation views and bundle checks passed. |
+| Existing checks | Build and all 25 tests passed. The live standalone replay still matched all 32 quote combinations and its HTML digest matched the preview. |
+
+The public workflow shows the already approved synthetic cart example. Selecting a different local file compares its bytes against that reviewed fingerprint. The browser does not verify other drafts against local origins, execute a command or grant approval.
+
 ## Investigation timeline and evidence downloads
 
 On 2027-01-01, GitHub Pages deployed `6652a660ee853ccce91d642c8f61b66aee035643` from `work/configured-gates-regression` as deployment `9008268029`. The Pages build and deploy jobs succeeded. The Windows gate, Ubuntu gate and configured browser job also passed for that SHA. [Pages run](https://github.com/vinnyclaret/HealSpec/actions/runs/53167146230) · [Gate run](https://github.com/vinnyclaret/HealSpec/actions/runs/53167148723)
