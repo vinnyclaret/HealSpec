@@ -1,26 +1,13 @@
 import { lstat, mkdir, realpath, rename, unlink, writeFile } from "node:fs/promises";
-import { dirname, isAbsolute, join, relative, win32 } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { randomUUID } from "node:crypto";
 import { setTimeout } from "node:timers/promises";
 
+import { hasTraversal } from "./application-schema.ts";
+export { hasTraversal };
+
 export const missing = (error: unknown): boolean =>
   error instanceof Error && "code" in error && error.code === "ENOENT";
-
-export function hasTraversal(path: string): boolean {
-  let decoded = path;
-  try {
-    for (let depth = 0; depth < 3; depth++) {
-      const next = decodeURIComponent(decoded);
-      if (next === decoded) break;
-      decoded = next;
-    }
-  } catch {
-    return true;
-  }
-  return isAbsolute(decoded) || win32.isAbsolute(decoded) || /[:\x00-\x1f]/u.test(decoded) ||
-    decoded.split(/[\\/]/u).some(part => part === "" || /[. ]$/u.test(part) ||
-      /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/iu.test(part));
-}
 
 export class PathViolation extends Error {}
 

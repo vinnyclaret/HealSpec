@@ -5,6 +5,8 @@ import { once } from "node:events";
 import { readFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 import { serveDashboard } from "./serve-dashboard.mjs";
+import { validateApplication } from "../src/core/application.ts";
+import { parseApplicationConfig } from "../src/core/application-schema.ts";
 
 function gate(flags, exitCode) {
   const env = { ...process.env };
@@ -153,8 +155,55 @@ try {
     assert.equal(await readFile("evals/regressions.jsonl", "utf8"), suite);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
+    await page.goto(base + "investigate.html");
+    await page.getByRole("link", { name: "Application onboarding" }).click();
+    await expect(page).toHaveURL(base + "onboarding.html");
+    await page.waitForLoadState("load");
+    const onboardingRequests = [];
+    page.on("request", request => onboardingRequests.push(request.url()));
+    const generate = page.getByRole("button", { name: "Validate and preview JSON" });
+    const absolute = String.fromCharCode(67, 58, 92) + "example.test.ts";
+    await page.getByLabel("Registered test path").fill(absolute);
+    await generate.click();
+    await expect(page.locator("#onboard-status")).toContainText("workspace test");
+    await page.getByLabel("Registered test path").fill("tests/checkout.locator.test.ts");
+    await page.getByLabel("GET route").fill("//example.invalid/");
+    await generate.click();
+    await expect(page.locator("#onboard-status")).toContainText("relative route");
+    await page.getByLabel("GET route").fill("/api/quote?basePremium=10000&discountPercent=15");
+    await page.getByLabel("Title", { exact: true }).fill(attack);
+    await page.getByLabel("Expected response JSON").fill(JSON.stringify({ note: attack }));
+    await generate.click();
+    await expect(page.locator("#onboard-status")).toContainText("passed schema validation");
+    await expect(page.locator("#profile-json")).toHaveValue(/\\u003cimg/u);
+    await expect(page.locator("#onboard-outputs img")).toHaveCount(0);
+    await page.getByRole("button", { name: "Copy registration" }).click();
+    await expect(page.locator("#onboard-action")).toHaveText(/Copied JSON|JSON selected/u);
+    async function onboardingJson(button, filename) {
+      const waiting = page.waitForEvent("download");
+      await page.getByRole("button", { name: button }).click();
+      const downloaded = await waiting;
+      assert.equal(downloaded.suggestedFilename(), filename);
+      const bytes = await readFile(await downloaded.path(), "utf8");
+      assert.ok(!/[<>]/u.test(bytes));
+      return JSON.parse(bytes);
+    }
+    assert.equal((await validateApplication(process.cwd(), await onboardingJson("Download registration", "healspec.application.json"))).adapter, "quote-v1");
+    const config = parseApplicationConfig(await onboardingJson("Download gate profile", "quote.json"));
+    assert.equal(config.title, attack);
+    assert.deepEqual(config.contracts[0].json, { note: attack });
+    await page.getByLabel("After-click check").selectOption("text");
+    await page.getByLabel("After-click test ID").fill("result");
+    await page.getByLabel("After-click exact text").fill("Quote ready");
+    await page.getByLabel("PDF or Excel sources").fill("fixtures/evidence/checkout-cases.xlsx");
+    await generate.click();
+    assert.deepEqual(JSON.parse(await page.locator("#profile-json").inputValue()).browser.after,
+      { testId: "result", text: "Quote ready" });
+    assert.deepEqual(onboardingRequests.filter(url => !url.startsWith("blob:")), []);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(errors, []);
     await page.close();
-    console.log(width + "px: all five views, timeline, drafts, fingerprint match and mismatch, and regression approval review passed");
+    console.log(width + "px: investigation, approval review and validated onboarding downloads passed");
   }
 } finally {
   await browser.close();

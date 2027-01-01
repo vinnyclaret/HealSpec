@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>HealSpec · Application onboarding</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./investigate.css">
+  <script type="module" src="./dashboard/onboarding.js"></script>
+</head>
+<body class="investigation">
+  <aside class="sidebar">
+    <a class="brand" href="./investigate.html"><span class="brand-icon" aria-hidden="true">H</span>HealSpec</a>
+    <nav id="views" aria-label="Release workflows"><a href="./investigate.html">Release investigation</a><a href="./onboarding.html" aria-current="page">Application onboarding</a></nav>
+  </aside>
+  <main>
+    <header class="page-head"><h1>Application onboarding</h1>
+      <p class="description">Prepare a local registration for a quote-v1 test, and an independent configured gate for a loopback app. Use synthetic data. This form makes no requests to your application.</p></header>
+    <form id="onboarding" novalidate>
+      <fieldset class="wizard-step"><legend>Register the quote adapter</legend>
+        <label>Application origin <input name="origin" value="http://127.0.0.1:4173" maxlength="240" required></label>
+        <label>Registered test path <input name="test" value="tests/checkout.locator.test.ts" maxlength="240" required></label>
+      </fieldset>
+      <fieldset class="wizard-step"><legend>Configure a release gate</legend>
+        <label>Application ID <input name="id" value="quote" maxlength="64" required></label>
+        <label>Title <input name="title" value="Insurance quote release" maxlength="120" required></label>
+        <label>Latency budget (ms) <input name="budget" type="number" value="200" required></label>
+        <label>Contract ID <input name="contractId" value="discounted-premium" maxlength="64" required></label>
+        <label>GET route <input name="route" value="/api/quote?basePremium=10000&amp;discountPercent=15" maxlength="512" required></label>
+        <label>Expected HTTP status <input name="status" type="number" value="200" required></label>
+        <label>Expected response JSON <textarea name="response" rows="3" maxlength="8192">{"netPremium":8500,"discountApplied":1500,"currency":"INR"}</textarea></label>
+        <label>Browser page <input name="page" value="/" maxlength="512" required></label>
+        <label>Button test ID <input name="buttonId" value="quote-submit" maxlength="64" required></label>
+        <label>Button accessible name <input name="buttonName" value="Calculate premium" maxlength="120" required></label>
+        <label>After-click check <select name="outcome"><option value="route">Relative URL</option><option value="text">Exact element text</option></select></label>
+        <label>After-click URL <input name="afterRoute" value="/?basePremium=10000&amp;discountPercent=15" maxlength="512"></label>
+        <label>After-click test ID <input name="afterId" maxlength="64"></label>
+        <label>After-click exact text <input name="afterText" maxlength="120"></label>
+        <label>PDF or Excel sources, one workspace path per line <textarea name="sources" rows="3" maxlength="1930"></textarea></label>
+      </fieldset>
+      <button type="submit">Validate and preview JSON</button>
+      <p id="onboard-status" role="status"></p>
+    </form>
+    <section id="onboard-outputs" hidden>
+      <h2>Review and save</h2>
+      <p>Save the registration at the repository root, and save the gate profile under <code>apps/</code>. The CLI still checks the registered test, guarded paths, and live behavior when you run it.</p>
+      <div class="report-grid">
+        <section class="card workspace-card"><h3>Local registration</h3>
+          <label>Registration JSON <textarea id="registration-json" class="code-preview" readonly></textarea></label>
+          <button type="button" data-copy="registration">Copy registration</button>
+          <button type="button" data-download="registration">Download registration</button>
+        </section>
+        <section class="card workspace-card"><h3>Gate profile</h3>
+          <label>Gate profile JSON <textarea id="profile-json" class="code-preview" readonly></textarea></label>
+          <button type="button" data-copy="profile">Copy gate profile</button>
+          <button type="button" data-download="profile">Download gate profile</button>
+        </section>
+      </div>
+      <p id="onboard-action" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

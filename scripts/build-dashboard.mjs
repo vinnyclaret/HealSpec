@@ -12,12 +12,13 @@ await mkdir(join(output, "dashboard"), { recursive: true });
 const modules = [
   "dashboard/app.js", "dashboard/tax-replay.js", "dashboard/investigate.js", "dashboard/workflows.js",
   "dashboard/investigation-timeline.js", "dashboard/regression-approval.js",
+  "dashboard/onboarding.js", "src/core/application-schema.js",
   "demo-app/scenarios.js", "src/alm/digest-html.js",
   "src/core/injection-patterns.js", "src/core/redactor.js", "src/core/scorer.js",
   "src/core/types.js", "src/triage/classifier-core.js", "src/triage/diff-builder.js",
 ];
 await Promise.all(modules.map(file => cp(join("dist", file), join(output, file))));
-await Promise.all(["index.html", "style.css", "tax-replay.html", "investigate.html", "investigate.css", "regression-approval.html"]
+await Promise.all(["index.html", "style.css", "tax-replay.html", "investigate.html", "investigate.css", "regression-approval.html", "onboarding.html"]
   .map(file => cp(join("dashboard", file), join(output, file))));
 const taxReplay = await buildTaxReplay();
 await writeFile(join(output, "dashboard/tax-replay-data.js"), `export const taxReplay = ${JSON.stringify(taxReplay)};\n`);

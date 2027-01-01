@@ -121,6 +121,8 @@ Publish the contents of `dist/site/` after `npm run build`. The build output use
 
 ## Register an application and test
 
+Use the [application onboarding wizard](https://vinnyclaret.github.io/HealSpec/onboarding.html) to preview, copy, and download the quote-v1 registration and a separate configured gate profile. The form shares the CLI schema and never contacts the supplied origin. Save the registration at the repository root and the profile under `apps/`. The CLI checks the actual test and allowed paths locally. Configured gates require a loopback origin.
+
 The first registered adapter is `quote-v1`. The target must implement the synthetic quote contract in `docs/spec.md`, expose canonical checkout button markup, and be authorized for testing. The Node test must use `HEALSPEC_DEMO_URL`, contain exactly one `const quoteButtonTestId = "...";` declaration and emit `HEALSPEC_LOCATOR_MISMATCH` only for a locator assertion failure. Proposed-source verification runs through Node stdin from the repository root. Use standalone tests with Node built-in imports for this adapter.
 
 With your authorized application running, register its origin and existing test. This example uses the local demo.

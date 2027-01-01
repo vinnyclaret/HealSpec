@@ -3,20 +3,13 @@ import { hasSecret } from "./redactor.ts";
 import { isRecord } from "./types.ts";
 import type { Finding } from "./types.ts";
 
-export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
-export type Contract = { id: string; path: string; status: number; json: Json };
+import { contract as parseContract, localPath } from "./application-schema.ts";
+import type { Contract } from "./application-schema.ts";
+export { localPath, safeName } from "./application-schema.ts";
+export type { Contract, Json } from "./application-schema.ts";
 
-export const safeName = /^[a-z][a-z0-9-]{0,63}$/;
-
-export function localPath(value: unknown): value is string {
-  if (typeof value !== "string" || !/^\/(?!\/)[a-zA-Z0-9/_?&=.%+-]{0,511}$/.test(value)) return false;
-  try {
-    const decoded = decodeURIComponent(value.split("?")[0]!);
-    return decoded.startsWith("/") && !decoded.startsWith("//") &&
-      !decoded.split("/").some(part => part === "." || part === "..") && !/[\\\x00-\x20%]/u.test(decoded);
-  } catch {
-    return false;
-  }
+export function contract(value: unknown): Contract {
+  return parseContract(value, process.env.OPENAI_API_KEY);
 }
 
 export function localOrigin(value: string) {
@@ -26,25 +19,6 @@ export function localOrigin(value: string) {
     throw new Error("Expected a local HTTP origin on 127.0.0.1");
   }
   return url.origin;
-}
-
-function isJson(value: unknown, depth = 0): value is Json {
-  if (depth > 16) return false;
-  if (value === null || typeof value === "boolean" || typeof value === "string") return true;
-  if (typeof value === "number") return Number.isFinite(value);
-  if (Array.isArray(value)) return value.every(item => isJson(item, depth + 1));
-  return isRecord(value) && Object.values(value).every(item => isJson(item, depth + 1));
-}
-
-export function contract(value: unknown): Contract {
-  if (!isRecord(value) || Object.keys(value).sort().join(",") !== "id,json,path,status" ||
-      typeof value.id !== "string" || !safeName.test(value.id) || !localPath(value.path) ||
-      typeof value.status !== "number" || !Number.isInteger(value.status) ||
-      value.status < 200 || value.status > 499 || !isJson(value.json) ||
-      JSON.stringify(value).length > 8192 || hasSecret(JSON.stringify(value), process.env.OPENAI_API_KEY)) {
-    throw new Error("Expected a small, synthetic GET contract with a relative route and exact JSON");
-  }
-  return { id: value.id, path: value.path, status: value.status, json: value.json };
 }
 
 export async function readLocal(url: string, path: string) {
