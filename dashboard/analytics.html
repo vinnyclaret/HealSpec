@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>HealSpec · Release comparison analytics</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./investigate.css">
+  <script type="module" src="./dashboard/analytics.js"></script>
+</head>
+<body class="investigation">
+  <aside class="sidebar">
+    <a class="brand" href="./investigate.html"><span class="brand-icon" aria-hidden="true">H</span>HealSpec</a>
+    <nav id="views" aria-label="Release workflows"><a href="./investigate.html">Release investigation</a><a href="./analytics.html" aria-current="page">Release analytics</a></nav>
+  </aside>
+  <main>
+    <header class="page-head"><h1>Release comparison analytics</h1>
+      <p class="description">Compare findings across synthetic quote replays or gate reports from your own local history.</p></header>
+    <section class="card workspace-card">
+      <label>Data source <select id="analytics-source"><option value="replay">Synthetic quote replay</option><option value="history">Local report history</option></select></label>
+      <div id="history-input" hidden>
+        <p>Choose up to 40 JSON reports from <code>artifacts/reports/</code>. Files stay in this browser. Repeated run IDs count once.</p>
+        <label>Release reports <input type="file" id="analytics-files" accept=".json,application/json" multiple></label>
+        <p id="history-status" role="status"></p>
+      </div>
+      <p id="analytics-summary" role="status"></p>
+      <svg id="release-chart" role="img" aria-labelledby="release-chart-title release-chart-desc" viewBox="0 0 360 205"></svg>
+      <p id="analytics-note"></p>
+    </section>
+    <section class="card workspace-card">
+      <h2>Recurring rules</h2>
+      <p>Each row shows a rule observed in at least two distinct runs for the same application. Low confidence is omitted because it summarizes other findings.</p>
+      <p id="analytics-empty"></p>
+      <table id="recurring-table" hidden>
+        <thead><tr><th scope="col">Rule</th><th scope="col">Application</th><th scope="col">Runs</th></tr></thead>
+        <tbody id="recurring-rows"></tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

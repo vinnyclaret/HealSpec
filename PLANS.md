@@ -24,3 +24,4 @@
 - [x] Phase 21 — Show investigation status and download the active view's evidence bundle
 - [x] Phase 22 — Review the broken and fixed regression and preview the exact draft fingerprint
 - [x] Phase 23 — Generate local registrations and configured gate profiles in the onboarding wizard
+- [x] Phase 24 — Summarize replay and release history outcomes in an SVG chart

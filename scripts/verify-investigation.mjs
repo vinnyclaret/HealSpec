@@ -21,6 +21,9 @@ function gate(flags, exitCode) {
 
 const before = gate(["--scenario", "BUG_API", "--evidence"], 1);
 const after = gate([], 0);
+const historyInputs = [
+  before, after, gate(["--scenario", "DRIFT_UI"], 1), gate(["--scenario", "DRIFT_UI", "--scenario", "BUG_API"], 1),
+];
 const suite = await readFile("evals/regressions.jsonl", "utf8");
 const approval = suite.trim().split(/\r?\n/u).map(line => JSON.parse(line))
   .find(entry => entry.case.app === "cart" && entry.case.check.id === "five-item-tax");
@@ -202,8 +205,39 @@ try {
     assert.deepEqual(onboardingRequests.filter(url => !url.startsWith("blob:")), []);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
+    await page.goto(base + "investigate.html");
+    await page.getByRole("link", { name: "Release analytics" }).click();
+    await expect(page).toHaveURL(base + "analytics.html");
+    await expect(page.locator("#analytics-summary")).toContainText("32 switch combinations");
+    await expect(page.locator("#count-blocked")).toHaveText("30");
+    await expect(page.locator("#count-verified")).toHaveText("0");
+    await expect(page.locator("#count-refused")).toHaveText("23");
+    await expect(page.locator("#analytics-note")).toContainText("1 HEAL outcome(s) without test-run proof");
+    await expect(page.locator("#recurring-rows")).toContainText("CONTRACT_DRIFT");
+    await page.getByLabel("Data source").selectOption("history");
+    await expect(page.locator("#analytics-summary")).toContainText("0 distinct runs");
+    const files = await Promise.all(historyInputs.map(async file => ({
+      name: file.split("/").pop(), mimeType: "application/json", buffer: await readFile(file),
+    })));
+    const heal = JSON.parse(files[2].buffer.toString("utf8"));
+    assert.equal(heal.release.decision, "HEAL");
+    heal.id = "00000000-0000-4000-8000-000000000001";
+    heal.runs = [];
+    await page.getByLabel("Release reports", { exact: true }).setInputFiles([
+      ...files, { ...files[0], name: "duplicate.json" },
+      { name: "unverified.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(heal)) },
+      { name: "invalid.json", mimeType: "application/json", buffer: Buffer.from("{}") },
+    ]);
+    await expect(page.locator("#history-status")).toContainText("5 distinct report(s) · 1 duplicate(s) · 1 invalid");
+    await expect(page.locator("#count-blocked")).toHaveText("2");
+    await expect(page.locator("#count-verified")).toHaveText("1");
+    await expect(page.locator("#count-refused")).toHaveText("1");
+    await expect(page.locator("#analytics-note")).toContainText("1 HEAL outcome(s) without test-run proof");
+    await expect(page.locator("#recurring-rows")).toContainText("CONTRACT_DRIFT");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(errors, []);
     await page.close();
-    console.log(width + "px: investigation, approval review and validated onboarding downloads passed");
+    console.log(width + "px: investigation, approval, onboarding and replay/history analytics passed");
   }
 } finally {
   await browser.close();

@@ -264,6 +264,8 @@ The smoke check defaults to Edge on Windows and Chrome on other platforms. Set `
 
 ## Review saved releases
 
+Open [release comparison analytics](https://vinnyclaret.github.io/HealSpec/analytics.html) to see aggregate outcomes across the 32 synthetic quote combinations. Choose **Local report history** to chart saved reports without uploading them. The chart counts NO-GO outcomes, recurring rule and application pairs, verified HEAL reports with test-run proof, and locator refusals or ambiguities. Replay HEAL outcomes lack local test-run proof and are shown separately.
+
 ```text
 npm run history
 npm run compare -- --before PREVIOUS_RUN_ID --after CURRENT_RUN_ID

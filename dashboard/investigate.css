@@ -32,3 +32,7 @@
 .investigation .wizard-step legend { padding: .25rem; font-weight: 700; }
 .investigation .wizard-step input, .investigation textarea { width: 100%; height: auto; border: 1px solid #9aa8c5; border-radius: .4rem; padding: .55rem; font: inherit; }
 .investigation .code-preview { min-height: 11rem; font: .8rem ui-monospace, monospace; margin-block: .65rem; }
+.investigation #release-chart { display: block; width: 100%; max-width: 34rem; height: auto; }
+.investigation #recurring-table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+.investigation #recurring-table th, .investigation #recurring-table td { padding: .45rem .25rem; border-bottom: 1px solid #dbe0ec; overflow-wrap: anywhere; }
+.investigation #recurring-table th:last-child { width: 3.5rem; }
