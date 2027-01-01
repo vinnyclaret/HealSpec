@@ -2,8 +2,8 @@
 
 ## At a Glance
 
-[Live dashboard](https://vinnyclaret.github.io/HealSpec/) · [![HealSpec gate](https://github.com/vinnyclaret/HealSpec/actions/workflows/healspec-gate.yml/badge.svg?branch=master)](https://github.com/vinnyclaret/HealSpec/actions/workflows/healspec-gate.yml)<br>
-**2-minute quickstart** (Node 22.18+) · `npm ci && npm run gate -- --offline`
+[Live dashboard](https://vinnyclaret.github.io/HealSpec/) · [Five-item tax replay](https://vinnyclaret.github.io/HealSpec/tax-replay.html) · [![HealSpec working branch gate](https://github.com/vinnyclaret/HealSpec/actions/workflows/healspec-gate.yml/badge.svg?branch=work%2Fconfigured-gates-regression)](https://github.com/vinnyclaret/HealSpec/actions/workflows/healspec-gate.yml?query=branch%3Awork%2Fconfigured-gates-regression)<br>
+**2-minute quickstart** (Node 22.18+ within 22.x) · `npm ci` then `npm run gate -- --offline`
 - **What it blocks** — Wrong premiums even on HTTP 200, latency breaches, unsafe input, and failing imported test reports.
 - **What it heals** — A single, unambiguous selector change that passes the targeted test. Applying it requires explicit approval.
 - **Offline-first** — Run the gate and produce a release report without an API key after installing dependencies.
@@ -12,7 +12,12 @@ HealSpec demonstrates an end-to-end **insurance quote release scenario** using t
 
 ## Run locally
 
-Use Node.js 22.18 or newer within the Node 22 release line and npm.
+Use Node.js 22.18 or newer within the Node 22 release line and npm. For the submission version, clone the working branch into a new directory.
+
+```text
+git clone --single-branch --branch work/configured-gates-regression https://github.com/vinnyclaret/HealSpec.git HealSpec-rehearsal
+cd HealSpec-rehearsal
+```
 
 ```text
 npm ci
@@ -21,7 +26,18 @@ npm test
 npm run gate -- --offline --trials 3 --no-cache
 ```
 
-The demo and default offline gate run on Node 22. Run `npm ci` before building, running the full test suite, or retrieving document evidence. The initial install needs the registry or a populated npm cache.
+The initial install needs the registry or a populated npm cache. A healthy baseline prints **GO** and exits 0. The `neg-ctrl-001` line should show an expected and observed FAIL because its fixture deliberately specifies the wrong premium. The test suite also exercises deliberate NO-GO cases. Check the final test count and exit code.
+
+### Rehearse the submission
+
+After installing dependencies, use Edge on Windows or install Chromium with `npx playwright install chromium` on other platforms. Run these checks separately so a Pages outage cannot affect an offline release decision.
+
+```text
+npm run configured:verify
+npm run replay:verify
+```
+
+The first command checks the local quote and cart apps. The second needs internet access. It compares the [live replay](https://vinnyclaret.github.io/HealSpec/tax-replay.html) with the local five-item regression, checks all 32 quote switch combinations, and compares the downloaded digest with its preview. See the [rehearsal evidence](docs/evidence-pack.md#submission-rehearsal) for the tested commits and failure cases.
 
 | Task | Command |
 | --- | --- |
@@ -58,7 +74,7 @@ The configured gate runs the same HTTP, page safety, and Playwright checks for t
 npm run configured:verify
 ```
 
-This starts and verifies both apps on free ports. Install Playwright Chromium first, or set `HEALSPEC_PLAYWRIGHT_EXECUTABLE` to an installed Chromium executable. To browse the cart separately, start `npm run cart:demo` and open the printed shop URL. While it runs, you can check it with `npm run gate -- --config apps/cart.json --url http://127.0.0.1:4176 --offline`. The configured gate verifies the declared browser action and records JUnit evidence. Use the existing quote and policy commands for their selector repair workflows.
+This starts and verifies both apps on free ports. Playwright defaults to Edge on Windows and Chromium elsewhere. You can set `HEALSPEC_PLAYWRIGHT_EXECUTABLE` to an installed Chromium executable. To browse the cart separately, start `npm run cart:demo` and open the printed shop URL. While it runs, you can check it with `npm run gate -- --config apps/cart.json --url http://127.0.0.1:4176 --offline`. The configured gate verifies the declared browser action and records JUnit evidence. Use the existing quote and policy commands for their selector repair workflows.
 
 ## Promote a failure to an offline regression
 
@@ -119,7 +135,7 @@ Registration creates a local, Git-ignored `healspec.application.json`. Change th
 npm run task -- --task registration --check test --model gpt-6.1-sol --reasoning high --source codex-turn:01a2c076-9011-79f1-8e61-ee004102a6ad
 ```
 
-Use the actual model, reasoning setting and turn ID for your task. Supported checks are `build`, `test`, `gate`, `application-gate`, `harness` and `typecheck`. Each invocation creates unique start and completion JSON files in `harness/tasks/`, captures actual command exit codes, and returns the failing check's exit code. Records include the Git revision, dirty flag and a SHA-256 fingerprint of workspace source files. Missing model metadata is marked `unverified`. Provenance is caller-supplied and can be checked against the cited Codex turn. Release audit JSON inherits these settings when run through this wrapper.
+Use the actual model, reasoning setting and turn ID for your task. Checks include `build`, `test`, `gate`, `application-gate`, `harness` and `typecheck`. Use `--check submission` for a single receipt covering the harness, build, tests, three-trial offline gate, configured gates and live replay in order. It requires a browser and internet access. Each invocation creates unique start and completion JSON files in `harness/tasks/`, captures actual command exit codes, and returns the failing check's exit code. Records include the Git revision, dirty flag and a SHA-256 fingerprint of workspace source files. Missing model metadata is marked `unverified`. Provenance is caller-supplied and can be checked against the cited Codex turn. Release audit JSON inherits these settings when run through this wrapper.
 
 Commit the task records with the work they verify. A start record without a completion record indicates interruption. The wrapper executes only the listed repository checks.
 
