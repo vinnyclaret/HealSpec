@@ -1,5 +1,22 @@
 # HealSpec verification
 
+## Investigation timeline and evidence downloads
+
+On 2027-01-01, GitHub Pages deployed `6652a660ee853ccce91d642c8f61b66aee035643` from `work/configured-gates-regression` as deployment `9008268029`. The Pages build and deploy jobs succeeded. The Windows gate, Ubuntu gate and configured browser job also passed for that SHA. [Pages run](https://github.com/vinnyclaret/HealSpec/actions/runs/53167146230) · [Gate run](https://github.com/vinnyclaret/HealSpec/actions/runs/53167148723)
+
+Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d219-d48a-7fe1-97dd-53e100b628a6`. Report fixtures came from real offline gates using synthetic input and no API key.
+
+| Check | Observed result |
+| --- | --- |
+| `npm test` | 25 passed, none failed or skipped |
+| `npm run dashboard:verify` | Build and Playwright passed locally at 390 px and 1280 px |
+| `node scripts/verify-investigation.mjs --live` | All five public views passed at both widths. Each downloaded JSON bundle parsed and matched the current view and status. |
+| Timeline evidence | The blocked cart bundle contained `CONTRACT_DRIFT`, `REGRESSION_FAILURE`, PDF page 3 and `CartTax!F9`. Recovery appeared only after selecting the fixed response. The blocked quote bundle contained `CONTRACT_DRIFT`, PDF page 2 and `Checkout!D7`. HEAL displayed the explicit approval requirement. |
+| Report text safety | HTML-shaped imported rule text remained literal in the timeline and JSON bundle. No image element or script effect appeared. The quote release-digest renderer was unchanged. |
+| `npm run replay:verify` | All 32 live quote combinations passed. The downloaded HTML digest matched its preview byte for byte, and the cart still replayed GO → NO-GO → GO. |
+
+The bundle is a structured snapshot of the selected dashboard view. It does not include raw uploaded files or perform an approval. [Live investigation dashboard](https://vinnyclaret.github.io/HealSpec/investigate.html)
+
 ## Unified release investigation dashboard
 
 Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d1fe-03de-74f3-960a-d397ee34657d`. HealSpec used its offline runtime without an API key in this verification.
