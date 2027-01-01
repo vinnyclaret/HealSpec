@@ -22,7 +22,7 @@ npm run gate -- [--scenario NAME] [--trials K] [--no-cache] [--offline] [--evide
 npm run gate -- --config apps/NAME.json --url http://127.0.0.1:PORT --offline
 Add --commit SHA to require bound JUnit evidence. Use --app APP_ID for a registered app, or let the configured gate use its profile ID.
 npm run regression -- draft [RUN_ID] [--incident FILE]
-npm run regression -- approve FINGERPRINT
+npm run regression -- verify|approve FINGERPRINT [--broken ORIGIN --fixed ORIGIN] [--fixed-incident FILE]
 npm run register -- --url ORIGIN --test tests/NAME.test.ts
 Add --application to triage, eval or gate to use healspec.application.json.
 Scenarios: ${scenarios.join(", ")}. Repeat --scenario to combine signals.`;

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { open, readFile, unlink, writeFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
-import { contract, checkContract, safeName } from "./contracts.ts";
+import { contract, checkContract, localOrigin, safeName } from "./contracts.ts";
 import type { Contract } from "./contracts.ts";
 import { detectsMarkupInjection } from "./injection-detector.ts";
 import { atomicWrite, guardedPath, missing } from "./path-guard.ts";
@@ -125,19 +125,78 @@ function parseSuite(source: string) {
   return entries;
 }
 
-export async function approveRegression(root: string, fingerprint: string) {
+async function reviewedDraft(root: string, fingerprint: string) {
   if (!/^[a-f0-9]{64}$/.test(fingerprint)) throw new Error("Expected the reviewed SHA-256 fingerprint");
   const bytes = await readFile(await guardedPath(root, `artifacts/regressions/drafts/${fingerprint}.json`), "utf8");
   if (hash(bytes) !== fingerprint) throw new Error("Draft changed after review. Draft it again before approving.");
   const draft: unknown = JSON.parse(bytes);
   if (!isRecord(draft) || draft.schemaVersion !== 1 || !isRecord(draft.source) ||
       !Array.isArray(draft.cases) || !draft.cases.length) throw new Error("Invalid regression draft");
-  const cases = unique(draft.cases.map(replay));
+  return { cases: unique(draft.cases.map(replay)), source: draft.source };
+}
+
+type VerificationOptions = { broken?: string; fixed?: string; fixedIncident?: string };
+type VerificationResult = { id: string; kind: Replay["kind"]; label: string; broken: string; fixed: string; passed: boolean };
+type Verification = { fingerprint: string; passed: boolean; cases: VerificationResult[] };
+
+function rejectsIncident(item: Exclude<Replay, { kind: "contract" }>) {
+  return item.kind === "injection" ? detectsMarkupInjection(item.text)
+    : !repairVerified(item.registered, item.proposed, item.applied);
+}
+
+async function verifyCases(root: string, fingerprint: string, cases: Replay[], options: VerificationOptions): Promise<Verification> {
+  const apps = new Set(cases.flatMap(item => item.kind === "contract" ? [item.app] : []));
+  const incidentCount = cases.filter(item => item.kind !== "contract").length;
+  if (apps.size > 1) throw new Error("Verify contract cases for one application at a time");
+  if (apps.size && (!options.broken || !options.fixed) ||
+      !apps.size && (options.broken !== undefined || options.fixed !== undefined)) {
+    throw new Error("Contract verification requires --broken and --fixed loopback origins");
+  }
+  const broken = options.broken === undefined ? undefined : localOrigin(options.broken);
+  const fixed = options.fixed === undefined ? undefined : localOrigin(options.fixed);
+  if (broken !== undefined && broken === fixed) throw new Error("Broken and fixed origins must differ");
+  if (Boolean(incidentCount) !== Boolean(options.fixedIncident)) {
+    throw new Error("Injection and repair verification requires --fixed-incident FILE");
+  }
+  const fixedInput = options.fixedIncident ? await readJson(root, options.fixedIncident) : [];
+  const fixedIncidents = (Array.isArray(fixedInput) ? fixedInput : [fixedInput]).map(replay);
+  if (fixedIncidents.length !== incidentCount) throw new Error("Supply one fixed incident for each non-contract case, in draft order");
+
+  const results: VerificationResult[] = [];
+  let incidentIndex = 0;
   for (const item of cases) {
-    if (item.kind === "repair" && repairVerified(item.registered, item.proposed, item.applied)) {
-      throw new Error("Repair case must show evidence that cannot authorize a repair");
+    const id = caseId(item);
+    if (item.kind === "contract") {
+      const [before, after] = await Promise.all([checkContract(broken!, item.check), checkContract(fixed!, item.check)]);
+      results.push({
+        id, kind: item.kind, label: `${item.app}/${item.check.id}`,
+        broken: before.finding?.id ?? "CONTRACT_PASSED",
+        fixed: after.finding?.id ?? "CONTRACT_PASSED",
+        passed: before.finding?.id === "CONTRACT_DRIFT" && !after.finding,
+      });
+    } else {
+      const control = fixedIncidents[incidentIndex++];
+      if (!control || control.kind !== item.kind) throw new Error("Fixed incidents must match their draft case kinds");
+      const before = rejectsIncident(item);
+      const after = rejectsIncident(control);
+      results.push({ id, kind: item.kind, label: item.kind, broken: before ? "REJECTED" : "ACCEPTED",
+        fixed: after ? "REJECTED" : "ACCEPTED", passed: before && !after });
     }
   }
+  return { fingerprint, passed: results.every(item => item.passed), cases: results };
+}
+
+export async function verifyRegression(root: string, fingerprint: string, options: VerificationOptions) {
+  const { cases } = await reviewedDraft(root, fingerprint);
+  return verifyCases(root, fingerprint, cases, options);
+}
+
+export async function approveRegression(root: string, fingerprint: string, options: VerificationOptions,
+    report?: (verification: Verification) => void) {
+  const { cases, source: draftSource } = await reviewedDraft(root, fingerprint);
+  const verification = await verifyCases(root, fingerprint, cases, options);
+  report?.(verification);
+  if (!verification.passed) throw new Error("Regression verification failed. The suite was not changed.");
   const lockPath = await guardedPath(root, "evals/.regressions.lock");
   const lock = await open(lockPath, "wx");
   try {
@@ -146,9 +205,12 @@ export async function approveRegression(root: string, fingerprint: string) {
     const entries = parseSuite(source);
     const added = cases.filter(item => !entries.has(caseId(item)));
     if (added.length) {
-      const suffix = added.map(item => JSON.stringify({
-        id: caseId(item), draft: fingerprint, source: draft.source, case: item,
-      })).join("\n");
+      const outcomes = new Map(verification.cases.map(item => [item.id, item]));
+      const suffix = added.map(item => {
+        const id = caseId(item);
+        const { broken, fixed } = outcomes.get(id)!;
+        return JSON.stringify({ id, draft: fingerprint, source: draftSource, case: item, verification: { broken, fixed } });
+      }).join("\n");
       await atomicWrite(file, source + (source && !source.endsWith("\n") ? "\n" : "") + suffix + "\n");
     }
     return { file: suiteFile, added: added.length };

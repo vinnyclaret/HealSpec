@@ -64,7 +64,14 @@ This starts and verifies both apps on free ports. Install Playwright Chromium fi
 
 1. Run the gate and open its audit. A reproducible contract failure or rejected selector verification produces a draft when the audit has enough evidence. You can also draft from a saved run with `npm run regression -- draft RUN_ID`.
 2. For an incident found in human review, or a prompt injection whose payload was excluded from the audit, save a small synthetic reproduction in a workspace JSON file. Run `npm run regression -- draft --incident FILE`. Add the run ID before `--incident` to link an existing audit.
-3. Review the exact case and run reference in the printed draft. Approve it with `npm run regression -- approve FINGERPRINT`. Approval checks the SHA-256 of the reviewed draft and adds the case to `evals/regressions.jsonl`. Commit this file to carry the case into future CI builds. Approving the same case again adds zero entries.
+3. Review the draft and run a read-only verification against the broken and fixed reproductions. For the cart, start `npm run cart:demo -- bulk-tax-bug 4176` and `npm run cart:demo -- baseline 4177` in separate terminals.
+
+   ```text
+   npm run regression -- verify FINGERPRINT --broken http://127.0.0.1:4176 --fixed http://127.0.0.1:4177
+   npm run regression -- approve FINGERPRINT --broken http://127.0.0.1:4176 --fixed http://127.0.0.1:4177
+   ```
+
+4. Approval reruns the checks and verifies the exact SHA-256 fingerprint. Every contract case must reproduce contract drift on the broken origin and pass on the fixed origin. A transport failure does not count as reproducing the bug. Approval writes the case and its verification outcomes to `evals/regressions.jsonl` only after all checks pass. Commit the suite to carry the cases into CI. Reapproving an existing case after successful verification adds zero entries.
 
 An incident file holds one object. The examples below show the three supported shapes. Use synthetic input and independently verify the expected behavior before approving.
 
@@ -80,7 +87,7 @@ An incident file holds one object. The examples below show the three supported s
 {"kind":"repair","registered":{"exitCode":1,"signal":null,"locatorMismatch":true},"proposed":{"exitCode":1,"signal":null,"locatorMismatch":false}}
 ```
 
-Contract cases run against the matching app profile. Injection cases exercise the page detector. Repair cases replay verdicts through the selector verification rules, with an optional `applied` verdict for a failed post-apply check. An approved case that fails blocks the offline gate. CI also checks that pull requests only append to the approved suite. To reproduce the cart example, use `npm run cart:demo -- bulk-tax-bug`. The original two-item check passes, but the approved five-item contract catches the missing tax.
+Contract cases run against the matching app profile. For injection and repair drafts, pass `--fixed-incident FILE` to both verification and approval. Supply a corrected incident of the same kind, or a JSON array in draft order for multiple incidents. Verification checks that the original is rejected and the corrected incident is accepted by the same offline detector or repair rules. An approved case that fails blocks the offline gate. CI also checks that pull requests only append to the approved suite. The original two-item cart check passes on the bulk-tax bug, but the approved five-item contract catches the missing tax.
 
 ## Static dashboard
 

@@ -20,3 +20,4 @@ The create-only JSON events in `harness/build/` record the start and completion 
 | 13 | Local insurance policy journey, seven native Playwright verdicts, and explicitly approved Pay selector repair in a disposable copy verified |
 | 15 | JUnit app, commit and XML fingerprint checks verified with passing, wrong-app, stale, missing-binding and modified-report cases |
 | 16 | Edge verified the five-item tax replay verdicts, amounts, keyboard navigation and quote sandbox at two viewport widths |
+| 17 | Build, 24 tests and CLI tax verification passed. Swapped origins blocked approval and preserved the suite |

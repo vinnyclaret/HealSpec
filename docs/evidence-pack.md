@@ -1,5 +1,9 @@
 # HealSpec verification
 
+## Verify before regression approval
+
+Codex used `gpt-6.2-sol` with Medium reasoning in turn `01a2d1d9-dcb7-7f31-a471-a8d6b4e93e05`. Build and all 24 tests passed. The five-item tax draft returned `CONTRACT_DRIFT` on the buggy cart and `CONTRACT_PASSED` on the fixed cart. The read-only CLI verification exited 0. Approval with the origins swapped exited 1 and left the suite byte-identical. Correct approval of the already committed case added zero entries. Tests separately verified a fresh case appends only after both checks pass, tampered drafts and transport errors block approval, and injection and repair incident pairs replay offline.
+
 ## Public five-item cart tax replay
 
 Codex used `gpt-6.2-sol` with Medium reasoning in turn `01a2d1cc-a98a-7a60-940c-4531b8749ec2`. The dashboard build uses the synthetic cart and the committed five-item contract. The broken five-item response still returns HTTP 200, with $0.00 tax and a $62.50 total. The corrected response returns $5.00 tax and a $67.50 total.

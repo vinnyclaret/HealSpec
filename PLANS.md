@@ -17,3 +17,4 @@
 - [x] Phase 14 — Configured application gates and approved offline regressions
 - [x] Phase 15 — Bind imported JUnit evidence to app, commit and report bytes
 - [x] Phase 16 — Public five-item tax regression replay
+- [x] Phase 17 — Verify buggy and corrected reproductions before regression approval
