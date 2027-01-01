@@ -27,6 +27,14 @@ if (operation === "--against") {
     number, "HEAD", "--", "harness/build/",
   ], { encoding: "utf8", cwd: new URL("../", folder) });
   if (changed.trim()) throw new Error("Existing build records may only be extended by adding new event files");
+  const suite = "evals/regressions.jsonl";
+  const gitOptions = { encoding: "utf8", cwd: new URL("../", folder) };
+  const previousPath = execFileSync("git", ["ls-tree", number, "--", suite], gitOptions);
+  if (previousPath) {
+    const previous = execFileSync("git", ["show", `${number}:${suite}`], gitOptions);
+    const current = execFileSync("git", ["show", `HEAD:${suite}`], gitOptions);
+    if (!current.startsWith(previous)) throw new Error("Approved regressions may only be appended");
+  }
 } else if (operation) {
   if (!["start", "complete"].includes(operation) || !/^\d{1,3}$/.test(number ?? "") || !words.join(" ").trim()) {
     throw new Error("Usage: npm run check:harness -- start|complete PHASE EVIDENCE");

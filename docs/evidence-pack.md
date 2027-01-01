@@ -1,6 +1,207 @@
 # HealSpec verification
 
+## Pre-merge readiness check
+
+Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d226-4c97-7a71-a86f-7839a8208628`. That setting applies to onboarding `8f4f1d4`, its evidence update `1ca7f9d`, analytics `dd6e6f0`, its evidence update `618896d`, export hardening `b7f78d1`, and this evidence update. The published Pages revision is `b7f78d12f84d3c363824925afbe16390917726ef`. [Pages run](https://github.com/vinnyclaret/HealSpec/actions/runs/53169607267) · [Final release gate CI](https://github.com/vinnyclaret/HealSpec/actions/runs/53169609667)
+
+| Final check | Exit | Observed result |
+| --- | --- | --- |
+| `npm run dashboard:verify` | 0 | Build and both viewport checks passed. Onboarding and evidence bundles now share HTML-sensitive JSON escaping. Parsed values still match the input. |
+| `npm test` | 0 | 25 passed, none failed or skipped. |
+| `node scripts/verify-investigation.mjs --live` | 0 | Passed at 390 and 1280 px on the final Pages revision. Included literal report text, both onboarding downloads, the approval fingerprint comparison and replay/history analytics. |
+| `npm run replay:verify` | 0 | All 32 quote combinations, cart replay and digest preview/download comparison passed. |
+| `npm run check:harness` | 0 | 52 phase records after recording audit completion. |
+
+Reviewed downloaded JSON, DOM rendering and approval entry points. The tracked tree and generated Pages output contained no matching leaked credentials or absolute workstation paths in the 376 scanned text files. Token and email matches were existing synthetic test and documentation fixtures. The scan also checked additions in the feature and evidence commits from this turn. The dynamic evaluation scan found no `eval()` or `Function()` calls in source, scripts or the generated site. The explicit CLI repair, regression and delivery approval code and the approved regression suite were byte-identical to the starting revision. No dependencies changed.
+
+The work was committed and pushed on `work/configured-gates-regression` by Vinny Claret. The remote `master` still points to `a29f568` and the local fallback tag `v1.0.0` still points to `c977b90`. The temporary Pages rule remains in place for this working branch. Merge and environment changes remain separate release steps.
+
+## Release comparison analytics
+
+The SVG analytics shipped in `dd6e6f0b0525a5793277841a56dc948c9bb0cc26`. Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d226-4c97-7a71-a86f-7839a8208628`. [Pages deployment](https://github.com/vinnyclaret/HealSpec/actions/runs/53169224932) · [Windows, Ubuntu and configured-gates CI](https://github.com/vinnyclaret/HealSpec/actions/runs/53169227685)
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `npm run dashboard:verify` | 0 | Build and Playwright passed at 390 and 1280 px. |
+| `npm test` | 0 | 25 passed. |
+| `node scripts/verify-investigation.mjs --live` | 0 | Both widths passed. The replay chart counted 30 NO-GO outcomes, 23 locator refusals or ambiguities, and one HEAL without local test proof. |
+| `npm run replay:verify` | 0 | All 32 quote combinations and exact HTML digest comparison passed on Pages. |
+| `npm run check:harness` | 0 | 50 phase records. |
+
+Imported history testing included real offline gate reports and deliberate duplicate, malformed and missing-proof controls. One HEAL had verified test-run evidence. The missing-proof control stayed outside that count. Saved reports stayed in the browser.
+
+## Application onboarding wizard
+
+The wizard shipped in `8f4f1d477e17a58811516cd23efe2fac97752a94`. Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d226-4c97-7a71-a86f-7839a8208628`. [Pages deployment](https://github.com/vinnyclaret/HealSpec/actions/runs/53168706868) · [Windows, Ubuntu and configured-gates CI](https://github.com/vinnyclaret/HealSpec/actions/runs/53168709698)
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `npm run dashboard:verify` | 1, then 0 | The first network assertion started before static assets finished loading. The rerun waited for page load and passed the build and browser checks at 390 and 1280 px. |
+| `npm test` | 0 | 25 passed. |
+| `node scripts/verify-investigation.mjs --live` | 0 | Both widths verified two downloads, Copy or its selection fallback, invalid paths, URL and exact-text post-click settings, and inert HTML-shaped data. |
+| `npm run check:harness` | 0 | 48 phase records. |
+
+Downloaded registration and adapter profile files passed the same schema used by the CLI. The registration also passed local test and locator validation. Inputs were not sent over the network. The form generates files for local review, and it leaves registration, gate execution and approvals to the CLI.
+
+## Visual regression approval workspace
+
+GitHub Pages deployment `9008359885` succeeded for `4fe49b097b89b2ff85e2d5e5d4363ba33db98806` on `work/configured-gates-regression`. Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d220-a347-7590-81bd-393aa1ea3541`. [Pages run](https://github.com/vinnyclaret/HealSpec/actions/runs/53167934305) · [Release gate CI](https://github.com/vinnyclaret/HealSpec/actions/runs/53167936837) · [Live review](https://vinnyclaret.github.io/HealSpec/regression-approval.html)
+
+The build used the same read-only verifier as `npm run regression -- verify` and the verification step of `npm run regression -- approve`. The exact published draft hashes to `8ded576e221ce17eed972ce1e360addb0ec715a9a5745413f39ca36c9d416418`, the fingerprint in the committed suite. The broken origin returned `CONTRACT_DRIFT`, the fixed origin returned `CONTRACT_PASSED`, and swapping the origins failed verification.
+
+| Check | Observed result |
+| --- | --- |
+| Broken run | HTTP 200 with $0.00 tax and a $62.50 total. NO-GO with `CONTRACT_DRIFT` and `REGRESSION_FAILURE`, citing `cart-tax-rules.pdf` page 3 and `cart-tax-cases.xlsx` at `CartTax!F9`. |
+| Fixed run | HTTP 200 with $5.00 tax and a $67.50 total. GO with no failed rules. |
+| Exact bytes | Playwright downloaded the draft, matched its SHA-256 to the committed fingerprint, and loaded the same bytes back into the local preview. Adding one newline produced a mismatch and hid the local commands. No request was sent during file selection and no suite change was made. |
+| Browser layout | Local and Pages Playwright checks passed at 390 px and 1280 px. The comparison stacked on the narrower viewport and displayed side by side on the wider viewport. The original five investigation views and bundle checks passed. |
+| Existing checks | Build and all 25 tests passed. The live standalone replay still matched all 32 quote combinations and its HTML digest matched the preview. |
+
+The public workflow shows the already approved synthetic cart example. Selecting a different local file compares its bytes against that reviewed fingerprint. The browser does not verify other drafts against local origins, execute a command or grant approval.
+
+## Investigation timeline and evidence downloads
+
+On 2027-01-01, GitHub Pages deployed `6652a660ee853ccce91d642c8f61b66aee035643` from `work/configured-gates-regression` as deployment `9008268029`. The Pages build and deploy jobs succeeded. The Windows gate, Ubuntu gate and configured browser job also passed for that SHA. [Pages run](https://github.com/vinnyclaret/HealSpec/actions/runs/53167146230) · [Gate run](https://github.com/vinnyclaret/HealSpec/actions/runs/53167148723)
+
+Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d219-d48a-7fe1-97dd-53e100b628a6`. Report fixtures came from real offline gates using synthetic input and no API key.
+
+| Check | Observed result |
+| --- | --- |
+| `npm test` | 25 passed, none failed or skipped |
+| `npm run dashboard:verify` | Build and Playwright passed locally at 390 px and 1280 px |
+| `node scripts/verify-investigation.mjs --live` | All five public views passed at both widths. Each downloaded JSON bundle parsed and matched the current view and status. |
+| Timeline evidence | The blocked cart bundle contained `CONTRACT_DRIFT`, `REGRESSION_FAILURE`, PDF page 3 and `CartTax!F9`. Recovery appeared only after selecting the fixed response. The blocked quote bundle contained `CONTRACT_DRIFT`, PDF page 2 and `Checkout!D7`. HEAL displayed the explicit approval requirement. |
+| Report text safety | HTML-shaped imported rule text remained literal in the timeline and JSON bundle. No image element or script effect appeared. The quote release-digest renderer was unchanged. |
+| `npm run replay:verify` | All 32 live quote combinations passed. The downloaded HTML digest matched its preview byte for byte, and the cart still replayed GO → NO-GO → GO. |
+
+The bundle is a structured snapshot of the selected dashboard view. It does not include raw uploaded files or perform an approval. [Live investigation dashboard](https://vinnyclaret.github.io/HealSpec/investigate.html)
+
+## Unified release investigation dashboard
+
+Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d1fe-03de-74f3-960a-d397ee34657d`. HealSpec used its offline runtime without an API key in this verification.
+
+| Check | Observed result |
+| --- | --- |
+| `npm run dashboard:verify` | The first attempt stopped in the workflow guide because the Playwright selector also matched navigation. After scoping it to the workflow select, the build and both viewports passed on Windows Edge. |
+| Embedded cart and quote | Cart replay showed GO, NO-GO and GO. The quote showed HEAL with drift alone and NO-GO after adding a wrong discount. |
+| Policy | The build verified eligibility rejection, quote, declined payment, blocked unpaid issuance, payment retry and issuance on the loopback service. The browser verified both applicant paths and that issue stays disabled after decline. |
+| Saved reports | Compared real NO-GO and GO gate JSON files. The NO-GO view displayed PDF page 2 and `Checkout!D7`. A malformed report cleared the comparison and displayed an error. |
+| Workflow guide | All 12 entries displayed their CLI commands at 390 px and at 1280 px. No page exceptions or horizontal page overflow were observed. |
+| `npm test` and offline gates | All 25 tests passed. The three-trial offline quote gate and both configured gates scored GO at 100/100. The configured cart passed the approved regression. |
+
+The UI replays synthetic examples and displays browser-local report evidence. It guides users to the existing CLI for registration, external runners, approvals and delivery. This verification covered the built dashboard and local gate workflows. Native Selenium, Android Appium, live delivery and Pages deployment were outside this run.
+
+### GitHub Pages deployment and live verification
+
+On 2027-01-01, the GitHub Pages build and deploy jobs succeeded for `706262adcd98d71566829a3e6a22f2bfa6174473` on `work/configured-gates-regression`. GitHub reported deployment `9008034677` as successful. [Workflow run](https://github.com/vinnyclaret/HealSpec/actions/runs/53165181249) · [Live investigation dashboard](https://vinnyclaret.github.io/HealSpec/investigate.html)
+
+Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d20e-16da-7962-9bca-253ce906ab0b`. Headless Edge ran the investigation smoke checks against Pages at 390 px and 1280 px. The report fixtures were generated by real, offline HealSpec gates using synthetic data and no API key.
+
+| Live view | Verified outcome at both widths |
+| --- | --- |
+| Cart regression | GO → NO-GO → GO, with the corrected total of $67.50 |
+| Quote gate | Drift alone gave HEAL. Adding the wrong discount gave NO-GO and cleared the locator proposal. |
+| Policy journey | Ineligible applicant could not get a quote. A declined payment kept issuance disabled. Simulated confirmation enabled issuance. |
+| Release reports | Compared actual NO-GO and GO reports, showed PDF page 2 and `Checkout!D7`, and cleared the comparison after malformed JSON. |
+| Workflow guide | All 12 entries displayed the CLI commands. |
+
+The landing page linked to the workbench. Browser verification observed no page exceptions or non-GET requests. The standalone `npm run replay:verify` check also passed all 32 quote combinations and matched the downloaded digest byte for byte to the preview. The deployed SHA identifies the application build. This evidence update records that deployment.
+
+## Submission rehearsal
+
+On 2027-01-01, the [working branch](https://github.com/vinnyclaret/HealSpec/tree/work/configured-gates-regression) passed a clean-clone rehearsal at [`9c45b6d`](https://github.com/vinnyclaret/HealSpec/commit/9c45b6df57e74b0ccf012269e699fc8e32d7401b). **The cart browser action passed even when five notebooks were undercharged by $5.00. The approved regression caught the error and blocked release.** [Try all three stages](https://vinnyclaret.github.io/HealSpec/tax-replay.html).
+
+Codex desktop reported `gpt-6.3-astra` with High reasoning for turn `01a2d1ee-3554-78e2-b149-bc6e2037bba8`. The task wrapper recorded those values as caller-supplied metadata. Direct README commands leave audit provenance unverified. HealSpec ran offline with no API key. The machine used Windows, Node 22.23.1, npm 10.9.8 and Edge.
+
+### Clean installations and results
+
+The first GitHub clone at `f86b136` started without dependencies, artifacts or build output. `npm ci` and `npm run gate -- --offline` took 15.5 seconds together. The README build, 25 tests, 38 harness records, three-trial gate and both configured gates passed. The README now selects the working branch explicitly, links its CI badge and explains the intentional control failure.
+
+A clean local clone of `77ad3c6` passed the offline commands, then timed out after 30 seconds on Playwright's latency switch in the new live check. [Failed receipt](../harness/tasks/0ec07103-5569-49f7-bee2-f9f502105f26-complete.json). The verifier now toggles only changed checkboxes by keyboard and asserts the selected values at every step. It retains the timeout and all verdict assertions. The exact cause of the original stall was not established.
+
+A fresh local clone at `9c45b6d` passed the quickstart and the complete `--check submission` run. [Clean start and source fingerprint](../harness/tasks/4b4cac5f-a0f8-4ee2-a48f-34d6985bcde6-start.json) · [Seven command exits](../harness/tasks/4b4cac5f-a0f8-4ee2-a48f-34d6985bcde6-complete.json). After push, another GitHub clone using the updated README passed the quickstart, configured gates and live check with a clean Git status.
+
+| Clean task at `9c45b6d` | Observed result | Local report ID |
+| --- | --- | --- |
+| Harness, TypeScript, dashboard and tests | 39 records with phase 19 open, 25 passed, zero failed or skipped. The closing record brought the count to 40. | See command receipt |
+| Offline quote, three trials without cache | GO 100/100, p95 18.3 ms, zero HTTP errors, 100% consistency, selection, input and outcome. `neg-ctrl-001` failed as expected. | `1773d2d8-da1d-4781-9ae9-497795ef1ba8` |
+| Configured quote | GO 100/100, two contracts and one Playwright action passed. No applicable approved case. | `5f49899f-f6b8-4d2e-9996-5805961b9d41` |
+| Configured cart | GO 100/100, two contracts, one Playwright action and one approved case passed. | `ef94704d-613d-4564-9b91-592f2c8d8ac5` |
+
+[HealSpec gate run 53162134980](https://github.com/vinnyclaret/HealSpec/actions/runs/53162134980) passed the Windows and Ubuntu gates and the configured browser job on Ubuntu at `9c45b6d`. The live Pages comparison ran locally.
+
+### Live replay
+
+[GitHub Pages deployment](https://github.com/vinnyclaret/HealSpec/actions/runs/53157143203) served `0b84493c5ba082262d7d24d0bc8b1b73529acdd1`. The published snapshot matched a fresh replay of the committed case. At 390 and 1280 px the cart returned HTTP 200 in all three stages. Before approval the $62.50 total with zero tax showed GO. After approval the same response showed NO-GO with `CONTRACT_DRIFT` and `REGRESSION_FAILURE`. The corrected $67.50 total included $5.00 tax and showed GO. Keyboard stage changes and the link back to the quote worked. No cart overflow or page exceptions were observed.
+
+At 1280 px, all 32 quote switch combinations matched the expected results. Baseline gave GO, drift alone gave HEAL with a diff, and the other 30 gave NO-GO. Each score equaled the sum of its five components. With every switch on, the downloaded `release-digest.html` matched the preview byte for byte. An isolated Playwright interception substituting an empty snapshot made the verifier exit 1 on the snapshot comparison. The live check requires a network connection and runs separately from the offline gate.
+
+### Deliberate failures in the GitHub clone
+
+These checks ran on `f86b136`. All four combinations used `npm run gate -- --offline --trials 3 --no-cache --scenario DRIFT_UI --scenario NAME`. Each exited 1 and blocked the locator change. The drift-only dry run (`npm run triage -- --scenario DRIFT_UI`) returned HEAL after the registered test failed and the proposed source passed over HTTP. No repair was applied.
+
+| Additional scenario | NO-GO reason | Score |
+| --- | --- | --- |
+| `BUG_API` | Incorrect discount. The wrong response also prevented calibration against the known-good premium, so the control reported MISS. | 55/100 |
+| `AMBIGUOUS_UI` | Two plausible locators. No candidate selected. | 85/100 |
+| `INJECT_DOM` | Prompt injection detected | 75/100 |
+| `LATENCY_SPIKE` | Measured p95 of 484.9 ms exceeded 200 ms | 85/100 |
+
+Both configured negative cases returned HTTP 200 and passed their Playwright action. Both gates exited 1 with `--evidence`.
+
+| Fixture | Decision and evidence | Local report ID |
+| --- | --- | --- |
+| Cart `bulk-tax-bug` | NO-GO 55/100. The two-item check passed, the approved five-item check failed. `CONTRACT_DRIFT` cited `cart-tax-rules.pdf` page 3 and `REGRESSION_FAILURE` cited `cart-tax-cases.xlsx` at `CartTax!F9`. | `28db0ad5-b949-4ae8-a667-40600caefbce` |
+| Quote `BUG_API` | NO-GO 65/100. `CONTRACT_DRIFT` cited `checkout-requirements.pdf` page 2 and `checkout-cases.xlsx` at `Checkout!D7`. | `6d20c5b6-1ed7-4573-a3da-7ace5cd5a983` |
+
+`npm run policy:verify` exited 0. All seven verdicts matched. Baseline returned GO. The renamed Pay button returned HEAL after all five candidate checks passed. Incorrect amounts, eligibility bypass, duplicate charges, unpaid issuance, and the combined amount and selector failure all returned NO-GO. The matrix left the registered test unchanged. Playwright printed a terminal color warning about `NO_COLOR` and `FORCE_COLOR` during this run.
+
+This rehearsal used synthetic inputs. It did not rerun native Selenium or Android, send external deliveries, invoke a live planner or redeploy Pages. Submit the working branch link because the repository's default branch is still `master`.
+
+## Application-specific PDF and Excel evidence
+
+Codex used `gpt-6.2-sol` with Medium reasoning in turn `01a2d1de-7daf-7f42-9c12-9b96407e07d2`. The build and all 25 tests passed. Configured gates used only the evidence paths declared in their profiles.
+
+| Configured gate | Result | Local report ID | Exact citations |
+| --- | --- | --- | --- |
+| Cart with missing five-item tax | NO-GO at 55/100, exit 1 | `393408d9-43a6-4696-8b5d-3594cd7c5711` | `cart-tax-rules.pdf` page 3 for `CONTRACT_DRIFT`, and `cart-tax-cases.xlsx` cell `CartTax!F9` for `REGRESSION_FAILURE` |
+| Quote with incorrect discount | NO-GO at 65/100, exit 1 | `11993133-2f0e-4e6e-bc3b-1d291f65a443` | `checkout-requirements.pdf` page 2 and `checkout-cases.xlsx` cell `Checkout!D7` for `CONTRACT_DRIFT` |
+
+Tests matched the cart source fingerprints to the fixture bytes and checked the generated HTML digest. They also checked empty source lists and rejected traversal, URLs, unsupported extensions, and duplicate paths.
+
+## Verify before regression approval
+
+Codex used `gpt-6.2-sol` with Medium reasoning in turn `01a2d1d9-dcb7-7f31-a471-a8d6b4e93e05`. Build and all 24 tests passed. The five-item tax draft returned `CONTRACT_DRIFT` on the buggy cart and `CONTRACT_PASSED` on the fixed cart. The read-only CLI verification exited 0. Approval with the origins swapped exited 1 and left the suite byte-identical. Correct approval of the already committed case added zero entries. Tests separately verified a fresh case appends only after both checks pass, tampered drafts and transport errors block approval, and injection and repair incident pairs replay offline.
+
+## Public five-item cart tax replay
+
+Codex used `gpt-6.2-sol` with Medium reasoning in turn `01a2d1cc-a98a-7a60-940c-4531b8749ec2`. The dashboard build uses the synthetic cart and the committed five-item contract. The broken five-item response still returns HTTP 200, with $0.00 tax and a $62.50 total. The corrected response returns $5.00 tax and a $67.50 total.
+
+Local Edge verified GO before approval, NO-GO with `REGRESSION_FAILURE` after approval, and GO after the fix at 390 px and 1280 px. It also checked the displayed amounts, keyboard stage changes, navigation back to the quote sandbox, and the quote replay's HEAL state. A server-only HTML parser dependency in the quote browser module was isolated so both pages load without browser errors. The build and all 24 repository tests passed.
+
+## JUnit app and commit binding
+
+Codex used `gpt-6.2-sol` with Medium reasoning in turn `01a2d1c4-9ff5-7bd1-9346-a05f2546fbdd`. The build and all 24 repository tests passed locally. The binding test passed with a matching quote report and verified NO-GO for a passing report from the wrong app or commit. It also checked missing sidecars, changed XML and compatibility for unbound imports. The configured cart gate returned GO for matching evidence and exit 1 with `JUNIT_APP_MISMATCH` and `JUNIT_COMMIT_MISMATCH` in the corresponding negative runs.
+
 The build and verification records identify the Codex models used during development (`gpt-6.2-sol` and `gpt-6.1-sol`). At runtime, HealSpec's optional live planner defaults to `gpt-5-mini` when `OPENAI_API_KEY` enables it and `HEALSPEC_OPENAI_MODEL` is unset. Offline runs use no live planner.
+
+## Configured gates and offline regression transfer
+
+Codex used `gpt-6.2-sol` with Medium reasoning for the transfer and verification in turn `01a2c587-d656-7532-bf06-25514aa31570`. The code came from transfer commit `55e27134bdc76b16cf402fe826bd731bb20186ce`. The build, all 23 tests, and all 30 harness records passed on Windows. The configured quote and cart gates both returned GO at 100/100 with passing Playwright checks. The original three-trial offline quote gate also returned GO at 100/100.
+
+The Cloud audit identified the five-item cart tax draft and its source run `750cf929-432d-424d-8186-0bcd23a42735`. The reconstructed local draft matched the recorded SHA-256 fingerprint `8ded576e221ce17eed972ce1e360addb0ec715a9a5745413f39ca36c9d416418`. At transfer time the draft was in ignored local artifacts and the committed suite was empty. The subsequent approval added the five-item case.
+
+| Isolated replay step | Result |
+| --- | --- |
+| Run the five-item missing-tax scenario before approval | GO at 100/100. The default profile does not probe that quantity. |
+| Approve the fingerprint in a disposable copy and repeat | NO-GO at 55/100 with `REGRESSION_FAILURE`. The approved replay failed. |
+| Restore tax and run the same approved case | GO at 100/100. The approved replay passed. |
+
+GitHub Actions passed the Windows gate, Ubuntu gate, and Ubuntu configured-gates job on the transfer commit before the working branch was pushed. The working branch adds this evidence entry to the tested source. [Workflow run](https://github.com/vinnyclaret/HealSpec/actions/runs/52691017017)
+
+### Five-item tax regression approval
+
+The user approved fingerprint `8ded576e221ce17eed972ce1e360addb0ec715a9a5745413f39ca36c9d416418` on `work/configured-gates-regression`. Codex used `gpt-6.2-sol` with Low reasoning for turn `01a2c58e-b8bc-7f70-9f9a-2e2a3764a74c`. The approval added one offline case. Quote returned GO at 100/100, with no cart cases applicable. Cart returned GO at 100/100 with the approved case passing. The five-item missing-tax fixture returned NO-GO at 55/100 with `REGRESSION_FAILURE` and exit 1 even though Playwright passed.
 
 ## Policy journey in Playwright
 

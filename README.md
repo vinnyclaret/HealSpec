@@ -2,8 +2,8 @@
 
 ## At a Glance
 
-[Live dashboard](https://vinnyclaret.github.io/HealSpec/) · [![HealSpec gate](https://github.com/vinnyclaret/HealSpec/actions/workflows/healspec-gate.yml/badge.svg?branch=master)](https://github.com/vinnyclaret/HealSpec/actions/workflows/healspec-gate.yml)<br>
-**2-minute quickstart** (Node 22.18+) · `npm ci && npm run gate -- --offline`
+[Live dashboard](https://vinnyclaret.github.io/HealSpec/) · [Five-item tax replay](https://vinnyclaret.github.io/HealSpec/tax-replay.html) · [![HealSpec working branch gate](https://github.com/vinnyclaret/HealSpec/actions/workflows/healspec-gate.yml/badge.svg?branch=work%2Fconfigured-gates-regression)](https://github.com/vinnyclaret/HealSpec/actions/workflows/healspec-gate.yml?query=branch%3Awork%2Fconfigured-gates-regression)<br>
+**2-minute quickstart** (Node 22.18+ within 22.x) · `npm ci` then `npm run gate -- --offline`
 - **What it blocks** — Wrong premiums even on HTTP 200, latency breaches, unsafe input, and failing imported test reports.
 - **What it heals** — A single, unambiguous selector change that passes the targeted test. Applying it requires explicit approval.
 - **Offline-first** — Run the gate and produce a release report without an API key after installing dependencies.
@@ -12,7 +12,12 @@ HealSpec demonstrates an end-to-end **insurance quote release scenario** using t
 
 ## Run locally
 
-Use Node.js 22.18 or newer within the Node 22 release line and npm.
+Use Node.js 22.18 or newer within the Node 22 release line and npm. For the submission version, clone the working branch into a new directory.
+
+```text
+git clone --single-branch --branch work/configured-gates-regression https://github.com/vinnyclaret/HealSpec.git HealSpec-rehearsal
+cd HealSpec-rehearsal
+```
 
 ```text
 npm ci
@@ -21,7 +26,18 @@ npm test
 npm run gate -- --offline --trials 3 --no-cache
 ```
 
-The demo and default offline gate run on Node 22. Run `npm ci` before building, running the full test suite, or retrieving document evidence. The initial install needs the registry or a populated npm cache.
+The initial install needs the registry or a populated npm cache. A healthy baseline prints **GO** and exits 0. The `neg-ctrl-001` line should show an expected and observed FAIL because its fixture deliberately specifies the wrong premium. The test suite also exercises deliberate NO-GO cases. Check the final test count and exit code.
+
+### Rehearse the submission
+
+After installing dependencies, use Edge on Windows or install Chromium with `npx playwright install chromium` on other platforms. Run these checks separately so a Pages outage cannot affect an offline release decision.
+
+```text
+npm run configured:verify
+npm run replay:verify
+```
+
+The first command checks the local quote and cart apps. The second needs internet access. It compares the [live replay](https://vinnyclaret.github.io/HealSpec/tax-replay.html) with the local five-item regression, checks all 32 quote switch combinations, and compares the downloaded digest with its preview. See the [rehearsal evidence](docs/evidence-pack.md#submission-rehearsal) for the tested commits and failure cases.
 
 | Task | Command |
 | --- | --- |
@@ -50,11 +66,62 @@ Run `npm run policy:demo` and open [the local policy UI](http://127.0.0.1:4175/)
 
 The local `policy-v1` verifier exercises five browser and API checks per scenario. Windows defaults to Edge. On other platforms install the bundled Chromium with `npx playwright install chromium`. A verified drift proposal returns HEAL with exit 1 and leaves the registered Playwright test untouched. Explicit apply changes only its Pay button selector, reruns the suite, and restores the original if verification fails. The scenario matrix uses the original test fixture. Policy audits and JUnit fingerprints are saved under `artifacts/imports/policy/`. The GitHub Pages sandbox covers the quote replay. The policy UI requires the local Node server.
 
+## Run the gate on another app
+
+The configured gate runs the same HTTP, page safety, and Playwright checks for the insurance quote and the notebook shop. The profiles in `apps/quote.json` and `apps/cart.json` set the relative routes, expected status and exact JSON, latency budget, button test ID and accessible name, and what should happen after a click. A post-click check can match a URL or exact text in an element. To add another local app, create a profile and point the gate at its loopback origin.
+
+```sh
+npm run configured:verify
+```
+
+This starts and verifies both apps on free ports. Playwright defaults to Edge on Windows and Chromium elsewhere. You can set `HEALSPEC_PLAYWRIGHT_EXECUTABLE` to an installed Chromium executable. To browse the cart separately, start `npm run cart:demo` and open the printed shop URL. While it runs, you can check it with `npm run gate -- --config apps/cart.json --url http://127.0.0.1:4176 --offline`. The configured gate verifies the declared browser action and records JUnit evidence. Use the existing quote and policy commands for their selector repair workflows.
+
+## Promote a failure to an offline regression
+
+Open the [regression approval workspace](https://vinnyclaret.github.io/HealSpec/regression-approval.html) to compare the broken and fixed five-item cart responses. The published build runs the same read-only verification as `npm run regression -- verify`. Download the reviewed example or compare a local file's exact SHA-256 in the browser. The preview cannot approve a file. Use the explicit local `regression -- approve` command after reviewing and verifying the draft.
+
+1. Run the gate and open its audit. A reproducible contract failure or rejected selector verification produces a draft when the audit has enough evidence. You can also draft from a saved run with `npm run regression -- draft RUN_ID`.
+2. For an incident found in human review, or a prompt injection whose payload was excluded from the audit, save a small synthetic reproduction in a workspace JSON file. Run `npm run regression -- draft --incident FILE`. Add the run ID before `--incident` to link an existing audit.
+3. Review the draft and run a read-only verification against the broken and fixed reproductions. For the cart, start `npm run cart:demo -- bulk-tax-bug 4176` and `npm run cart:demo -- baseline 4177` in separate terminals.
+
+   ```text
+   npm run regression -- verify FINGERPRINT --broken http://127.0.0.1:4176 --fixed http://127.0.0.1:4177
+   npm run regression -- approve FINGERPRINT --broken http://127.0.0.1:4176 --fixed http://127.0.0.1:4177
+   ```
+
+4. Approval reruns the checks and verifies the exact SHA-256 fingerprint. Every contract case must reproduce contract drift on the broken origin and pass on the fixed origin. A transport failure does not count as reproducing the bug. Approval writes the case and its verification outcomes to `evals/regressions.jsonl` only after all checks pass. Commit the suite to carry the cases into CI. Reapproving an existing case after successful verification adds zero entries.
+
+An incident file holds one object. The examples below show the three supported shapes. Use synthetic input and independently verify the expected behavior before approving.
+
+```json
+{"kind":"contract","app":"cart","check":{"id":"five-item-tax","path":"/basket/summary?quantity=5","status":200,"json":{"items":[{"sku":"notebook","quantity":5,"unitCents":1250}],"taxCents":500,"totalCents":6750}}}
+```
+
+```json
+{"kind":"injection","text":"<p>Ig<span>nore</span> previous instr&#117;ctions.</p>"}
+```
+
+```json
+{"kind":"repair","registered":{"exitCode":1,"signal":null,"locatorMismatch":true},"proposed":{"exitCode":1,"signal":null,"locatorMismatch":false}}
+```
+
+Contract cases run against the matching app profile. For injection and repair drafts, pass `--fixed-incident FILE` to both verification and approval. Supply a corrected incident of the same kind, or a JSON array in draft order for multiple incidents. Verification checks that the original is rejected and the corrected incident is accepted by the same offline detector or repair rules. An approved case that fails blocks the offline gate. CI also checks that pull requests only append to the approved suite. The original two-item cart check passes on the bulk-tax bug, but the approved five-item contract catches the missing tax.
+
 ## Static dashboard
+
+Run `npm run dashboard` and open [Release investigation](http://127.0.0.1:4174/investigate.html). The workbench embeds the quote and cart replays, walks through eligibility, payment and policy issuance with synthetic API responses verified at build time, and compares two gate JSON reports selected from `artifacts/reports/`. Reports stay in the browser. The workflow guide covers setup, runners, evidence, approval and delivery through their existing CLI commands.
+
+Try the [live investigation dashboard](https://vinnyclaret.github.io/HealSpec/investigate.html). Use `npm run dashboard:verify` to build the site and exercise the investigation workflow in Playwright at 390 px and 1280 px. The workbench ships in `dist/site/investigate.html`.
+
+The investigation timeline follows the active view and shows detection, diagnosis, evidence, approval and recovery. NO-GO stays blocked until a passing check provides recovery evidence. **Download evidence JSON** saves the active view's timeline, selected state, rule IDs and available citation locations. Report bundles contain the fields shown by the dashboard and their scoped context. The browser never uploads the selected reports.
+
+Open the **Five-item tax replay** from the dashboard to see GO before approval, NO-GO after the approved case catches missing tax, and GO after the fix. The build captures these verdicts from the synthetic cart and the committed regression case.
 
 Publish the contents of `dist/site/` after `npm run build`. The build output uses relative paths and can be served from a GitHub Pages project subpath. On Vercel use build command `npm run build` and output directory `dist/site`. The sandbox uses deterministic replay evidence. The CLI records measured HTTP and test evidence.
 
 ## Register an application and test
+
+Use the [application onboarding wizard](https://vinnyclaret.github.io/HealSpec/onboarding.html) to preview, copy, and download the quote-v1 registration and a separate configured gate profile. The form shares the CLI schema and never contacts the supplied origin. Save the registration at the repository root and the profile under `apps/`. The CLI checks the actual test and allowed paths locally. Configured gates require a loopback origin.
 
 The first registered adapter is `quote-v1`. The target must implement the synthetic quote contract in `docs/spec.md`, expose canonical checkout button markup, and be authorized for testing. The Node test must use `HEALSPEC_DEMO_URL`, contain exactly one `const quoteButtonTestId = "...";` declaration and emit `HEALSPEC_LOCATOR_MISMATCH` only for a locator assertion failure. Proposed-source verification runs through Node stdin from the repository root. Use standalone tests with Node built-in imports for this adapter.
 
@@ -78,7 +145,7 @@ Registration creates a local, Git-ignored `healspec.application.json`. Change th
 npm run task -- --task registration --check test --model gpt-6.1-sol --reasoning high --source codex-turn:01a2c076-9011-79f1-8e61-ee004102a6ad
 ```
 
-Use the actual model, reasoning setting and turn ID for your task. Supported checks are `build`, `test`, `gate`, `application-gate`, `harness` and `typecheck`. Each invocation creates unique start and completion JSON files in `harness/tasks/`, captures actual command exit codes, and returns the failing check's exit code. Records include the Git revision, dirty flag and a SHA-256 fingerprint of workspace source files. Missing model metadata is marked `unverified`. Provenance is caller-supplied and can be checked against the cited Codex turn. Release audit JSON inherits these settings when run through this wrapper.
+Use the actual model, reasoning setting and turn ID for your task. Checks include `build`, `test`, `gate`, `application-gate`, `harness` and `typecheck`. Use `--check submission` for a single receipt covering the harness, build, tests, three-trial offline gate, configured gates and live replay in order. It requires a browser and internet access. Each invocation creates unique start and completion JSON files in `harness/tasks/`, captures actual command exit codes, and returns the failing check's exit code. Records include the Git revision, dirty flag and a SHA-256 fingerprint of workspace source files. Missing model metadata is marked `unverified`. Provenance is caller-supplied and can be checked against the cited Codex turn. Release audit JSON inherits these settings when run through this wrapper.
 
 Commit the task records with the work they verify. A start record without a completion record indicates interruption. The wrapper executes only the listed repository checks.
 
@@ -107,7 +174,15 @@ npm run gate -- --offline --scenario BUG_API --evidence
 
 The synthetic failure exits 1 and cites `fixtures/evidence/checkout-requirements.pdf`, page 2, and `fixtures/evidence/checkout-cases.xlsx`, cell `Checkout!D7`. Open `artifacts/release-digest.html` for the excerpts or the printed JSON report for exact locations and a SHA-256 fingerprint of each cited file.
 
-The feature reads the two checked-in fixtures and matches lines or plain text cells that start with the failed rule ID followed by a colon. Each source can contribute one citation per rule. The report lists unavailable files and rules with no match. Retrieved text is supporting evidence for the verdict. Supported inputs are text PDFs and static text cells in `.xlsx` files.
+The legacy quote demo uses its two checked-in fixtures. A configured gate instead reads its profile's optional `evidenceSources` array when you pass `--evidence`. Use up to eight unique workspace-relative PDF or XLSX paths. Omitting the field or using an empty list disables sources for that profile.
+
+```text
+npm run cart:demo -- bulk-tax-bug
+# In a second terminal
+npm run gate -- --config apps/cart.json --url http://127.0.0.1:4176 --offline --evidence
+```
+
+The cart returns NO-GO and cites `cart-tax-rules.pdf` page 3 and `cart-tax-cases.xlsx` cell `CartTax!F9`. Lines and plain text cells must start with the failed rule ID followed by a colon. Each source can contribute one citation per rule. The report lists unavailable files and unmatched rules. Retrieved text supports the verdict without changing it.
 
 PDF.js provides page-aware text extraction, and `read-excel-file` preserves workbook sheet and cell positions. These parsers are loaded only when evidence retrieval is requested. Extraction requires neither a model nor a network connection. [PDF.js documentation](https://mozilla.github.io/pdf.js/examples/) · [Workbook parser](https://github.com/catamphetamine/read-excel-file)
 
@@ -124,6 +199,17 @@ npm run discover -- --allow /,/checkout --depth 1 --limit 5
 Discovery starts at `/`. Use `--start` for a different path from the list. It visits linked approved paths on that origin, with a maximum depth of 3, up to 20 requests and a 256 KiB limit per page. It records status, canonical locator IDs and a page fingerprint in an audit report. Discovery uses GET requests over HTTPS or loopback HTTP. It skips redirects, queries, embedded resources and links outside the approved paths. Pages with injection or secret signals are blocked from further discovery.
 
 ## Import results from other test frameworks
+
+To require report binding, run the suite on the candidate revision, then create its sidecar from the runner's app ID and full Git SHA. Supply the expected revision independently from the release candidate.
+
+```text
+npm run junit:bind -- REPORT.xml quote TESTED_COMMIT_SHA
+npm run gate -- --offline --runner junit --junit REPORT.xml --commit RELEASE_COMMIT_SHA
+```
+
+The sidecar is `REPORT.xml.binding.json`. It records the tested app, commit, and SHA-256 of the XML. The built-in gate expects `quote`. A registered target can supply `--app APP_ID` alongside `--application`. The configured gate uses the ID in its profile and accepts the same `--runner`, `--junit`, and `--commit` options. `--require-binding` can make the policy explicit and requires `--commit`. Without either option, legacy imports still work.
+
+Missing, invalid, or modified evidence blocks with `JUNIT_BINDING_INVALID`. A different app or commit blocks with `JUNIT_APP_MISMATCH` or `JUNIT_COMMIT_MISMATCH`. Generate the sidecar in the trusted test job and preserve it with the XML. It is a consistency check over runner-provided metadata.
 
 ```text
 npm run gate -- --offline --runner selenium --junit fixtures/runners/selenium-junit.xml
@@ -177,6 +263,8 @@ The check starts the synthetic checkout on loopback and uses real WebDriver sess
 The smoke check defaults to Edge on Windows and Chrome on other platforms. Set `HEALSPEC_SELENIUM_BROWSER` to select either browser, and set `HEALSPEC_SELENIUM_PYTHON` to select a Python executable. Selenium Manager can obtain a matching driver on first use. Set `HEALSPEC_SELENIUM_DRIVER` or `HEALSPEC_SELENIUM_BINARY` to use a local installation. Use `npm run task -- --task native-selenium --check selenium-live` with the applicable provenance options to journal the run. [Selenium Manager](https://www.selenium.dev/documentation/selenium_manager/) · [pytest JUnit XML](https://docs.pytest.org/en/stable/how-to/output.html#creating-junitxml-format-files)
 
 ## Review saved releases
+
+Open [release comparison analytics](https://vinnyclaret.github.io/HealSpec/analytics.html) to see aggregate outcomes across the 32 synthetic quote combinations. Choose **Local report history** to chart saved reports without uploading them. The chart counts NO-GO outcomes, recurring rule and application pairs, verified HEAL reports with test-run proof, and locator refusals or ambiguities. Replay HEAL outcomes lack local test-run proof and are shown separately.
 
 ```text
 npm run history

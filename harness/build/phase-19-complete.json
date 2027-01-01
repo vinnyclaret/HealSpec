@@ -1,0 +1,5 @@
+{
+  "phase": 19,
+  "event": "complete",
+  "evidence": "Clean-clone build, 25 tests, three offline verdicts at 100/100 and live replay passed after a switch timeout. Failed and passing receipts retained."
+}

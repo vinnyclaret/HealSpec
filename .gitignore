@@ -6,3 +6,5 @@ tests/.healspec-apply.lock
 .env
 .env.*
 healspec.application.json
+
+evals/.regressions.lock

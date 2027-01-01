@@ -1,0 +1,5 @@
+{
+  "phase": 22,
+  "event": "start",
+  "evidence": "Build the read-only approval comparison around the CLI verifier and exact approved draft bytes"
+}

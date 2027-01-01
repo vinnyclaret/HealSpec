@@ -3,7 +3,7 @@ import type { Scenario } from "../demo-app/scenarios.ts";
 import { renderDigest } from "../src/alm/digest-html.ts";
 import { scoreBreakdown } from "../src/core/scorer.ts";
 import { isRecord } from "../src/core/types.ts";
-import { classify } from "../src/triage/classifier.ts";
+import { classifyEvidence } from "../src/triage/classifier-core.ts";
 import { buildDiff } from "../src/triage/diff-builder.ts";
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -22,10 +22,21 @@ function draw() {
   const flags = toggles.filter(toggle => toggle.checked).map(toggle => toggle.value)
     .filter((flag): flag is Scenario => scenarios.some(scenario => scenario === flag));
   const observation = replay(flags);
-  const result = classify(observation);
+  const template = document.createElement("template");
+  template.innerHTML = observation.dom;
+  template.content.querySelectorAll("script, style, template").forEach(node => node.remove());
+  template.content.querySelectorAll("p, br, div, section, aside, li, h1, h2, main").forEach(node => {
+    node.before("\n");
+    node.after("\n");
+  });
+  const result = classifyEvidence(observation, template.content.textContent ?? "");
   const { decision, confidence, hardGates } = result.release;
   element("decision").textContent = decision;
   element("decision").dataset.state = decision;
+  document.documentElement.dataset.investigation = JSON.stringify({
+    view: "quote", flags, release: result.release, findings: result.findings,
+    http: { status: observation.status, p95Ms: observation.p95Ms },
+  });
   element("decision-note").textContent = decision === "HEAL" ? "Locator proposal available" :
     decision === "NO-GO" ? "Release blocked" : "All replay checks passed";
   element("score").textContent = `${confidence} / 100`;

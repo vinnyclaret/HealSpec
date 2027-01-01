@@ -1,0 +1,5 @@
+{
+  "phase": 22,
+  "event": "complete",
+  "evidence": "CLI verification caught the defect, passed the fix and rejected swapped origins. 25 tests and both browser widths passed with matching and altered draft bytes."
+}

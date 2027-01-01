@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>HealSpec · Release investigation</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./investigate.css">
+  <script type="module" src="./dashboard/investigate.js"></script>
+</head>
+<body class="investigation">
+  <aside class="sidebar">
+    <a class="brand" href="./investigate.html"><span class="brand-icon" aria-hidden="true">H</span>HealSpec</a>
+    <nav id="views" aria-label="Release workflows">
+      <a href="#cart">Cart regression</a>
+      <a href="#quote">Quote gate</a>
+      <a href="#policy">Policy journey</a>
+      <a href="#reports">Release reports</a>
+      <a href="#tools">Workflow guide</a>
+      <a href="./onboarding.html">Application onboarding</a>
+      <a href="./analytics.html">Release analytics</a>
+    </nav>
+  </aside>
+  <main>
+    <header class="page-head">
+      <p class="story">HealSpec</p>
+      <h1>Release investigation</h1>
+      <p class="description">Replay a failure, inspect its evidence, and see what clears the next release.</p>
+    </header>
+    <section class="card workspace-card timeline" aria-labelledby="timeline-title">
+      <div class="workspace-head"><h2 id="timeline-title">Investigation timeline</h2>
+        <button id="bundle" type="button">Download evidence JSON</button></div>
+      <p id="timeline-status" role="status"></p>
+      <ol id="timeline-steps"></ol>
+    </section>
+    <section id="replay" hidden>
+      <div class="workspace-head"><h2 id="replay-title"></h2><a id="standalone">Open standalone</a></div>
+      <p id="replay-note"></p>
+      <p id="approval-link"><a href="./regression-approval.html">Review the regression approval evidence</a></p>
+      <iframe id="replay-frame" title="Synthetic release replay"></iframe>
+    </section>
+    <section id="policy" hidden>
+      <h2>Policy journey</h2>
+      <p>Interactive replay of synthetic policy API responses verified during the build.</p>
+      <div class="controls">
+        <label>Applicant <select id="applicant"><option value="standard">Inside coverage</option><option value="outside">Outside coverage</option></select></label>
+        <button data-step="eligibility">Check eligibility</button><button data-step="quote">Get quote</button>
+        <button data-step="decline">Simulate decline</button><button data-step="pay">Confirm payment</button>
+        <button data-step="issue">Issue policy</button>
+      </div>
+      <ol id="journey" aria-live="polite"></ol>
+      <p>Run the real browser matrix locally with <code>npm run policy:verify</code>.</p>
+    </section>
+    <section id="reports" hidden>
+      <h2>Compare release reports</h2>
+      <p>Select up to two HealSpec gate JSON reports. Files stay in this browser. Use two runs from the same application for a before-and-after comparison.</p>
+      <div class="report-grid">
+        <section class="card workspace-card"><h3>Before</h3><label>Before report <input type="file" accept=".json,application/json" id="before-file"></label><div id="before-report" aria-live="polite"></div></section>
+        <section class="card workspace-card"><h3>After</h3><label>After report <input type="file" accept=".json,application/json" id="after-file"></label><div id="after-report" aria-live="polite"></div></section>
+      </div>
+      <p id="comparison" role="status"></p>
+    </section>
+    <section id="tools" hidden>
+      <h2>Workflow guide</h2>
+      <label>Workflow <select id="workflow"></select></label>
+      <article class="card workspace-card">
+        <h3 id="workflow-title"></h3><p id="workflow-note"></p>
+        <pre id="workflow-command"></pre>
+        <p><a id="workflow-doc">Read setup and verification steps</a></p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

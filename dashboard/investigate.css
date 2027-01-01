@@ -1,0 +1,38 @@
+.investigation { color: #1d2942; }
+.investigation #views { display: grid; gap: .3rem; margin-top: .9rem; }
+.investigation #views a { padding: .7rem .85rem; border-radius: .45rem; color: #dce5ff; text-decoration: none; }
+.investigation #views a[aria-current] { background: #314274; color: white; font-weight: 650; }
+.investigation h2 { margin: 0; font-size: 1.35rem; }
+.investigation h3 { margin: 0 0 .8rem; }
+.investigation p { line-height: 1.55; }
+.investigation .workspace-head, .investigation .controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+.investigation .workspace-head { justify-content: space-between; }
+.investigation #replay-frame { height: 46rem; background: white; border: 1px solid #dbe0ec; border-radius: .85rem; }
+.investigation .workspace-card { padding: 1rem; margin-top: .8rem; overflow-wrap: anywhere; }
+.investigation .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .8rem; }
+.investigation label { display: grid; gap: .4rem; font-weight: 650; min-width: 0; }
+.investigation input[type=file], .investigation select { width: 100%; height: auto; font: inherit; }
+.investigation select, .investigation button { padding: .55rem .7rem; border: 1px solid #9aa8c5; border-radius: .4rem; background: white; color: inherit; }
+.investigation button { cursor: pointer; }
+.investigation button:disabled { opacity: .5; cursor: default; }
+.investigation #journey li { margin-block: .5rem; padding: .55rem; }
+.investigation #workflow-command { white-space: pre-wrap; overflow-wrap: anywhere; border-radius: .5rem; }
+.investigation .timeline { margin-bottom: 1.25rem; }
+.timeline #timeline-status { font-weight: 700; }
+.timeline [data-state="NO-GO"], .timeline [data-state="Blocked"] { color: #a12544; }
+.timeline [data-state="GO"] { color: #0d6b54; }
+.timeline ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); padding: 0; gap: .6rem; list-style: none; }
+.timeline li { padding: .65rem; border-top: 2px solid #8998bf; background: #f3f5fa; }
+.timeline li p { margin: .35rem 0 0; font-size: .85rem; }
+.investigation #reviewed-fingerprint { width: 100%; height: auto; padding: .55rem; font: .85rem ui-monospace, monospace; }
+.investigation #command-preview pre { margin-block: .6rem; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: .5rem; }
+.investigation #broken-evidence, .investigation #fixed-evidence { padding-inline-start: 1.25rem; line-height: 1.55; }
+.investigation #draft-status[data-matches="false"] { color: #a12544; }
+.investigation .wizard-step { padding: 1rem; border: 1px solid #dbe0ec; border-radius: .8rem; background: white; margin-block: 1rem; }
+.investigation .wizard-step legend { padding: .25rem; font-weight: 700; }
+.investigation .wizard-step input, .investigation textarea { width: 100%; height: auto; border: 1px solid #9aa8c5; border-radius: .4rem; padding: .55rem; font: inherit; }
+.investigation .code-preview { min-height: 11rem; font: .8rem ui-monospace, monospace; margin-block: .65rem; }
+.investigation #release-chart { display: block; width: 100%; max-width: 34rem; height: auto; }
+.investigation #recurring-table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+.investigation #recurring-table th, .investigation #recurring-table td { padding: .45rem .25rem; border-bottom: 1px solid #dbe0ec; overflow-wrap: anywhere; }
+.investigation #recurring-table th:last-child { width: 3.5rem; }

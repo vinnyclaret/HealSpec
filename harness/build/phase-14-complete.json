@@ -1,0 +1,5 @@
+{
+  "phase": 14,
+  "event": "complete",
+  "evidence": "Build and 23 tests passed. Both configured Playwright gates and the original offline gate passed. A cart tax regression was drafted, approved in a temporary checkout, and blocked a repeat before the fixed app passed."
+}

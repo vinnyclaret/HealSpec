@@ -16,6 +16,6 @@ Every roadmap area has a usable local workflow. Live Jira, Rally, SharePoint, an
 
 The local `policy-v1` demo now provides a second verified contract spanning eligibility, quote, payment, and issuance. Its dedicated Playwright verifier can propose and, with explicit approval, apply a change to the registered Pay selector. The generic registration and discovery workflows still use the quote contract and canonical controls. A declarative contract and test registration format remains open.
 
-Imported JUnit reports carry a fingerprint, but the gate does not require proof that the report was generated for the same application and commit. Bind future imports to the tested revision and target so stale reports can be identified. A single verification command should also collect the browser, emulator, and CLI outcome records into one portable evidence bundle.
+Imported JUnit reports can be bound to an app and revision by a sidecar that includes the XML fingerprint. Enable strict checking for release imports with `--commit`. A single verification command should also collect the browser, emulator, and CLI outcome records into one portable evidence bundle.
 
-PDF and Excel search currently reads two fixed, rule-tagged synthetic sources. The multilingual assistant answers supported questions from saved reports. Broader document registration and search are follow-on work.
+Configured app profiles can name their own rule-tagged PDF and Excel sources. The multilingual assistant answers supported questions from saved reports. Broader document search remains follow-on work.

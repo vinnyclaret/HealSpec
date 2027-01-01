@@ -1,0 +1,5 @@
+{
+  "phase": 19,
+  "event": "start",
+  "evidence": "Reproduce the README commands and compare the public replay with a freshly generated cart snapshot"
+}

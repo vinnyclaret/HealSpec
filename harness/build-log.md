@@ -18,3 +18,14 @@ The create-only JSON events in `harness/build/` record the start and completion 
 | 11 | Native Playwright Edge and API checks verified baseline, UI drift, and incorrect HTTP 200 quote; Appium fixture and generic JUnit imports verified |
 | 12 | Native Appium on a local Android 11 AOSP emulator verified baseline and locator drift; both generated JUnit reports imported with matching fingerprints |
 | 13 | Local insurance policy journey, seven native Playwright verdicts, and explicitly approved Pay selector repair in a disposable copy verified |
+| 15 | JUnit app, commit and XML fingerprint checks verified with passing, wrong-app, stale, missing-binding and modified-report cases |
+| 16 | Edge verified the five-item tax replay verdicts, amounts, keyboard navigation and quote sandbox at two viewport widths |
+| 17 | Build, 24 tests and CLI tax verification passed. Swapped origins blocked approval and preserved the suite |
+| 18 | Build and 25 tests passed. Configured cart and quote failures cited their own exact PDF pages and XLSX cells |
+| 19 | [Clean-clone rehearsal](../docs/evidence-pack.md#submission-rehearsal) passed on `9c45b6d` after a browser timeout. Both task receipts, the public replay comparison and the negative scenarios are recorded. |
+| 20 | [Release investigation dashboard](../docs/evidence-pack.md#unified-release-investigation-dashboard) verified at two browser widths with real gate reports, policy API replay evidence, 25 tests and three passing gates |
+| 21 | [Timeline and evidence bundles](../docs/evidence-pack.md#investigation-timeline-and-evidence-downloads) verified locally and on Pages in all five views at 390 and 1280 px. All 32 quote combinations and both OS gates passed. |
+| 22 | [Regression approval workspace](../docs/evidence-pack.md#visual-regression-approval-workspace) verified locally and on Pages at 390 and 1280 px. CLI outcomes and exact draft bytes matched. A changed draft hid the command preview. |
+| 23 | [Application onboarding](../docs/evidence-pack.md#application-onboarding-wizard) shared the CLI schema, verified both downloads and passed all 25 tests plus local and Pages browser checks. |
+| 24 | [Release comparison analytics](../docs/evidence-pack.md#release-comparison-analytics) counted replay outcomes separately from imported history, verified HEAL proof and passed browser checks at both widths. |
+| 25 | [Pre-merge audit](../docs/evidence-pack.md#pre-merge-readiness-check) verified export escaping, scanned tracked text and Pages output, and confirmed the final live tests and working-branch refs. |

@@ -1,5 +1,5 @@
 import { locatorTest } from "../../demo-app/scenarios.ts";
-import { safeLocator } from "./classifier.ts";
+import { safeLocator } from "./classifier-core.ts";
 
 const marker = /^const quoteButtonTestId = "([a-z][a-z0-9-]{0,63})";$/;
 

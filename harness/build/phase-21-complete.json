@@ -1,0 +1,5 @@
+{
+  "phase": 21,
+  "event": "complete",
+  "evidence": "Build, 25 tests and five-view Playwright checks passed on Windows at 390 and 1280 pixels, including JSON downloads, NO-GO recovery and inert imported text."
+}

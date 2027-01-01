@@ -1,0 +1,29 @@
+{
+  "id": "quote",
+  "title": "Insurance quote release",
+  "latencyBudgetMs": 200,
+  "evidenceSources": [
+    "fixtures/evidence/checkout-requirements.pdf",
+    "fixtures/evidence/checkout-cases.xlsx"
+  ],
+  "contracts": [
+    {
+      "id": "discounted-premium",
+      "path": "/api/quote?basePremium=10000&discountPercent=15",
+      "status": 200,
+      "json": { "netPremium": 8500, "discountApplied": 1500, "currency": "INR" }
+    },
+    {
+      "id": "invalid-premium",
+      "path": "/api/quote?basePremium=-1&discountPercent=15",
+      "status": 400,
+      "json": { "error": "Invalid quote inputs" }
+    }
+  ],
+  "browser": {
+    "path": "/",
+    "testId": "quote-submit",
+    "buttonName": "Calculate premium",
+    "after": { "path": "/?basePremium=10000&discountPercent=15" }
+  }
+}

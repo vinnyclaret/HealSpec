@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>HealSpec · Five-item tax replay</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./dashboard/tax-replay.js"></script>
+</head>
+<body class="tax-page">
+  <main>
+    <nav class="replay-nav" aria-label="Dashboard"><a href="./investigate.html">Release investigation</a><a href="./">Quote sandbox</a></nav>
+    <header class="page-head">
+      <p class="story">Shopping cart · Synthetic replay</p>
+      <h1>The five-item tax bug</h1>
+      <p class="description">The standard cart check passed while five notebooks were sold without tax. See how approving one regression changed the release decision.</p>
+    </header>
+    <fieldset class="tax-stages">
+      <legend>Choose a replay stage</legend>
+      <label><input type="radio" name="stage" value="before" checked>Before approval</label>
+      <label><input type="radio" name="stage" value="approved">After approval</label>
+      <label><input type="radio" name="stage" value="fixed">After the fix</label>
+    </fieldset>
+    <section class="metric tax-verdict" aria-live="polite" aria-atomic="true">
+      <h2>Release decision</h2>
+      <strong id="tax-decision">Loading replay…</strong>
+      <p id="tax-explanation"></p>
+    </section>
+    <div class="evidence-grid">
+      <section class="card">
+        <div class="section-head"><h2>Five-item response</h2><span id="tax-http" class="tag"></span></div>
+        <table class="tax-table">
+          <thead><tr><th scope="col">Amount</th><th scope="col">Expected</th><th scope="col">Returned</th></tr></thead>
+          <tbody id="tax-amounts"></tbody>
+        </table>
+      </section>
+      <section class="card">
+        <div class="section-head"><h2>Gate evidence</h2></div>
+        <dl id="tax-evidence" class="premium"></dl>
+      </section>
+    </div>
+    <p class="tax-source"><a href="./regression-approval.html" target="_top">Review the regression approval evidence</a> · <a href="https://github.com/vinnyclaret/HealSpec/actions/runs/52692059548">View the approved regression in CI</a></p>
+    <p class="tax-source">This page replays synthetic results. Stage controls do not approve cases or change the repository.</p>
+  </main>
+</body>
+</html>

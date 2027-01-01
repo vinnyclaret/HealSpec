@@ -24,6 +24,10 @@ const checks = {
   harness: [["scripts/check-harness.mjs"]],
   typecheck: [["node_modules/typescript/bin/tsc", "--noEmit"]],
 };
+checks.submission = [
+  ...checks.harness, ...checks.build, ...checks.test, ...checks.gate,
+  ["scripts/configured-verify.mjs"], ["scripts/verify-replay.mjs"],
+];
 
 async function main() {
   const values = new Map();

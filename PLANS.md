@@ -14,3 +14,15 @@
 - [x] Phase 11 — Playwright browser and API verification with framework-neutral JUnit import
 - [x] Phase 12 — Native Appium Android checkout and JUnit import
 - [x] Phase 13 — Policy journey, release checks and approval-gated selector repair
+- [x] Phase 14 — Configured application gates and approved offline regressions
+- [x] Phase 15 — Bind imported JUnit evidence to app, commit and report bytes
+- [x] Phase 16 — Public five-item tax regression replay
+- [x] Phase 17 — Verify buggy and corrected reproductions before regression approval
+- [x] Phase 18 — Configure PDF and Excel evidence per application
+- [x] Phase 19 — Rehearse a clean installation and verify the live dashboard against local evidence
+- [x] Phase 20 — Unify release replays, policy steps and saved evidence in the investigation dashboard
+- [x] Phase 21 — Show investigation status and download the active view's evidence bundle
+- [x] Phase 22 — Review the broken and fixed regression and preview the exact draft fingerprint
+- [x] Phase 23 — Generate local registrations and configured gate profiles in the onboarding wizard
+- [x] Phase 24 — Summarize replay and release history outcomes in an SVG chart
+- [x] Phase 25 — Audit export escaping, release evidence and working-branch readiness

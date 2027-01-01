@@ -66,17 +66,19 @@ async function workbookEntries(data: Buffer): Promise<Entry[]> {
   return entries;
 }
 
-const sources = [
-  { file: "fixtures/evidence/checkout-requirements.pdf", extract: pdfEntries },
-  { file: "fixtures/evidence/checkout-cases.xlsx", extract: workbookEntries },
+const defaultSources = [
+  "fixtures/evidence/checkout-requirements.pdf",
+  "fixtures/evidence/checkout-cases.xlsx",
 ];
 
-export async function retrieveDocumentEvidence(root: string, rules: readonly Rule[]): Promise<DocumentEvidence> {
+export async function retrieveDocumentEvidence(root: string, rules: readonly Rule[],
+    sources: readonly string[] = defaultSources): Promise<DocumentEvidence> {
   const citations: Citation[] = [];
   const unavailableSources: string[] = [];
   const uniqueRules = [...new Set(rules)];
-  for (const { file, extract } of uniqueRules.length ? sources : []) {
+  for (const file of uniqueRules.length ? sources : []) {
     try {
+      const extract = file.endsWith(".pdf") ? pdfEntries : workbookEntries;
       const path = await guardedPath(root, file);
       const info = await lstat(path);
       if (!info.isFile() || info.size > 1024 * 1024) throw new Error("Invalid evidence fixture size or type");
