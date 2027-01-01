@@ -1,4 +1,5 @@
 import { parseApplicationConfig, parseRegistration, registrationFile } from "../src/core/application-schema.ts";
+import { jsonText } from "./json-export.ts";
 
 const form = document.querySelector<HTMLFormElement>("#onboarding")!;
 const outputs = document.getElementById("onboard-outputs")!;
@@ -6,11 +7,6 @@ const status = document.getElementById("onboard-status")!;
 const action = document.getElementById("onboard-action")!;
 const preview = (kind: string) => document.querySelector<HTMLTextAreaElement>("#" + kind + "-json")!;
 let profileName = "";
-
-function jsonText(data: object) {
-  return JSON.stringify(data, null, 2).replace(/[<>&\u2028\u2029]/gu,
-    char => "\\u" + char.charCodeAt(0).toString(16).padStart(4, "0")) + "\n";
-}
 
 function clear() {
   outputs.hidden = true;

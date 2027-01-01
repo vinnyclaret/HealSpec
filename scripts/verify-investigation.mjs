@@ -54,7 +54,9 @@ try {
       await page.getByRole("button", { name: "Download evidence JSON" }).click();
       const download = await pending;
       assert.equal(download.suggestedFilename(), "healspec-" + view + "-evidence.json");
-      const data = JSON.parse(await readFile(await download.path(), "utf8"));
+      const bytes = await readFile(await download.path(), "utf8");
+      assert.ok(!/[<>&\u2028\u2029]/u.test(bytes), "JSON bundles escape HTML-sensitive text");
+      const data = JSON.parse(bytes);
       assert.equal(data.schemaVersion, 1);
       assert.equal(data.view, view);
       assert.equal(data.status, expectedStatus);

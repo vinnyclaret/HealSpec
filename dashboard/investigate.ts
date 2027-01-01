@@ -3,6 +3,7 @@ import { policyReplay } from "./policy-replay-data.js";
 import { workflows } from "./workflows.ts";
 import { citationLocation, renderTimeline, timelineFromFrame } from "./investigation-timeline.ts";
 import type { Citation, Timeline } from "./investigation-timeline.ts";
+import { jsonText } from "./json-export.ts";
 
 const element = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const replay = element("replay");
@@ -229,7 +230,7 @@ function compare() {
 }
 
 element("bundle").addEventListener("click", () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2) + "\n"], { type: "application/json" }));
+  const url = URL.createObjectURL(new Blob([jsonText(bundle)], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
   link.download = "healspec-" + bundle.view + "-evidence.json";
