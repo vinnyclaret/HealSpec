@@ -1,5 +1,19 @@
 # HealSpec verification
 
+## Release comparison analytics
+
+The SVG analytics shipped in `dd6e6f0b0525a5793277841a56dc948c9bb0cc26`. Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d226-4c97-7a71-a86f-7839a8208628`. [Pages deployment](https://github.com/vinnyclaret/HealSpec/actions/runs/53169224932) · [Windows, Ubuntu and configured-gates CI](https://github.com/vinnyclaret/HealSpec/actions/runs/53169227685)
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `npm run dashboard:verify` | 0 | Build and Playwright passed at 390 and 1280 px. |
+| `npm test` | 0 | 25 passed. |
+| `node scripts/verify-investigation.mjs --live` | 0 | Both widths passed. The replay chart counted 30 NO-GO outcomes, 23 locator refusals or ambiguities, and one HEAL without local test proof. |
+| `npm run replay:verify` | 0 | All 32 quote combinations and exact HTML digest comparison passed on Pages. |
+| `npm run check:harness` | 0 | 50 phase records. |
+
+Imported history testing included real offline gate reports and deliberate duplicate, malformed and missing-proof controls. One HEAL had verified test-run evidence. The missing-proof control stayed outside that count. Saved reports stayed in the browser.
+
 ## Application onboarding wizard
 
 The wizard shipped in `8f4f1d477e17a58811516cd23efe2fac97752a94`. Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d226-4c97-7a71-a86f-7839a8208628`. [Pages deployment](https://github.com/vinnyclaret/HealSpec/actions/runs/53168706868) · [Windows, Ubuntu and configured-gates CI](https://github.com/vinnyclaret/HealSpec/actions/runs/53168709698)

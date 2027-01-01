@@ -27,3 +27,4 @@ The create-only JSON events in `harness/build/` record the start and completion 
 | 21 | [Timeline and evidence bundles](../docs/evidence-pack.md#investigation-timeline-and-evidence-downloads) verified locally and on Pages in all five views at 390 and 1280 px. All 32 quote combinations and both OS gates passed. |
 | 22 | [Regression approval workspace](../docs/evidence-pack.md#visual-regression-approval-workspace) verified locally and on Pages at 390 and 1280 px. CLI outcomes and exact draft bytes matched. A changed draft hid the command preview. |
 | 23 | [Application onboarding](../docs/evidence-pack.md#application-onboarding-wizard) shared the CLI schema, verified both downloads and passed all 25 tests plus local and Pages browser checks. |
+| 24 | [Release comparison analytics](../docs/evidence-pack.md#release-comparison-analytics) counted replay outcomes separately from imported history, verified HEAL proof and passed browser checks at both widths. |
