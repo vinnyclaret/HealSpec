@@ -1,5 +1,11 @@
 # HealSpec verification
 
+## Public five-item cart tax replay
+
+Codex used `gpt-6.2-sol` with Medium reasoning in turn `01a2d1cc-a98a-7a60-940c-4531b8749ec2`. The dashboard build uses the synthetic cart and the committed five-item contract. The broken five-item response still returns HTTP 200, with $0.00 tax and a $62.50 total. The corrected response returns $5.00 tax and a $67.50 total.
+
+Local Edge verified GO before approval, NO-GO with `REGRESSION_FAILURE` after approval, and GO after the fix at 390 px and 1280 px. It also checked the displayed amounts, keyboard stage changes, navigation back to the quote sandbox, and the quote replay's HEAL state. A server-only HTML parser dependency in the quote browser module was isolated so both pages load without browser errors. The build and all 24 repository tests passed.
+
 ## JUnit app and commit binding
 
 Codex used `gpt-6.2-sol` with Medium reasoning in turn `01a2d1c4-9ff5-7bd1-9346-a05f2546fbdd`. The build and all 24 repository tests passed locally. The binding test passed with a matching quote report and verified NO-GO for a passing report from the wrong app or commit. It also checked missing sidecars, changed XML and compatibility for unbound imports. The configured cart gate returned GO for matching evidence and exit 1 with `JUNIT_APP_MISMATCH` and `JUNIT_COMMIT_MISMATCH` in the corresponding negative runs.
