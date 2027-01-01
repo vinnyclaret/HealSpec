@@ -111,6 +111,8 @@ Run `npm run dashboard` and open [Release investigation](http://127.0.0.1:4174/i
 
 Try the [live investigation dashboard](https://vinnyclaret.github.io/HealSpec/investigate.html). Use `npm run dashboard:verify` to build the site and exercise the investigation workflow in Playwright at 390 px and 1280 px. The workbench ships in `dist/site/investigate.html`.
 
+The investigation timeline follows the active view and shows detection, diagnosis, evidence, approval and recovery. NO-GO stays blocked until a passing check provides recovery evidence. **Download evidence JSON** saves the active view's timeline, selected state, rule IDs and available citation locations. Report bundles contain the fields shown by the dashboard and their scoped context. The browser never uploads the selected reports.
+
 Open the **Five-item tax replay** from the dashboard to see GO before approval, NO-GO after the approved case catches missing tax, and GO after the fix. The build captures these verdicts from the synthetic cart and the committed regression case.
 
 Publish the contents of `dist/site/` after `npm run build`. The build output uses relative paths and can be served from a GitHub Pages project subpath. On Vercel use build command `npm run build` and output directory `dist/site`. The sandbox uses deterministic replay evidence. The CLI records measured HTTP and test evidence.

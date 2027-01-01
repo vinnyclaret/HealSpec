@@ -17,3 +17,10 @@
 .investigation button:disabled { opacity: .5; cursor: default; }
 .investigation #journey li { margin-block: .5rem; padding: .55rem; }
 .investigation #workflow-command { white-space: pre-wrap; overflow-wrap: anywhere; border-radius: .5rem; }
+.investigation .timeline { margin-bottom: 1.25rem; }
+.timeline #timeline-status { font-weight: 700; }
+.timeline [data-state="NO-GO"], .timeline [data-state="Blocked"] { color: #a12544; }
+.timeline [data-state="GO"] { color: #0d6b54; }
+.timeline ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); padding: 0; gap: .6rem; list-style: none; }
+.timeline li { padding: .65rem; border-top: 2px solid #8998bf; background: #f3f5fa; }
+.timeline li p { margin: .35rem 0 0; font-size: .85rem; }

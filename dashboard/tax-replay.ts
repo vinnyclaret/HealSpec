@@ -25,6 +25,7 @@ function render(value: string) {
   const verdict = element("tax-decision");
   verdict.textContent = release.decision;
   verdict.dataset.state = release.decision;
+  document.documentElement.dataset.investigation = JSON.stringify({ view: "cart", stage });
   element("tax-explanation").textContent = explanation;
   element("tax-http").textContent = `HTTP ${data.status}`;
   const amounts = [["Tax", taxReplay.expected.taxCents, data.taxCents],

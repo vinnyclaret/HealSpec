@@ -26,6 +26,12 @@
       <h1>Release investigation</h1>
       <p class="description">Replay a failure, inspect its evidence, and see what clears the next release.</p>
     </header>
+    <section class="card workspace-card timeline" aria-labelledby="timeline-title">
+      <div class="workspace-head"><h2 id="timeline-title">Investigation timeline</h2>
+        <button id="bundle" type="button">Download evidence JSON</button></div>
+      <p id="timeline-status" role="status"></p>
+      <ol id="timeline-steps"></ol>
+    </section>
     <section id="replay" hidden>
       <div class="workspace-head"><h2 id="replay-title"></h2><a id="standalone">Open standalone</a></div>
       <p id="replay-note"></p>

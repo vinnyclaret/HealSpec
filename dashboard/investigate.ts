@@ -1,24 +1,68 @@
 import { isRecord } from "../src/core/types.ts";
 import { policyReplay } from "./policy-replay-data.js";
 import { workflows } from "./workflows.ts";
+import { citationLocation, renderTimeline, timelineFromFrame } from "./investigation-timeline.ts";
+import type { Citation, Timeline } from "./investigation-timeline.ts";
 
 const element = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const replay = element("replay");
 const frame = element<HTMLIFrameElement>("replay-frame");
 const panels = ["policy", "reports", "tools"] as const;
-const views = ["cart", "quote", ...panels];
+const views = ["cart", "quote", ...panels] as const;
 const links = [...element("views").querySelectorAll("a")];
+type View = typeof views[number];
+let active: View = "cart";
+let bundle: ReturnType<typeof renderTimeline>;
+const waiting = (source: string, detail: string): Timeline => ({
+  source, status: "Pending", detection: detail, diagnosis: "No failure has been evaluated in this view.",
+  ruleIds: [], citations: [], approval: "No approval recorded.", recovery: "No recovery evidence recorded.",
+});
+
+function updateTimeline() {
+  let timeline: Timeline;
+  switch (active) {
+    case "cart": case "quote": {
+      const doc = frame.contentDocument;
+      const expected = new URL(active === "cart" ? "./tax-replay.html" : "./", location.href);
+      const actual = doc ? new URL(doc.URL) : undefined;
+      timeline = (doc && actual?.origin === expected.origin && actual.pathname === expected.pathname
+        ? timelineFromFrame(doc) : undefined) ?? waiting("Synthetic replay", "Loading the selected replay.");
+      break;
+    }
+    case "policy": timeline = policyTimeline(); break;
+    case "reports": timeline = reportTimeline(); break;
+    case "tools": {
+      const [title, note, command] = workflows[commands.selectedIndex] ?? workflows[0];
+      timeline = { ...waiting("Workflow guide", title), status: "Guide", diagnosis: note,
+        approval: "Use the documented CLI approval when the workflow requires it.",
+        recovery: "Run the documented check and review its output.", context: { title, command } };
+      break;
+    }
+  }
+  bundle = renderTimeline(active, timeline);
+}
+const frameObserver = new MutationObserver(updateTimeline);
+frame.addEventListener("load", () => {
+  frameObserver.disconnect();
+  const root = frame.contentDocument?.documentElement;
+  if (root) frameObserver.observe(root, { attributes: true, attributeFilter: ["data-investigation"] });
+  updateTimeline();
+});
 
 function navigate() {
   const hash = location.hash.slice(1);
-  const view = views.includes(hash) ? hash : "cart";
+  const view = views.find(item => item === hash) ?? "cart";
+  active = view;
   for (const link of links) {
     if (link.hash === "#" + view) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   for (const id of panels) element(id).hidden = id !== view;
   replay.hidden = view !== "cart" && view !== "quote";
-  if (replay.hidden) return;
+  if (replay.hidden) {
+    updateTimeline();
+    return;
+  }
   const cart = view === "cart";
   const path = cart ? "./tax-replay.html" : "./";
   if (frame.getAttribute("src") !== path) frame.src = path;
@@ -27,9 +71,9 @@ function navigate() {
   element("replay-note").textContent = cart
     ? "Follow the same HTTP 200 response before and after the approved regression, then restore tax."
     : "Combine hard-gate failures and locator drift. Inspect the proposed diff and download the release digest.";
+  updateTimeline();
 }
 window.addEventListener("hashchange", navigate);
-navigate();
 
 const commands = element<HTMLSelectElement>("workflow");
 for (const [i, [title]] of workflows.entries()) commands.add(new Option(title, String(i)));
@@ -41,7 +85,7 @@ function showWorkflow() {
   element<HTMLAnchorElement>("workflow-doc").href =
     "https://github.com/vinnyclaret/HealSpec/blob/work/configured-gates-regression/README.md#" + anchor;
 }
-commands.addEventListener("change", showWorkflow);
+commands.addEventListener("change", () => { showWorkflow(); updateTimeline(); });
 showWorkflow();
 
 const applicant = element<HTMLSelectElement>("applicant");
@@ -51,6 +95,21 @@ const premium = new Intl.NumberFormat("en-IN", { style: "currency", currency: po
   .format(policyReplay.premium);
 type Stage = "new" | "rejected" | "eligible" | "quoted" | "paid" | "issued";
 let stage: Stage = "new";
+let declined = false;
+function policyTimeline(): Timeline {
+  const blocked = stage === "rejected" || declined;
+  return {
+    ...waiting("Synthetic policy replay", journey.lastElementChild?.textContent ?? "Select an applicant and check eligibility."),
+    status: blocked ? "Blocked" : stage === "issued" ? "Issued" : "In progress",
+    diagnosis: stage === "rejected" ? "The applicant is outside the coverage area."
+      : declined ? "HTTP 402 left the application without a confirmed payment."
+        : "Eligibility, quote and confirmed payment determine whether issuance can proceed.",
+    approval: "No release approval is performed by the policy replay.",
+    recovery: stage === "issued" ? "Policy issued after confirmed payment."
+      : blocked ? "Issuance is blocked until eligibility and payment requirements are met." : "Issuance is pending.",
+    context: { applicant: applicant.value, stage, journey: [...journey.children].map(entry => entry.textContent) },
+  };
+}
 const allowed: Record<Stage, string[]> = {
   new: ["eligibility"], rejected: [], eligible: ["quote"], quoted: ["decline", "pay"], paid: ["issue"], issued: [],
 };
@@ -59,8 +118,10 @@ function updateActions() {
 }
 applicant.addEventListener("change", () => {
   stage = "new";
+  declined = false;
   journey.replaceChildren();
   updateActions();
+  updateTimeline();
 });
 for (const button of actions) button.addEventListener("click", () => {
   const action = button.dataset.step ?? "";
@@ -77,12 +138,14 @@ for (const button of actions) button.addEventListener("click", () => {
   if (!transition) return;
   const entry = document.createElement("li");
   [stage, entry.textContent] = transition;
+  declined = action === "decline";
   journey.append(entry);
   updateActions();
+  updateTimeline();
 });
 updateActions();
 
-type Report = { decision: string; score: number; app: string; rules: string[] };
+type Report = { decision: string; score: number; app: string; rules: string[]; citations: Citation[]; id?: string };
 const reports: Partial<Record<"before" | "after", Report>> = {};
 const strings = (value: unknown) => Array.isArray(value)
   ? value.filter((entry): entry is string => typeof entry === "string").slice(0, 50) : [];
@@ -98,6 +161,7 @@ function readReport(value: unknown, target: HTMLElement): Report {
       ? "Registered quote · " + value.application.url + " · " + value.application.test
       : "Default quote";
   const rules = strings(failures);
+  const citations: Citation[] = [];
   const rows = [app, decision + " · " + confidence + "/100",
     "Hard gates · " + (strings(hardGates).join(", ") || "None"),
     "Rules · " + (rules.join(", ") || "None")];
@@ -107,12 +171,15 @@ function readReport(value: unknown, target: HTMLElement): Report {
   if (isRecord(documents) && Array.isArray(documents.citations)) {
     for (const citation of documents.citations.slice(0, 20)) {
       if (!isRecord(citation) || typeof citation.file !== "string" || typeof citation.rule !== "string") continue;
-      const location = citation.kind === "pdf" && typeof citation.page === "number" ? "page " + citation.page
-        : citation.kind === "xlsx" && typeof citation.sheet === "string" && typeof citation.cell === "string"
-          ? citation.sheet + "!" + citation.cell : "";
-      if (location) rows.push(citation.rule + " · " + citation.file + " · " + location);
+      const source = { file: citation.file, rule: citation.rule,
+        sha256: typeof citation.sha256 === "string" ? citation.sha256 : undefined };
+      if (citation.kind === "pdf" && typeof citation.page === "number") citations.push({ ...source, kind: "pdf", page: citation.page });
+      if (citation.kind === "xlsx" && typeof citation.sheet === "string" && typeof citation.cell === "string") {
+        citations.push({ ...source, kind: "xlsx", sheet: citation.sheet, cell: citation.cell });
+      }
     }
   }
+  rows.push(...citations.map(citationLocation));
   for (const report of [value.playwright, value.externalReport]) {
     const junit = isRecord(report) && isRecord(report.report) ? report.report : report;
     if (isRecord(junit) && typeof junit.runner === "string" && typeof junit.passed === "number"
@@ -125,7 +192,29 @@ function readReport(value: unknown, target: HTMLElement): Report {
     row.textContent = text;
     return row;
   }));
-  return { decision, score: confidence, app, rules };
+  return { decision, score: confidence, app, rules, citations, id: typeof value.id === "string" ? value.id : undefined };
+}
+
+function reportTimeline(): Timeline {
+  const { before, after } = reports;
+  const current = after ?? before;
+  if (!current) return waiting("Browser-local gate reports", "Choose a saved gate report to investigate.");
+  const comparable = before && after && before.app === after.app;
+  return {
+    source: "Browser-local gate reports",
+    status: current.decision,
+    detection: current.app + " · " + (comparable ? before.decision + " → " + after.decision : current.decision),
+    diagnosis: current.decision === "NO-GO" ? "The selected report blocked release."
+      : current.decision === "HEAL" ? "The selected report recorded a locator repair proposal." : "The selected report passed.",
+    ruleIds: [...new Set([...(comparable ? before.rules : []), ...current.rules])],
+    citations: comparable ? [...before.citations, ...after.citations] : current.citations,
+    approval: "The comparison does not establish repair or delivery approval.",
+    recovery: current.decision === "NO-GO" ? "Blocked. Correct the failed checks and attach a new gate report."
+      : comparable && before.decision === "NO-GO" && after.decision === "GO"
+        ? "The After report recorded GO for the same application label. Review both reports before release."
+        : "No NO-GO to GO recovery is established by this selection.",
+    context: { before, after },
+  };
 }
 
 function compare() {
@@ -135,7 +224,18 @@ function compare() {
     : before.decision + " → " + after.decision + " · Score change " + (after.score - before.score)
       + " · Cleared rules " + (before.rules.filter(rule => !after.rules.includes(rule)).join(", ") || "None")
       + " · New rules " + (after.rules.filter(rule => !before.rules.includes(rule)).join(", ") || "None");
+  updateTimeline();
 }
+
+element("bundle").addEventListener("click", () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2) + "\n"], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "healspec-" + bundle.view + "-evidence.json";
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+navigate();
 for (const side of ["before", "after"] as const) {
   const input = element<HTMLInputElement>(side + "-file");
   const target = element(side + "-report");

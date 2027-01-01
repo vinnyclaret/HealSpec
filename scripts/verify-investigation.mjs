@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { once } from "node:events";
+import { readFile } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 import { serveDashboard } from "./serve-dashboard.mjs";
 
@@ -20,26 +21,56 @@ const after = gate([], 0);
 const channel = process.env.HEALSPEC_PLAYWRIGHT_CHANNEL || (process.platform === "win32" ? "msedge" : "chromium");
 const browser = await chromium.launch({ channel: channel === "chromium" ? undefined : channel,
   executablePath: process.env.HEALSPEC_PLAYWRIGHT_EXECUTABLE });
-const server = serveDashboard(0);
+assert.ok(process.argv.length === 2 || (process.argv.length === 3 && process.argv[2] === "--live"));
+const server = process.argv[2] === "--live" ? undefined : serveDashboard(0);
 try {
-  await once(server, "listening");
+  if (server) await once(server, "listening");
+  const base = server ? "http://127.0.0.1:" + server.address().port + "/" : "https://vinnyclaret.github.io/HealSpec/";
   for (const width of [390, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.goto("http://127.0.0.1:" + server.address().port + "/investigate.html");
+    assert.equal((await page.goto(base)).status(), 200);
+    await page.getByRole("link", { name: /release investigation/iu }).click();
+    await expect(page).toHaveURL(base + "investigate.html");
     const navigation = page.getByRole("navigation", { name: "Release workflows" });
     const view = name => navigation.getByRole("link", { name, exact: true }).click();
     const frame = page.frameLocator("#replay-frame");
+    const status = page.locator("#timeline-status");
+    const timeline = page.locator("#timeline-steps");
+    async function bundle(view, expectedStatus) {
+      await expect(status).toHaveAttribute("data-state", expectedStatus);
+      const pending = page.waitForEvent("download");
+      await page.getByRole("button", { name: "Download evidence JSON" }).click();
+      const download = await pending;
+      assert.equal(download.suggestedFilename(), "healspec-" + view + "-evidence.json");
+      const data = JSON.parse(await readFile(await download.path(), "utf8"));
+      assert.equal(data.schemaVersion, 1);
+      assert.equal(data.view, view);
+      assert.equal(data.status, expectedStatus);
+      return data;
+    }
     await expect(frame.locator("#tax-decision")).toHaveText("GO");
+    await expect(timeline).toContainText("The baseline missed the defect.");
     await frame.getByRole("radio", { name: "After approval" }).check();
     await expect(frame.locator("#tax-decision")).toHaveText("NO-GO");
+    const blocked = await bundle("cart", "NO-GO");
+    assert.deepEqual(blocked.ruleIds, ["CONTRACT_DRIFT", "REGRESSION_FAILURE"]);
+    assert.ok(blocked.citations.some(c => c.kind === "pdf" && c.page === 3));
+    assert.ok(blocked.citations.some(c => c.kind === "xlsx" && c.sheet === "CartTax" && c.cell === "F9"));
+    await expect(timeline).toContainText("Blocked. Restore tax");
     await frame.getByRole("radio", { name: "After the fix" }).check();
     await expect(frame.locator("#tax-decision")).toHaveText("GO");
+    await expect(timeline).toContainText("Recovery verified");
     await view("Quote gate");
     await expect(frame.locator("#decision")).toHaveText("HEAL");
+    await expect(timeline).toContainText("Explicit approval required");
     await frame.getByRole("checkbox", { name: /silent api discount/iu }).check();
     await expect(frame.locator("#decision")).toHaveText("NO-GO");
+    const quote = await bundle("quote", "NO-GO");
+    assert.ok(quote.ruleIds.includes("CONTRACT_DRIFT"));
+    assert.ok(quote.citations.some(c => c.kind === "pdf" && c.page === 2));
+    assert.ok(quote.citations.some(c => c.kind === "xlsx" && c.sheet === "Checkout" && c.cell === "D7"));
     await view("Policy journey");
     const button = name => page.getByRole("button", { name, exact: true });
     await page.getByLabel("Applicant").selectOption("outside");
@@ -50,16 +81,28 @@ try {
     await button("Check eligibility").click();
     await button("Get quote").click();
     await button("Simulate decline").click();
+    await expect(status).toHaveAttribute("data-state", "Blocked");
     await expect(button("Issue policy")).toBeDisabled();
     await button("Confirm payment").click();
     await button("Issue policy").click();
     await expect(page.locator("#journey")).toContainText("Policy issued");
+    assert.equal((await bundle("policy", "Issued")).context.stage, "issued");
     await view("Release reports");
     await page.getByLabel("Before report").setInputFiles(before);
     await page.getByLabel("After report").setInputFiles(after);
     await expect(page.locator("#before-report")).toContainText("Checkout!D7");
     await expect(page.locator("#before-report")).toContainText("page 2");
     await expect(page.locator("#comparison")).toContainText("NO-GO → GO");
+    const reports = await bundle("reports", "GO");
+    assert.equal(reports.context.before.decision, "NO-GO");
+    assert.ok(reports.citations.some(c => c.kind === "xlsx" && c.cell === "D7"));
+    const attack = '<img src=x onerror="window.syntheticXss=true">';
+    const hostile = { command: "gate", release: { decision: "NO-GO", confidence: 20, failures: [attack], hardGates: [attack] } };
+    await page.getByLabel("After report").setInputFiles({ name: "literal.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(hostile)) });
+    await expect(timeline).toContainText(attack);
+    await expect(timeline.locator("img")).toHaveCount(0);
+    assert.equal(await page.evaluate(() => window.syntheticXss), undefined);
+    assert.deepEqual((await bundle("reports", "NO-GO")).context.after.rules, [attack]);
     await page.getByLabel("Before report").setInputFiles({ name: "invalid.json", mimeType: "application/json", buffer: Buffer.from("{}") });
     await expect(page.locator("#before-report")).toContainText("Could not read");
     await expect(page.locator("#comparison")).toBeEmpty();
@@ -70,12 +113,13 @@ try {
       await options.selectOption(await option.getAttribute("value"));
       await expect(page.locator("#workflow-command")).toContainText("npm run");
     }
+    assert.equal((await bundle("tools", "Guide")).context.title, "Task receipts and CI");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(width + "px: cart, quote, policy, real gate report comparison and workflow guide passed");
+    console.log(width + "px: all five views, timeline, JSON downloads, exact citations and inert report text passed");
   }
 } finally {
   await browser.close();
-  await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  if (server) await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
 }

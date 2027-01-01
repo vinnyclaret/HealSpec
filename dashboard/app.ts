@@ -33,6 +33,10 @@ function draw() {
   const { decision, confidence, hardGates } = result.release;
   element("decision").textContent = decision;
   element("decision").dataset.state = decision;
+  document.documentElement.dataset.investigation = JSON.stringify({
+    view: "quote", flags, release: result.release, findings: result.findings,
+    http: { status: observation.status, p95Ms: observation.p95Ms },
+  });
   element("decision-note").textContent = decision === "HEAL" ? "Locator proposal available" :
     decision === "NO-GO" ? "Release blocked" : "All replay checks passed";
   element("score").textContent = `${confidence} / 100`;
