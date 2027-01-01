@@ -109,7 +109,7 @@ Contract cases run against the matching app profile. For injection and repair dr
 
 Run `npm run dashboard` and open [Release investigation](http://127.0.0.1:4174/investigate.html). The workbench embeds the quote and cart replays, walks through eligibility, payment and policy issuance with synthetic API responses verified at build time, and compares two gate JSON reports selected from `artifacts/reports/`. Reports stay in the browser. The workflow guide covers setup, runners, evidence, approval and delivery through their existing CLI commands.
 
-Use `npm run dashboard:verify` to build the site and exercise the investigation workflow in Playwright at 390 px and 1280 px. The workbench also ships in `dist/site/investigate.html`. Publish that build to make the new workbench available on Pages.
+Try the [live investigation dashboard](https://vinnyclaret.github.io/HealSpec/investigate.html). Use `npm run dashboard:verify` to build the site and exercise the investigation workflow in Playwright at 390 px and 1280 px. The workbench ships in `dist/site/investigate.html`.
 
 Open the **Five-item tax replay** from the dashboard to see GO before approval, NO-GO after the approved case catches missing tax, and GO after the fix. The build captures these verdicts from the synthetic cart and the committed regression case.
 
