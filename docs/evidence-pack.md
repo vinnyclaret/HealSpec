@@ -1,5 +1,20 @@
 # HealSpec verification
 
+## Unified release investigation dashboard
+
+Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d1fe-03de-74f3-960a-d397ee34657d`. HealSpec used its offline runtime without an API key in this verification.
+
+| Check | Observed result |
+| --- | --- |
+| `npm run dashboard:verify` | The first attempt stopped in the workflow guide because the Playwright selector also matched navigation. After scoping it to the workflow select, the build and both viewports passed on Windows Edge. |
+| Embedded cart and quote | Cart replay showed GO, NO-GO and GO. The quote showed HEAL with drift alone and NO-GO after adding a wrong discount. |
+| Policy | The build verified eligibility rejection, quote, declined payment, blocked unpaid issuance, payment retry and issuance on the loopback service. The browser verified both applicant paths and that issue stays disabled after decline. |
+| Saved reports | Compared real NO-GO and GO gate JSON files. The NO-GO view displayed PDF page 2 and `Checkout!D7`. A malformed report cleared the comparison and displayed an error. |
+| Workflow guide | All 12 entries displayed their CLI commands at 390 px and at 1280 px. No page exceptions or horizontal page overflow were observed. |
+| `npm test` and offline gates | All 25 tests passed. The three-trial offline quote gate and both configured gates scored GO at 100/100. The configured cart passed the approved regression. |
+
+The UI replays synthetic examples and displays browser-local report evidence. It guides users to the existing CLI for registration, external runners, approvals and delivery. This verification covered the built dashboard and local gate workflows. Native Selenium, Android Appium, live delivery and Pages deployment were outside this run.
+
 ## Submission rehearsal
 
 On 2027-01-01, the [working branch](https://github.com/vinnyclaret/HealSpec/tree/work/configured-gates-regression) passed a clean-clone rehearsal at [`9c45b6d`](https://github.com/vinnyclaret/HealSpec/commit/9c45b6df57e74b0ccf012269e699fc8e32d7401b). **The cart browser action passed even when five notebooks were undercharged by $5.00. The approved regression caught the error and blocked release.** [Try all three stages](https://vinnyclaret.github.io/HealSpec/tax-replay.html).

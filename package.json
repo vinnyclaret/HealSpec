@@ -13,6 +13,7 @@
     "start": "node src/cli/index.ts",
     "configured:verify": "node scripts/configured-verify.mjs",
     "replay:verify": "node scripts/verify-replay.mjs",
+    "dashboard:verify": "npm run build && node scripts/verify-investigation.mjs",
     "cart:demo": "node scripts/cart-demo.mjs",
     "regression": "node src/cli/regression.ts",
     "junit:bind": "node scripts/junit-bind.mjs",

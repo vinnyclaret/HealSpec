@@ -1,0 +1,19 @@
+.investigation { color: #1d2942; }
+.investigation #views { display: grid; gap: .3rem; margin-top: .9rem; }
+.investigation #views a { padding: .7rem .85rem; border-radius: .45rem; color: #dce5ff; text-decoration: none; }
+.investigation #views a[aria-current] { background: #314274; color: white; font-weight: 650; }
+.investigation h2 { margin: 0; font-size: 1.35rem; }
+.investigation h3 { margin: 0 0 .8rem; }
+.investigation p { line-height: 1.55; }
+.investigation .workspace-head, .investigation .controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+.investigation .workspace-head { justify-content: space-between; }
+.investigation #replay-frame { height: 46rem; background: white; border: 1px solid #dbe0ec; border-radius: .85rem; }
+.investigation .workspace-card { padding: 1rem; margin-top: .8rem; overflow-wrap: anywhere; }
+.investigation .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .8rem; }
+.investigation label { display: grid; gap: .4rem; font-weight: 650; min-width: 0; }
+.investigation input[type=file], .investigation select { width: 100%; height: auto; font: inherit; }
+.investigation select, .investigation button { padding: .55rem .7rem; border: 1px solid #9aa8c5; border-radius: .4rem; background: white; color: inherit; }
+.investigation button { cursor: pointer; }
+.investigation button:disabled { opacity: .5; cursor: default; }
+.investigation #journey li { margin-block: .5rem; padding: .55rem; }
+.investigation #workflow-command { white-space: pre-wrap; overflow-wrap: anywhere; border-radius: .5rem; }
