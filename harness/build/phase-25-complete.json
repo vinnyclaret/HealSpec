@@ -1,0 +1,5 @@
+{
+  "phase": 25,
+  "event": "complete",
+  "evidence": "Export escaping verified locally and on Pages, all CI jobs passed, no leaked credentials or local path matches, approvals and fallback refs preserved."
+}

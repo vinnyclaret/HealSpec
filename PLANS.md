@@ -25,4 +25,4 @@
 - [x] Phase 22 — Review the broken and fixed regression and preview the exact draft fingerprint
 - [x] Phase 23 — Generate local registrations and configured gate profiles in the onboarding wizard
 - [x] Phase 24 — Summarize replay and release history outcomes in an SVG chart
-- [ ] Phase 25 — Audit export escaping, release evidence and working-branch readiness
+- [x] Phase 25 — Audit export escaping, release evidence and working-branch readiness

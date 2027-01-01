@@ -1,5 +1,21 @@
 # HealSpec verification
 
+## Pre-merge readiness check
+
+Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d226-4c97-7a71-a86f-7839a8208628`. That setting applies to onboarding `8f4f1d4`, its evidence update `1ca7f9d`, analytics `dd6e6f0`, its evidence update `618896d`, export hardening `b7f78d1`, and this evidence update. The published Pages revision is `b7f78d12f84d3c363824925afbe16390917726ef`. [Pages run](https://github.com/vinnyclaret/HealSpec/actions/runs/53169607267) · [Final release gate CI](https://github.com/vinnyclaret/HealSpec/actions/runs/53169609667)
+
+| Final check | Exit | Observed result |
+| --- | --- | --- |
+| `npm run dashboard:verify` | 0 | Build and both viewport checks passed. Onboarding and evidence bundles now share HTML-sensitive JSON escaping. Parsed values still match the input. |
+| `npm test` | 0 | 25 passed, none failed or skipped. |
+| `node scripts/verify-investigation.mjs --live` | 0 | Passed at 390 and 1280 px on the final Pages revision. Included literal report text, both onboarding downloads, the approval fingerprint comparison and replay/history analytics. |
+| `npm run replay:verify` | 0 | All 32 quote combinations, cart replay and digest preview/download comparison passed. |
+| `npm run check:harness` | 0 | 52 phase records after recording audit completion. |
+
+Reviewed downloaded JSON, DOM rendering and approval entry points. The tracked tree and generated Pages output contained no matching leaked credentials or absolute workstation paths in the 376 scanned text files. Token and email matches were existing synthetic test and documentation fixtures. The scan also checked additions in the feature and evidence commits from this turn. The dynamic evaluation scan found no `eval()` or `Function()` calls in source, scripts or the generated site. The explicit CLI repair, regression and delivery approval code and the approved regression suite were byte-identical to the starting revision. No dependencies changed.
+
+The work was committed and pushed on `work/configured-gates-regression` by Vinny Claret. The remote `master` still points to `a29f568` and the local fallback tag `v1.0.0` still points to `c977b90`. The temporary Pages rule remains in place for this working branch. Merge and environment changes remain separate release steps.
+
 ## Release comparison analytics
 
 The SVG analytics shipped in `dd6e6f0b0525a5793277841a56dc948c9bb0cc26`. Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d226-4c97-7a71-a86f-7839a8208628`. [Pages deployment](https://github.com/vinnyclaret/HealSpec/actions/runs/53169224932) · [Windows, Ubuntu and configured-gates CI](https://github.com/vinnyclaret/HealSpec/actions/runs/53169227685)
