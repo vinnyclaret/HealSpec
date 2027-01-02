@@ -29,7 +29,7 @@ export async function readTestReport(root: string, file: string, runner: TestRun
       if (child.name === "testsuite" || child.name === "testsuites") pending.push(child);
       if (parent.name !== "testsuite" || child.name !== "testcase") continue;
       if (!child.attributes.name || cases.length >= 1000) throw new Error("Missing test name or too many JUnit cases");
-      const label = [child.attributes.classname, child.attributes.name].filter(Boolean).join(" / ");
+      const label = [child.attributes.classname?.replaceAll("\\", "/"), child.attributes.name].filter(Boolean).join(" / ");
       const results = child.children.filter(item => item instanceof XmlElement);
       const failures = results.filter(item => item.name === "failure" || item.name === "error");
       cases.push({

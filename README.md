@@ -304,3 +304,26 @@ The new dependencies handle specific input and transport formats. `parse5` parse
 - Run the generated suite with `npx promptfoo eval -c promptfooconfig.yaml` from the repository root. Its custom provider runs the local synthetic checkout.
 - To try the live planner, set `OPENAI_API_KEY` in your environment and run `npm run eval`. The optional `HEALSPEC_OPENAI_MODEL` overrides `gpt-5-mini`. Set `HEALSPEC_INPUT_USD_PER_MILLION` and `HEALSPEC_OUTPUT_USD_PER_MILLION` to supply cost rates for the chosen model.
 - See [architecture](docs/architecture.md) for the repository hook and optional Codex review, [specification](docs/spec.md) for gate semantics, and [evidence](docs/evidence-pack.md) for verification.
+
+## v1.1 Intake onboarding
+
+Intake creates a local, deterministic plan for an authorized synthetic application. Use the onboarding page to download an Intake request, or draft directly with the CLI.
+
+```text
+npm run intake -- draft --app shop --url http://127.0.0.1:4173 --scope smoke --doc fixtures/requirements.md
+npm run intake -- draft --app shop --url http://127.0.0.1:4173 --scope critical --doc fixtures/requirements.md --cases fixtures/cases.csv
+npm run intake -- draft --request intake-request.json
+```
+
+Use workspace-relative paths. Business sources support Markdown and plain-text PRDs, PDF, Excel, CSV, and OpenAPI JSON. Manual cases support CSV and Excel tables, Markdown tables, or one draft title per line in plain text or Markdown. Structured tables accept `title,path,testId,expected,citation,alternate`. Use the citation IDs in `apps/shop/context/rules.json` (for example `source-1:L1` or `source-1:Checkout!D7`). Unresolved references are shown in the plan. Put executable paths, test IDs and expected text in the input table, then redraft. URL-only drafts leave unknown assertions for review. The generated checks navigate to a same-origin page and assert element text using read-only browser requests.
+
+Review `apps/shop/specs/intake-plan.md` and its context bundle. The fingerprint printed by `draft` binds the plan and context. Approving case IDs explicitly makes those cases eligible for release gating, including any assumptions the reviewer accepts.
+
+```text
+npm run intake -- approve --app shop --fingerprint FINGERPRINT --case case-1
+npm run intake -- handoff --app shop --register
+npm run gate -- --application --offline
+npm run intake:verify
+```
+
+Handoff writes a standard Playwright spec and a validated registration. Omit `--register` to export the registration under the app specs folder for review. Existing outputs are create-only. The first Playwright result is retained in the gate report. A sole missing locator may produce a HEAL proposal if the reviewed alternate passes the full approved suite. Review and update the case source and renew approval to adopt a proposal. Release verification runs without a model or API key.

@@ -95,11 +95,11 @@ export function parseApplicationConfig(value: unknown, knownSecret?: string) {
 }
 
 export const registrationFile = "healspec.application.json";
-export type Application = { schemaVersion: 1; adapter: "quote-v1"; url: string; test: string };
+export type Application = { schemaVersion: 1; adapter: "quote-v1" | "playwright-intake-v1"; url: string; test: string };
 
 export function parseRegistration(value: unknown, knownSecret?: string): Application {
   if (!isRecord(value) || Object.keys(value).sort().join(",") !== "adapter,schemaVersion,test,url" ||
-      value.schemaVersion !== 1 || value.adapter !== "quote-v1" ||
+      value.schemaVersion !== 1 || (value.adapter !== "quote-v1" && value.adapter !== "playwright-intake-v1") ||
       typeof value.url !== "string" || typeof value.test !== "string") {
     throw new Error("Invalid application registration");
   }
@@ -112,6 +112,12 @@ export function parseRegistration(value: unknown, knownSecret?: string): Applica
   const loopback = url.hostname === "localhost" || url.hostname === "localhost." ||
     url.hostname === "[::1]" || /^127\.(?:\d{1,3}\.){2}\d{1,3}$/u.test(url.hostname);
   if (url.protocol === "http:" && !loopback) throw new Error("Use HTTPS for origins outside loopback");
+  if (value.adapter === "playwright-intake-v1") {
+    if (!/^tests\/playwright\/intake\/[a-z][a-z0-9-]{0,63}\/intake\.spec\.ts$/u.test(value.test)) {
+      throw new Error("Expected an Intake Playwright spec under tests/playwright/intake/");
+    }
+    return { schemaVersion: 1, adapter: value.adapter, url: url.origin, test: value.test };
+  }
   if (!/^tests\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*\.test\.ts$/.test(value.test)) {
     throw new Error("Expected a workspace test under tests/ ending in .test.ts");
   }

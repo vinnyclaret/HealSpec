@@ -16,7 +16,7 @@ export type DocumentEvidence = {
   unavailableSources: string[];
 };
 
-async function pdfEntries(data: Buffer): Promise<Entry[]> {
+export async function pdfEntries(data: Buffer): Promise<Entry[]> {
   const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const packageUrl = import.meta.resolve("pdfjs-dist/package.json");
   const loading = getDocument({
@@ -49,7 +49,7 @@ function columnName(index: number): string {
   return name;
 }
 
-async function workbookEntries(data: Buffer): Promise<Entry[]> {
+export async function workbookEntries(data: Buffer): Promise<Entry[]> {
   const { default: readWorkbook } = await import("read-excel-file/node");
   const sheets = await readWorkbook(data, { detailed: true, worker: false });
   const entries: Entry[] = [];

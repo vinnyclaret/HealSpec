@@ -9,6 +9,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./investigate.css">
   <script type="module" src="./dashboard/onboarding.js"></script>
+  <script type="module" src="./dashboard/intake.js"></script>
 </head>
 <body class="investigation">
   <aside class="sidebar">
@@ -59,6 +60,25 @@
         </section>
       </div>
       <p id="onboard-action" role="status"></p>
+    </section>
+    <section class="report-card" aria-labelledby="intake-heading">
+      <h2 id="intake-heading">Intake test planning</h2>
+      <form id="intake-form">
+        <fieldset class="wizard-step">
+          <legend>Prepare a local Intake request</legend>
+          <label>Intake mode <select name="mode"><option value="url">URL and scope</option><option value="cases">Convert manual cases</option></select></label>
+          <label>Intake application ID <input name="app" required maxlength="64"></label>
+          <label>Intake origin <input name="url" type="url" required maxlength="240"></label>
+          <label>Intake scope <select name="scope"><option>smoke</option><option>critical</option><option>full-e2e</option></select></label>
+          <label>Business document paths, one workspace-relative path per line <textarea name="docs" maxlength="2048"></textarea></label>
+          <label>Manual case file path <input name="cases" disabled maxlength="240"></label>
+          <button type="submit">Preview Intake request</button>
+        </fieldset>
+      </form>
+      <p id="intake-status" role="status"></p>
+      <label>Intake request JSON <textarea id="intake-request" readonly></textarea></label>
+      <button id="intake-save" type="button" disabled>Download Intake request</button>
+      <pre><code>npm run intake -- draft --request intake-request.json</code></pre>
     </section>
   </main>
 </body>

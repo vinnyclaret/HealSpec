@@ -470,3 +470,32 @@ npm run check:harness
 The combined drift and discount bug command exits 1. View `artifacts/release-digest.html` and the accompanying per-run JSON report for rule IDs and exact test argv, environment and exit codes.
 
 The application’s live OpenAI provider was tested with a mocked transport. The hosted release checks used offline evaluation.
+
+## v1.1 Intake implementation
+
+The Intake CLI, browser request form, and Playwright adapter were implemented in the isolated `feat/intake-onboarding` worktree. Verification used Node 22 on Windows with synthetic loopback fixtures. No runtime model or API key was used. Codex assisted implementation. The exact development model build and reasoning effort were not independently verified for this turn.
+
+| Check | Exit | Observed result |
+| --- | --- | --- |
+| `npm run build` | 0 | Strict TypeScript and the static dashboard built. |
+| `npm test` | 0 | All 26 existing tests passed. |
+| `npm run intake:verify` | 0 | Both modes drafted deterministic plans. Missing approval, fingerprint mismatch, and changed source bytes blocked handoff or verification. The approved Playwright suite gave GO (0), HEAL (1 then 0), and NO-GO (1) in separate runs. The spec bytes stayed identical. |
+| Local Playwright onboarding smoke | 0 | Both request modes previewed successfully, the case request downloaded, remote HTTP was rejected, and no uncaught page errors occurred. |
+| `npm run gate -- --offline --trials 3 --no-cache` | 0 | The existing release gate returned GO at 100/100 with zero HTTP errors. |
+
+The CI verification uses the existing Chromium setup and runs the synthetic Intake check against a local server. The local run did not exercise the hosted workflow.
+
+### Headed Intake handoff and browser failure checks
+
+Headed Chromium ran with 400 ms slow motion at 1280×800 and 390×844. Both onboarding modes previewed and downloaded requests. The wizard recorded zero HTTP responses at or above 400, failed requests, uncaught page errors, dialogs, and console warnings or errors. HTML-shaped CSV and Markdown inputs remained escaped in the review plan. A changed source invalidated its approval.
+
+The generated specs now check HTTP responses at or above 400, uncaught page errors, and unexpected dialogs, including when a locator assertion fails. Both headed handoff runs exited 0 overall and reproduced these individual Playwright results.
+
+| Synthetic case | Gate outcome | Playwright exit sequence at both sizes |
+| --- | --- | --- |
+| Passing original spec | GO | 0 |
+| Locator drift with a verified alternate | HEAL | 1 → 0 |
+| Wrong expected text | NO-GO | 1 |
+| Injected HTTP 404, uncaught exception, or dialog | NO-GO for each | 1 each |
+
+The passing runs had zero HTTP errors, uncaught exceptions, and unexpected dialogs. The spec bytes remained unchanged after the gate runs. Verification used synthetic loopback fixtures and required no model or API key.

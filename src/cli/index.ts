@@ -99,6 +99,13 @@ async function main() {
   const imported = input ? await (await import("../ops/junit-binding.ts")).importJUnit(root, input, appId) : undefined;
   if (values.has("--application") && flags.length) throw new Error("Application runs cannot use demo scenarios");
   const application = values.has("--application") ? await loadApplication(root) : undefined;
+  if (application?.adapter === "playwright-intake-v1") {
+    if (command !== "gate" || !values.has("--offline") || [...values.keys()].some(key => !["--application", "--offline"].includes(key))) {
+      throw new Error("Use gate --application --offline for Intake registrations");
+    }
+    process.exitCode = await (await import("../intake/gate.ts")).gateIntake(root, application);
+    return;
+  }
   const server = application ? { url: application.url, close: async () => {} } : await startDemo(flags);
   try {
     const externalReport = imported?.report;

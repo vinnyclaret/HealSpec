@@ -15,7 +15,7 @@ await mkdir(join(output, "dashboard"), { recursive: true });
 const modules = [
   "dashboard/app.js", "dashboard/tax-replay.js", "dashboard/investigate.js", "dashboard/workflows.js",
   "dashboard/investigation-timeline.js", "dashboard/regression-approval.js",
-  "dashboard/onboarding.js", "dashboard/json-export.js", "src/core/application-schema.js",
+  "dashboard/onboarding.js", "dashboard/intake.js", "dashboard/json-export.js", "src/core/application-schema.js",
   "dashboard/analytics.js", "dashboard/analytics-model.js", "src/triage/repair-proof.js",
   "demo-app/scenarios.js", "src/alm/digest-html.js",
   "src/core/injection-patterns.js", "src/core/redactor.js", "src/core/scorer.js",
