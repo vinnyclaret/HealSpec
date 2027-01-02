@@ -1,5 +1,33 @@
 # HealSpec verification
 
+## v1.2 Intake verification
+
+Local verification used Node 22.23.1 on Windows and synthetic loopback fixtures. The suite ran without an OpenAI API key. The browser dashboard ran at 390 px and 1280 px.
+
+### Model & Reasoning-Effort Discipline
+
+The model and reasoning columns describe the Codex development session. The exact model build and reasoning setting could not be independently verified for this session. The Intake runner and release checks used deterministic local execution without a runtime model.
+
+| Stage | Model | Reasoning effort | Verification command | Exit code |
+| --- | --- | --- | --- | ---: |
+| 28 · Guarded paths, HTTPS, TXT escaping, and static check | Unverified | Unverified | `npm test` | 0 |
+| 29 · Multi-step browser flows and v1.1.0 compatibility | Unverified | Unverified | `npm run intake:verify` | 0 |
+| 30 · YAML and HTML source parsing | Unverified | Unverified | `node --test --test-name-pattern=Intake tests/healspec.test.ts` | 0 |
+| 31 · TypeScript and static site | Unverified | Unverified | `npm run build` | 0 |
+| 31 · Dashboard and browser preview | Unverified | Unverified | `npm run dashboard:verify` | 0 |
+| 31 · Existing quote and cart profiles | Unverified | Unverified | `npm run configured:verify` | 0 |
+| 31 · Built-in release gate | Unverified | Unverified | `npm run gate -- --offline --trials 3 --no-cache` | 0 |
+| 31 · Phase journal | Unverified | Unverified | `npm run check:harness` | 0 |
+| 32 · Pre-commit browser regression review | Unverified | Unverified | `npm run intake:verify` | 0 |
+
+The final Node suite passed all 32 tests. The Intake harness compared a draft fingerprint and generated spec checksum against values captured by running the locked v1.1.0 CLI. It also verified that editing a step or changing a copied YAML or HTML source invalidates approval. TXT script-shaped titles appeared as literal text in Chromium without injected elements or dialogs.
+
+The approved multi-step fixture returned **GO** with Playwright exit 0. The missing locator, HTTP 404, uncaught page error, dialog, cross-origin navigation, and POST fixtures each returned **NO-GO** with one Playwright exit 1. The delayed 404, page error, and dialog took precedence over the failing locator check. The built-in offline gate returned **GO, 100/100** and observed the intended failing negative control. A separate local rehearsal ran the README's URL-and-scope draft and verified **GO** for its manual and structured examples after explicit approval.
+
+The pre-commit review reproduced a false **GO** when all locators passed before a pending HTTP 404 arrived. After the fix, that fixture returned **NO-GO** with Playwright exit 1 and reported the 404. A separate fixture blocked a redirect before it reached the second loopback server. The Node suite also checks that reviewers can distinguish repeated and non-breaking spaces in step values.
+
+The journal records [verification coverage](../harness/build/phase-28-complete.json), [multi-step flows](../harness/build/phase-29-complete.json), [offline parsers](../harness/build/phase-30-complete.json), [release verification](../harness/build/phase-31-complete.json), and [pre-commit review](../harness/build/phase-32-complete.json).
+
 ## Pre-merge readiness check
 
 Codex desktop reported `gpt-6.2-sol` with Medium reasoning for turn `01a2d226-4c97-7a71-a86f-7839a8208628`. That setting applies to onboarding `8f4f1d4`, its evidence update `1ca7f9d`, analytics `dd6e6f0`, its evidence update `618896d`, export hardening `b7f78d1`, and this evidence update. The published Pages revision is `b7f78d12f84d3c363824925afbe16390917726ef`. [Pages run](https://github.com/vinnyclaret/HealSpec/actions/runs/53169607267) · [Final release gate CI](https://github.com/vinnyclaret/HealSpec/actions/runs/53169609667)

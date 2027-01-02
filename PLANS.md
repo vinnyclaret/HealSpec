@@ -28,3 +28,8 @@
 - [x] Phase 25 — Audit export escaping, release evidence and working-branch readiness
 - [x] Phase 26 — Fix dashboard audit findings and verify them in headed Chromium
 - [x] Phase 27 — Local application Intake, reviewed plans, and Playwright handoff
+- [x] Phase 28 — Intake registration, escaping and static verification
+- [x] Phase 29 — Approved multi-step Intake scenarios
+- [x] Phase 30 — Offline OpenAPI YAML and HTML requirements
+- [x] Phase 31 — v1.2 quickstart, demo and offline verification
+- [x] Phase 32 — v1.2 diff review and local commit verification

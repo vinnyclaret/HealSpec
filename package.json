@@ -51,6 +51,7 @@
     "nodemailer": "11.4.1",
     "parse5": "8.1.1",
     "pdfjs-dist": "6.5.438",
-    "read-excel-file": "9.3.33"
+    "read-excel-file": "9.3.33",
+    "yaml": "2.9.1"
   }
 }

@@ -2,11 +2,15 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { serveDashboard } from "./serve-dashboard.mjs";
 import { validateApplication } from "../src/core/application.ts";
 import { parseApplicationConfig } from "../src/core/application-schema.ts";
+import { makePlan, markdown } from "../src/intake/plan.ts";
+import { loadSource } from "../src/intake/sources.ts";
 
 function gate(flags, exitCode) {
   const env = { ...process.env };
@@ -36,6 +40,26 @@ const server = process.argv[2] === "--live" ? undefined : serveDashboard(0);
 try {
   if (server) await once(server, "listening");
   const base = server ? "http://127.0.0.1:" + server.address().port + "/" : "https://vinnyclaret.github.io/HealSpec/";
+  if (server) {
+    const root = await mkdtemp(join(tmpdir(), "healspec-txt-preview-"));
+    const page = await browser.newPage();
+    const dialogs = [];
+    page.on("dialog", async dialog => { dialogs.push(dialog.type()); await dialog.dismiss(); });
+    try {
+      const title = '<img src=x onerror=alert(1)><script>alert(2)</script>';
+      await writeFile(join(root, "cases.txt"), "- " + title + "\n");
+      const { cases } = await loadSource(root, "cases.txt", "cases");
+      const plan = markdown(makePlan("shop", "http://127.0.0.1:4173", "smoke", cases, new Set()));
+      const heading = /^## (.+)$/mu.exec(plan)[1];
+      await page.setContent("<h2>" + heading + "</h2>");
+      await expect(page.getByRole("heading")).toHaveText("case-1 — " + title);
+      await expect(page.locator("img, script")).toHaveCount(0);
+      assert.deepEqual(dialogs, []);
+    } finally {
+      await page.close();
+      await rm(root, { recursive: true, force: true });
+    }
+  }
   for (const width of [390, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
@@ -182,7 +206,9 @@ try {
     await expect(page).toHaveURL(base + "onboarding.html");
     await page.waitForLoadState("load");
     const onboardingRequests = [];
+    const onboardingDialogs = [];
     page.on("request", request => onboardingRequests.push(request.url()));
+    page.on("dialog", async dialog => { onboardingDialogs.push(dialog.type()); await dialog.dismiss(); });
     const generate = page.getByRole("button", { name: "Validate and preview JSON" });
     await page.getByLabel("Application origin").fill("http://example.invalid");
     await generate.click();
@@ -231,7 +257,21 @@ try {
     await generate.click();
     assert.deepEqual(JSON.parse(await page.locator("#profile-json").inputValue()).browser.after,
       { testId: "result", text: "Quote ready" });
-    assert.deepEqual(onboardingRequests.filter(url => !url.startsWith("blob:")), []);
+    if (server) {
+      await page.getByLabel("Intake application ID").fill("shop");
+      await page.getByLabel("Intake origin").fill("http://127.0.0.1:4173");
+      await page.getByRole("button", { name: "Preview Intake request" }).click();
+      assert.equal(JSON.parse(await page.locator("#intake-request").inputValue()).cases, undefined);
+      await page.getByLabel("Intake mode").selectOption("cases");
+      const casePath = "fixtures/" + attack + ".txt";
+      await page.getByLabel("Manual case file path").fill(casePath);
+      await page.getByRole("button", { name: "Preview Intake request" }).click();
+      await expect(page.locator("#intake-request")).toHaveValue(/\\u003cimg/u);
+      await expect(page.getByRole("region", { name: "Intake test planning" }).locator("img, script")).toHaveCount(0);
+      assert.equal((await onboardingJson("Download Intake request", "intake-request.json")).cases, casePath);
+      assert.deepEqual(onboardingDialogs, []);
+    }
+    assert.deepEqual(onboardingRequests.filter(url => !url.startsWith("blob:") && url !== base + "favicon.svg"), []);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
     await page.goto(base + "investigate.html");

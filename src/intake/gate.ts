@@ -8,6 +8,7 @@ import { publish } from "../cli/gate.ts";
 import type { Application } from "../core/application-schema.ts";
 import type { Finding } from "../core/types.ts";
 import { approved, spec } from "./handoff.ts";
+import type { Scenario } from "./plan.ts";
 
 export async function gateIntake(root: string, application: Application) {
   const app = application.test.split("/")[3]!;
@@ -45,7 +46,8 @@ export async function gateIntake(root: string, application: Application) {
   const first = await run("registered");
   const failed = first?.cases.filter(c => c.outcome === "failed") ?? [];
   const candidate = failed.length === 1 && failed[0]?.locatorSignal ?
-    selected.find(s => s.alternate && (failed[0]?.label === s.id || failed[0]?.label.endsWith(" / " + s.id))) : undefined;
+    selected.find((s): s is Scenario => !("steps" in s) && Boolean(s.alternate) &&
+      (failed[0]?.label === s.id || failed[0]?.label.endsWith(" / " + s.id) === true)) : undefined;
   let proposal;
   if (!first || failed.length) {
     if (candidate && (await run("proposed", candidate.id))?.failed === 0) {

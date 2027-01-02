@@ -1,8 +1,8 @@
-# HealSpec v1.0
+# HealSpec
 
 ## At a Glance
 
-[Live dashboard](https://vinnyclaret.github.io/HealSpec/) · [Five-item tax replay](https://vinnyclaret.github.io/HealSpec/tax-replay.html) · [![HealSpec working branch gate](https://github.com/vinnyclaret/HealSpec/actions/workflows/healspec-gate.yml/badge.svg?branch=work%2Fconfigured-gates-regression)](https://github.com/vinnyclaret/HealSpec/actions/workflows/healspec-gate.yml?query=branch%3Awork%2Fconfigured-gates-regression)<br>
+[Live dashboard](https://vinnyclaret.github.io/HealSpec/) · [Evidence pack](docs/evidence-pack.md) · [Five-item tax replay](https://vinnyclaret.github.io/HealSpec/tax-replay.html)<br>
 **2-minute quickstart** (Node 22.18+ within 22.x) · `npm ci` then `npm run gate -- --offline`
 - **What it blocks** — Wrong premiums even on HTTP 200, latency breaches, unsafe input, and failing imported test reports.
 - **What it heals** — A single, unambiguous selector change that passes the targeted test. Applying it requires explicit approval.
@@ -12,12 +12,13 @@ HealSpec demonstrates an end-to-end **insurance quote release scenario** using t
 
 ## Run locally
 
-Use Node.js 22.18 or newer within the Node 22 release line and npm. For the submission version, clone the working branch into a new directory.
+Use Node.js 22.18 or newer within the Node 22 release line and npm. Run the commands from the repository root.
 
-```text
-git clone --single-branch --branch work/configured-gates-regression https://github.com/vinnyclaret/HealSpec.git HealSpec-rehearsal
-cd HealSpec-rehearsal
-```
+| Milestone | Deliverable |
+| --- | --- |
+| v1.0.0 | Offline release gate, calibrated evaluations, and approval-gated locator repair for the synthetic quote app. |
+| v1.1.0 | URL-and-scope and manual-case Intake, fingerprinted plan approval, and read-only Playwright handoff. |
+| v1.2.0 | Allowlisted multi-step Intake, offline OpenAPI YAML and HTML requirements, and stronger browser and input verification. |
 
 ```text
 npm ci
@@ -305,25 +306,84 @@ The new dependencies handle specific input and transport formats. `parse5` parse
 - To try the live planner, set `OPENAI_API_KEY` in your environment and run `npm run eval`. The optional `HEALSPEC_OPENAI_MODEL` overrides `gpt-5-mini`. Set `HEALSPEC_INPUT_USD_PER_MILLION` and `HEALSPEC_OUTPUT_USD_PER_MILLION` to supply cost rates for the chosen model.
 - See [architecture](docs/architecture.md) for the repository hook and optional Codex review, [specification](docs/spec.md) for gate semantics, and [evidence](docs/evidence-pack.md) for verification.
 
-## v1.1 Intake onboarding
+## Intake quickstart
 
-Intake creates a local, deterministic plan for an authorized synthetic application. Use the onboarding page to download an Intake request, or draft directly with the CLI.
+In one terminal, start the synthetic quote app with `npm run demo`. Use another terminal at the repository root to draft in either mode.
 
-```text
-npm run intake -- draft --app shop --url http://127.0.0.1:4173 --scope smoke --doc fixtures/requirements.md
-npm run intake -- draft --app shop --url http://127.0.0.1:4173 --scope critical --doc fixtures/requirements.md --cases fixtures/cases.csv
+**URL and scope** drafts a plan for review. Add the expected outcomes and locators to a manual case file or structured request before approving a draft case.
+
+```sh
+npm run intake -- draft --app intake-discovery --url http://127.0.0.1:4173 --scope smoke --doc fixtures/intake/requirements.md
+```
+
+**Convert manual cases** drafts an executable case from the bundled CSV and cites the sample requirement.
+
+```sh
+npm run intake -- draft --app intake-quote --url http://127.0.0.1:4173 --scope critical --doc fixtures/intake/requirements.md --cases fixtures/intake/cases.csv
+```
+
+The [Application onboarding wizard](https://vinnyclaret.github.io/HealSpec/onboarding.html) can preview and download the JSON request for either mode. The CLI reads the workspace files and renders the plan. Save the request in the repository and run the following command.
+
+```sh
 npm run intake -- draft --request intake-request.json
 ```
 
-Use workspace-relative paths. Business sources support Markdown and plain-text PRDs, PDF, Excel, CSV, and OpenAPI JSON. Manual cases support CSV and Excel tables, Markdown tables, or one draft title per line in plain text or Markdown. Structured tables accept `title,path,testId,expected,citation,alternate`. Use the citation IDs in `apps/shop/context/rules.json` (for example `source-1:L1` or `source-1:Checkout!D7`). Unresolved references are shown in the plan. Put executable paths, test IDs and expected text in the input table, then redraft. URL-only drafts leave unknown assertions for review. The generated checks navigate to a same-origin page and assert element text using read-only browser requests.
+Review `apps/intake-quote/specs/intake-plan.md` and the cited rule under `apps/intake-quote/context/`. Replace `FINGERPRINT` with the value printed by `draft` only after reviewing the case. The local gate uses Edge by default on Windows and Chromium elsewhere. Install Chromium with `npx playwright install chromium` if needed. To select Chromium on Windows, run `$env:HEALSPEC_PLAYWRIGHT_CHANNEL = "chromium"` in PowerShell before the gate.
 
-Review `apps/shop/specs/intake-plan.md` and its context bundle. The fingerprint printed by `draft` binds the plan and context. Approving case IDs explicitly makes those cases eligible for release gating, including any assumptions the reviewer accepts.
-
-```text
-npm run intake -- approve --app shop --fingerprint FINGERPRINT --case case-1
-npm run intake -- handoff --app shop --register
+```sh
+npm run intake -- approve --app intake-quote --fingerprint FINGERPRINT --case case-1
+npm run intake -- handoff --app intake-quote --register
 npm run gate -- --application --offline
 npm run intake:verify
 ```
 
-Handoff writes a standard Playwright spec and a validated registration. Omit `--register` to export the registration under the app specs folder for review. Existing outputs are create-only. The first Playwright result is retained in the gate report. A sole missing locator may produce a HEAL proposal if the reviewed alternate passes the full approved suite. Review and update the case source and renew approval to adopt a proposal. Release verification runs without a model or API key.
+Handoff creates the Playwright spec and application registration. Omit `--register` to export the registration under the app's specs folder. The fingerprint binds the plan, citations, and source bytes. For legacy read-only cases, a missing locator can produce a HEAL proposal if the reviewed alternate passes the full approved suite. Adopting it requires updating the source, redrafting, and renewing approval. The gate records the actual Playwright commands and exits.
+
+### Supported Intake inputs
+
+| Format | Requirements (`--doc`) | Manual cases (`--cases`) | Requirement citations |
+| --- | --- | --- | --- |
+| PDF (`.pdf`) | Yes | — | Page, e.g. `p2` |
+| Excel (`.xlsx`) | Yes | Table | Sheet and cell, e.g. `Checkout!D7` |
+| CSV (`.csv`) | Yes | Table | Line, e.g. `L2` |
+| Markdown (`.md`) | Yes | Table or one draft title per line | Line |
+| Plain text (`.txt`) | Yes | One draft title per line | Line |
+| OpenAPI JSON (`.json`) | Yes | — | Operation, e.g. `GET /quote` |
+| OpenAPI YAML (`.yaml`, `.yml`) | Yes | — | Operation |
+| HTML (`.html`, `.htm`) | Yes | — | Body section in document order, e.g. `section-2` |
+
+Use workspace-relative paths and the full citation IDs in `context/rules.json`, such as `source-1:L3`. Manual tables use `title,path,testId,expected,citation,alternate`. Unresolved citations and UI assumptions appear in the plan. Title-only cases need executable details before approval.
+
+Intake pins the dependency-free `yaml` package for strict YAML mapping validation. It rejects duplicate keys, aliases, and explicit tags, and leaves OpenAPI references unresolved. HTML extraction uses the existing `parse5` parser for body text and headings. It skips scripts, styles, templates, and explicitly hidden content. HTML visibility is based on markup and inline hiding rules. Source bytes are stored with a `.raw` suffix. DOCX is deferred pending bounded ZIP extraction and stable citations for paragraphs and tables.
+
+### Structured Playwright flows
+
+For a multi-step flow, save a workspace-relative JSON request with a `scenarios` array and run `npm run intake -- draft --request intake-flow.json`. Each flow starts with `goto`, ends with an assertion, and has 2–20 steps. Use `fill` for input or textarea elements, `click` for buttons or links, and `assertText`, `assertUrl`, or `assertVisible` for outcomes. Targets use exact roles and accessible names, labels, or test IDs. `goto` and `assertUrl` use paths relative to the approved origin. The review plan displays leading, trailing, and repeated spaces as `\u0020` so reviewers can distinguish the exact values.
+
+```json
+{
+  "app": "intake-flow",
+  "url": "http://127.0.0.1:4173",
+  "docs": ["fixtures/intake/requirements.md"],
+  "scenarios": [{
+    "title": "Recalculate the synthetic premium",
+    "steps": [
+      { "action": "goto", "path": "/" },
+      { "action": "fill", "target": { "by": "label", "label": "Discount (%)" }, "value": "15" },
+      { "action": "click", "target": { "by": "role", "role": "button", "name": "Calculate premium" } },
+      { "action": "assertUrl", "path": "/?basePremium=10000&discountPercent=15" },
+      { "action": "assertVisible", "target": { "by": "role", "role": "heading", "name": "Premium calculator" } }
+    ]
+  }]
+}
+```
+
+Review and approve the flow with the same commands using app ID `intake-flow`. A structured flow request uses `scenarios` in place of `cases`. Browser traffic is limited to same-origin GET and HEAD. Cross-origin navigation, redirects, unexpected dialogs, uncaught page errors, and HTTP responses at or above 400 fail the gate.
+
+For the built-in release checks independent of application registration, run the offline gate.
+
+```sh
+npm run gate -- --offline --trials 3 --no-cache
+```
+
+The [demo walkthrough](docs/demo-script.md) follows the onboarding and CLI screens. Verification commands and recorded exits are in the [evidence pack](docs/evidence-pack.md).

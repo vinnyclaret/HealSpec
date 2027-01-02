@@ -6,7 +6,7 @@ import { localPath, safeName } from "../core/application-schema.ts";
 import { isRecord } from "../core/types.ts";
 import { redact } from "../core/redactor.ts";
 import { approve, appRoot, handoff, json, put, readJson, reviewedPlan } from "../intake/handoff.ts";
-import { makePlan, markdown } from "../intake/plan.ts";
+import { makeFlowPlan, makePlan, markdown } from "../intake/plan.ts";
 import { loadSource } from "../intake/sources.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -36,9 +36,11 @@ async function main() {
   const scope = values.scope ?? request.scope ?? "smoke";
   const docs = values.doc ?? request.docs ?? [];
   const cases = values.cases ?? request.cases;
+  const flows = request.scenarios;
   if (typeof url !== "string" || typeof scope !== "string" || !Array.isArray(docs) ||
       docs.length > 8 || !docs.every((doc): doc is string => typeof doc === "string") ||
-      (cases !== undefined && cases !== "" && typeof cases !== "string")) throw new Error("Invalid Intake draft inputs");
+      (cases !== undefined && cases !== "" && typeof cases !== "string") ||
+      (flows !== undefined && (!Array.isArray(flows) || cases))) throw new Error("Invalid Intake draft inputs");
   const sources = [];
   for (const doc of [...new Set(docs)].sort()) sources.push(await loadSource(root, doc, "doc"));
   const manual = cases ? await loadSource(root, cases, "cases") : undefined;
@@ -46,7 +48,7 @@ async function main() {
   const folder = appRoot(app);
   const manifest = sources.map((source, i) => ({
     id: "source-" + (i + 1), input: source.path, role: source.role, sha256: source.sha256,
-    file: "sources/source-" + (i + 1) + source.extension,
+    file: "sources/source-" + (i + 1) + source.extension + ([".html", ".htm"].includes(source.extension) ? ".raw" : ""),
   }));
   const rules = sources.flatMap((source, i) => source.role === "cases" ? [] :
     source.entries.map(entry => ({id: manifest[i]!.id + ":" + entry.location, ...entry})));
@@ -57,7 +59,9 @@ async function main() {
     ...rules.flatMap(rule => rule.location.startsWith("GET ") && localPath(rule.location.slice(4))
       ? [["Review OpenAPI " + rule.location, rule.location.slice(4)]] : []).slice(0, scope === "smoke" ? 1 : scope === "critical" ? 5 : 20),
   ];
-  const plan = makePlan(app, url, scope, rows, new Set(rules.map(rule => rule.id)));
+  const citations = new Set(rules.map(rule => rule.id));
+  const plan = flows === undefined ? makePlan(app, url, scope, rows, citations)
+    : makeFlowPlan(app, url, scope, flows, citations);
   await mkdir(await guardedPath(root, folder + "/context/sources"), {recursive:true});
   for (const [i, source] of sources.entries()) {
     await writeFile(await guardedPath(root, folder + "/context/" + manifest[i]!.file), source.bytes);

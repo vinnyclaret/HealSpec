@@ -4,7 +4,8 @@ import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, sep } from "node:path";
+import ts from "typescript";
 import { replay, locatorTest } from "../demo-app/scenarios.ts";
 import type { Scenario } from "../demo-app/scenarios.ts";
 import { startDemo } from "../demo-app/server.ts";
@@ -28,6 +29,8 @@ import { loadApplicationConfig } from "../src/core/application-config.ts";
 import { parseRegistration } from "../src/core/application-schema.ts";
 import { previewJira } from "../src/alm/jira-preview.ts";
 import { publish } from "../src/cli/gate.ts";
+import { loadSource } from "../src/intake/sources.ts";
+import { makeFlowPlan, makePlan, markdown } from "../src/intake/plan.ts";
 import type { DocumentEvidence } from "../src/alm/document-evidence.ts";
 import type { Finding } from "../src/core/types.ts";
 
@@ -169,6 +172,161 @@ test("registered application origins require HTTPS except on loopback", () => {
   for (const url of ["http://example.invalid", "http://localhost.example.invalid", "http://192.0.2.1", "http://[::2]"]) {
     assert.throws(() => parseRegistration({ ...registration, url }), /Use HTTPS for origins outside loopback/);
   }
+});
+
+test("Intake Playwright registration enforces the workspace and origin boundaries", async () => {
+  await scratch(async root => {
+    const testPath = "tests/playwright/intake/shop/intake.spec.ts";
+    const registration = { schemaVersion: 1, adapter: "playwright-intake-v1", test: testPath };
+    const origin = "https://synthetic.example.invalid";
+    await mkdir(join(root, "tests/playwright/intake/shop"), { recursive: true });
+    await writeFile(join(root, testPath), "// Synthetic Playwright spec");
+    assert.equal((await validateApplication(root, { ...registration, url: origin })).test, testPath);
+    for (const url of ["http://localhost:4173", "http://127.0.0.1:4173", "http://[::1]:4173"]) {
+      assert.equal((await validateApplication(root, { ...registration, url })).url, url);
+    }
+    for (const url of ["http://synthetic.example.invalid", "http://localhost.example.invalid", "http://192.0.2.1"]) {
+      await assert.rejects(validateApplication(root, { ...registration, url }), /Use HTTPS for origins outside loopback/);
+    }
+    for (const path of ["../intake.spec.ts", "tests/playwright/intake/../shop/intake.spec.ts",
+      "tests/playwright/intake/%2e%2e/intake.spec.ts", "/" + testPath, join(root, testPath), "C:\\outside\\intake.spec.ts"]) {
+      await assert.rejects(validateApplication(root, { ...registration, url: origin, test: path }), /Expected an Intake Playwright spec/);
+    }
+    await scratch(async outside => {
+      await writeFile(join(outside, "intake.spec.ts"), "// Outside the workspace");
+      await symlink(outside, join(root, "tests/playwright/intake/linked"), "junction");
+      await assert.rejects(validateApplication(root, {
+        ...registration, url: origin, test: "tests/playwright/intake/linked/intake.spec.ts",
+      }), PathViolation);
+    });
+  });
+});
+
+test("Intake TXT case titles stay data in the rendered review plan", async () => {
+  await scratch(async root => {
+    const title = '<img src=x onerror=alert(1)><script>alert(2)</script>';
+    await writeFile(join(root, "cases.txt"), "- " + title + "\n");
+    const { cases } = await loadSource(root, "cases.txt", "cases");
+    assert.deepEqual(cases, [[title]]);
+    const plan = makePlan("shop", "http://127.0.0.1:4173", "smoke", cases, new Set());
+    const rendered = markdown(plan);
+    assert.match(rendered, /&#60;img/);
+    assert.match(rendered, /&#60;script&#62;/);
+    assert.doesNotMatch(rendered, /[<>]/u);
+  });
+});
+
+test("Intake flows require bounded, allowlisted steps, exact targets, and origin-relative URLs", () => {
+  const goto = { action: "goto", path: "/" };
+  const visible = { action: "assertVisible", target: { by: "testid", id: "result" } };
+  const build = (steps: unknown[]) => makeFlowPlan("shop", "https://synthetic.example.invalid", "smoke",
+    [{ title: "Verify synthetic result", citation: "source-1:L2", steps }], new Set(["source-1:L2"]));
+  assert.match(markdown(build([goto, visible])), /CONTRACT-BACKED/);
+  for (const path of ["https://other.invalid", "//other.invalid", "/%2e%2e/other", "/%2fother"]) {
+    assert.throws(() => build([{ ...goto, path }, visible]), /Invalid Intake step/);
+    assert.throws(() => build([goto, { action: "assertUrl", path }]), /Invalid Intake step/);
+  }
+  assert.throws(() => build([visible, goto]), /must begin/);
+  assert.throws(() => build([goto, ...Array.from({ length: 20 }, () => visible)]), /2–20 steps/);
+  assert.throws(() => build([goto, { action: "script" }, visible]), /unsupported action/);
+  assert.throws(() => build([goto, { ...visible, waitMs: 1000 }]), /Invalid Intake step/);
+  assert.throws(() => build([goto, { ...visible, target: { by: "css", selector: ".total" } }]), /allowlisted/);
+  assert.throws(() => build([goto, { action: "click", target: { by: "role", role: "textbox", name: "Name" } }, visible]), /allowlisted/);
+  assert.throws(() => build([goto, { action: "fill", target: { by: "role", role: "link", name: "Name" }, value: "Text" }, visible]), /allowlisted/);
+  assert.throws(() => build([goto, { action: "fill", target: visible.target, value: "Text\nwith a newline" }, visible]), /Invalid Intake step/);
+  const fill = { action: "fill", target: { by: "label", label: "Display  name" }, value: "  two  words\u00a0" };
+  assert.match(markdown(build([goto, fill, visible])),
+    /Display&#92;u0020&#92;u0020name” with “&#92;u0020&#92;u0020two&#92;u0020&#92;u0020words&#92;u00a0”/u);
+});
+
+test("Intake OpenAPI YAML matches JSON citations and rejects non-deterministic YAML features", async () => {
+  await scratch(async root => {
+    const yaml = [
+      "openapi: 3.1.0", "paths:", "  /quote:", "    get:", "      summary: Synthetic total",
+      "      responses:", "        200:", "          description: Ready",
+      "      x-reference: { $ref: 'https://example.invalid/not-fetched' }", "",
+    ].join("\n");
+    const api = { openapi: "3.1.0", paths: { "/quote": { get: {
+      summary: "Synthetic total", responses: { "200": { description: "Ready" } },
+      "x-reference": { $ref: "https://example.invalid/not-fetched" },
+    } } } };
+    await writeFile(join(root, "api.json"), JSON.stringify(api));
+    await writeFile(join(root, "api.yaml"), yaml);
+    await writeFile(join(root, "api.yml"), yaml);
+    const json = await loadSource(root, "api.json", "doc");
+    assert.deepEqual(json.entries, [{ location: "GET /quote", text: JSON.stringify(api.paths["/quote"].get) }]);
+    for (const file of ["api.yaml", "api.yml"]) {
+      const parsed = await loadSource(root, file, "doc");
+      assert.deepEqual(parsed.entries, json.entries);
+      assert.deepEqual(await loadSource(root, file, "doc"), parsed);
+      await assert.rejects(loadSource(root, file, "cases"), /Unsupported Intake source format/);
+    }
+    for (const input of [
+      yaml + "paths: {}\n",
+      "openapi: 3.1.0\npaths: &routes {}\nother: *routes\n",
+      "openapi: 3.1.0\npaths: !custom {}\n",
+      "openapi: 3.1.0\npaths: {}\nthing: !!str plain\n",
+      "openapi: 3.1.0\npaths: {}\n---\npaths: {}\n",
+      "openapi: 3.1.0\npaths: []\n",
+      "openapi: 3.1.0\npaths: {}\nother: " + "[".repeat(70) + "0" + "]".repeat(70) + "\n",
+    ]) {
+      await writeFile(join(root, "invalid.yaml"), input);
+      await assert.rejects(loadSource(root, "invalid.yaml", "doc"), /OpenAPI YAML/);
+    }
+  });
+});
+
+test("Intake HTML extracts body sections and treats markup and resources as data", async () => {
+  await scratch(async root => {
+    const html = [
+      "<html><head><title>Skip title</title><link rel=stylesheet href=https://example.invalid/offline></head>",
+      "<body>Overview<h1>Quote &amp; total</h1><p>Use <strong>exact</strong> text.</p>",
+      "<script>alert(1)</script><style>body{display:none}</style><template>Skip template</template>",
+      '<h2 hidden>Skip heading</h2><div style="display: none !important">Skip hidden</div>',
+      '<div style="visibility:hidden">Skip invisible</div><details><summary>Hint</summary>Skip collapsed</details>',
+      '<h2>Result</h2><p>&lt;img&gt; remains literal</p><img src="https://example.invalid/image" onerror="alert(2)">',
+      "</body></html>",
+    ].join("");
+    for (const file of ["requirements.html", "requirements.htm"]) {
+      await writeFile(join(root, file), html);
+      const parsed = await loadSource(root, file, "doc");
+      assert.deepEqual(parsed.entries, [
+        { location: "section-1", text: "Overview" },
+        { location: "section-2", text: "Quote & total Use exact text. Hint" },
+        { location: "section-3", text: "Result <img> remains literal" },
+      ]);
+      assert.deepEqual(await loadSource(root, file, "doc"), parsed);
+      await assert.rejects(loadSource(root, file, "cases"), /Unsupported Intake source format/);
+    }
+  });
+});
+
+test("Intake and CLI source do not use eval or the Function constructor", async () => {
+  const violations: string[] = [];
+  for (const folder of ["src/intake", "src/cli"]) {
+    const files = await readdir(folder, { recursive: true });
+    for (const file of files.filter(name => /\.[cm]?[jt]sx?$/u.test(name))) {
+      const path = folder + "/" + file.split(sep).join("/");
+      const sourceFile = ts.createSourceFile(path, await readFile(path, "utf8"), ts.ScriptTarget.Latest, true);
+      function visit(node: ts.Node) {
+        if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
+          let expression: ts.Expression = node.expression;
+          while (ts.isParenthesizedExpression(expression)) expression = expression.expression;
+          const name = ts.isIdentifier(expression) ? expression.text
+            : ts.isPropertyAccessExpression(expression) ? expression.name.text
+            : ts.isElementAccessExpression(expression) && ts.isStringLiteral(expression.argumentExpression)
+              ? expression.argumentExpression.text : undefined;
+          if (name === "eval" || name === "Function") {
+            const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart());
+            violations.push(path + ":" + (line + 1));
+          }
+        }
+        ts.forEachChild(node, visit);
+      }
+      visit(sourceFile);
+    }
+  }
+  assert.deepEqual(violations, []);
 });
 
 test("registered application uses only the approved test and preserves hard gates", async () => {
