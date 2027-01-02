@@ -1,0 +1,5 @@
+{
+  "phase": 32,
+  "event": "start",
+  "evidence": "Review the complete v1.2 diff against the approved plan and verify fixes before committing"
+}

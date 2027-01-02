@@ -1,0 +1,5 @@
+{
+  "phase": 29,
+  "event": "start",
+  "evidence": "Implement canonical structured flows and preserve locked read-only output"
+}

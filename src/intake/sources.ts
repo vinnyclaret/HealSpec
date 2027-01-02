@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import { lstat, readFile } from "node:fs/promises";
 import { extname } from "node:path";
+import { defaultTreeAdapter, parse } from "parse5";
+import type { DefaultTreeAdapterTypes } from "parse5";
+import { isAlias, parseDocument, visit } from "yaml";
 import { pdfEntries, workbookEntries } from "../alm/document-evidence.ts";
 import { guardedPath } from "../core/path-guard.ts";
 import { hasSecret } from "../core/redactor.ts";
@@ -8,6 +11,78 @@ import { isRecord } from "../core/types.ts";
 
 export const fingerprint = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 const fields = ["title", "path", "testId", "expected", "citation", "alternate"];
+type Entry = { location: string; text: string };
+
+function openApi(text: string, extension: string): Entry[] {
+  let value: unknown;
+  if (extension === ".json") {
+    value = JSON.parse(text);
+  } else {
+    const document = parseDocument(text, { version: "1.2", stringKeys: true, uniqueKeys: true, merge: false });
+    if (document.errors.length || document.warnings.length || document.directives?.yaml.version !== "1.2") {
+      throw new Error("Expected valid OpenAPI YAML 1.2 with unique mapping keys and standard values");
+    }
+    visit(document, {
+      Node(_key, node, parents) {
+        if (parents.length > 64 || isAlias(node) || node.tag) {
+          throw new Error("OpenAPI YAML must use bounded nesting and contain no aliases or explicit tags");
+        }
+      },
+    });
+    value = document.toJS({ maxAliasCount: 0 });
+  }
+  if (!isRecord(value) || typeof value.openapi !== "string" || !isRecord(value.paths)) {
+    throw new Error("Expected an OpenAPI " + (extension === ".json" ? "JSON" : "YAML") + " document");
+  }
+  return Object.entries(value.paths).flatMap(([route, methods]) => !isRecord(methods) ? [] :
+    Object.entries(methods).filter(([method]) => ["get","post","put","patch","delete","head","options"].includes(method))
+      .map(([method, operation]) => ({ location: method.toUpperCase() + " " + route, text: JSON.stringify(operation) })));
+}
+
+const hiddenTags = new Set(["script", "style", "template", "noscript", "iframe", "object", "embed", "svg", "math"]);
+const blockTags = new Set(["address", "article", "aside", "blockquote", "br", "dd", "div", "dl", "dt", "fieldset",
+  "figcaption", "figure", "footer", "header", "hr", "li", "main", "nav", "ol", "p", "pre", "section", "table",
+  "td", "th", "tr", "ul"]);
+
+function htmlEntries(text: string): Entry[] {
+  const { isElementNode, isTextNode } = defaultTreeAdapter;
+  const html = parse(text).childNodes.find(node => isElementNode(node) && node.tagName === "html");
+  if (!html || !isElementNode(html)) return [];
+  const body = html.childNodes.find(node => isElementNode(node) && node.tagName === "body");
+  if (!body) return [];
+  const entries: Entry[] = [];
+  const words: string[] = [];
+  const pending: (DefaultTreeAdapterTypes.Node | "space")[] = [body];
+  function flush() {
+    const section = words.join("").replace(/\s+/gu, " ").trim();
+    if (section) entries.push({ location: "section-" + (entries.length + 1), text: section });
+    if (entries.length > 5000) throw new Error("Intake source exceeds entry limits");
+    words.length = 0;
+  }
+  while (pending.length) {
+    const node = pending.pop()!;
+    if (node === "space") words.push(" ");
+    else if (isTextNode(node)) words.push(node.value);
+    else if (isElementNode(node)) {
+      const { tagName, attrs } = node;
+      if (hiddenTags.has(tagName) || attrs.some(({ name, value }) => name === "hidden" ||
+        (name === "style" && /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!important\s*)?(?:;|$)/iu.test(value)))) continue;
+      if (/^h[1-6]$/u.test(tagName)) {
+        flush();
+        pending.push("space");
+      } else if (blockTags.has(tagName)) {
+        words.push(" ");
+        pending.push("space");
+      }
+      const children = tagName === "details" && !attrs.some(attr => attr.name === "open")
+        ? node.childNodes.filter(child => isElementNode(child) && child.tagName === "summary").slice(0, 1)
+        : node.childNodes;
+      for (let index = children.length - 1; index >= 0; index--) pending.push(children[index]!);
+    }
+  }
+  flush();
+  return entries;
+}
 
 export function csv(text: string): string[][] {
   const rows: string[][] = [];
@@ -47,7 +122,7 @@ export async function loadSource(root: string, path: string, role: "doc" | "case
   const extension = extname(path).toLowerCase();
   const text = bytes.toString("utf8").replace(/^\uFEFF/, "");
   if (hasSecret(text, process.env.OPENAI_API_KEY)) throw new Error("Secret-shaped data in Intake source");
-  let entries: {location: string; text: string}[] = [];
+  let entries: Entry[] = [];
   let cases: string[][] = [];
   if (extension === ".pdf" || extension === ".xlsx") {
     const extracted = await (extension === ".pdf" ? pdfEntries : workbookEntries)(bytes);
@@ -70,12 +145,10 @@ export async function loadSource(root: string, path: string, role: "doc" | "case
         return mapped(ordered.map(row => columns.map(column => row.get(column) ?? "")));
       });
     }
-  } else if (extension === ".json" && role === "doc") {
-    const value: unknown = JSON.parse(text);
-    if (!isRecord(value) || typeof value.openapi !== "string" || !isRecord(value.paths)) throw new Error("Expected an OpenAPI JSON document");
-    entries = Object.entries(value.paths).flatMap(([route, methods]) => !isRecord(methods) ? [] :
-      Object.entries(methods).filter(([method]) => ["get","post","put","patch","delete","head","options"].includes(method))
-        .map(([method, operation]) => ({location: method.toUpperCase() + " " + route, text: JSON.stringify(operation)})));
+  } else if ([".json", ".yaml", ".yml"].includes(extension) && role === "doc") {
+    entries = openApi(text, extension);
+  } else if ([".html", ".htm"].includes(extension) && role === "doc") {
+    entries = htmlEntries(text);
   } else if ([".csv", ".md", ".txt"].includes(extension)) {
     const lines = text.split(/\r?\n/u);
     entries = lines.flatMap((line, index) => line.trim() ? [{location: "L" + (index + 1), text: line.trim()}] : []);

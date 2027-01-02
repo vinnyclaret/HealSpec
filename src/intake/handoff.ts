@@ -3,7 +3,7 @@ import { dirname } from "node:path";
 import { isRecord } from "../core/types.ts";
 import { atomicWrite, guardedPath } from "../core/path-guard.ts";
 import { parseRegistration } from "../core/application-schema.ts";
-import { makePlan, markdown, specPath } from "./plan.ts";
+import { makeFlowPlan, makePlan, markdown, specPath } from "./plan.ts";
 import type { Plan } from "./plan.ts";
 import { fingerprint } from "./sources.ts";
 
@@ -34,16 +34,24 @@ export async function reviewedPlan(root: string, app: string) {
   }
   for (const source of manifest) {
     if (!isRecord(source) || typeof source.file !== "string" ||
-        !/^sources\/source-\d+\.(?:pdf|xlsx|csv|md|txt|json)$/u.test(source.file) ||
+        !/^sources\/source-\d+\.(?:pdf|xlsx|csv|md|txt|json|yaml|yml|html\.raw|htm\.raw)$/u.test(source.file) ||
         fingerprint(await readFile(await guardedPath(root, folder + "/context/" + source.file))) !== source.sha256) {
       throw new Error("Intake source bytes changed");
     }
   }
   const keys = ["title", "path", "testId", "expected", "citation", "alternate"];
-  const plan = makePlan(app, stored.url, stored.scope, stored.scenarios.map(s => {
+  const scenarios = stored.scenarios.map(s => {
     if (!isRecord(s)) throw new Error("Invalid scenario");
-    return keys.map(key => typeof s[key] === "string" ? s[key] : key === "citation" && typeof s.unresolvedCitation === "string" ? s.unresolvedCitation : "");
-  }), references);
+    return s;
+  });
+  const plan = scenarios.some(s => Object.hasOwn(s, "steps"))
+    ? makeFlowPlan(app, stored.url, stored.scope, scenarios.map(s => {
+      const citation = s.citation ?? s.unresolvedCitation;
+      return { title: s.title, steps: s.steps, ...(citation === undefined ? {} : { citation }) };
+    }), references)
+    : makePlan(app, stored.url, stored.scope, scenarios.map(s => keys.map(key =>
+      typeof s[key] === "string" ? s[key] : key === "citation" && typeof s.unresolvedCitation === "string" ? s.unresolvedCitation : ""
+    )), references);
   const rendered = markdown(plan);
   if (json(plan) !== json(stored) || rendered !== (await readFile(await guardedPath(root, folder + "/specs/intake-plan.md"), "utf8")).replace(/\r\n/g, "\n")) {
     throw new Error("Plan changed; regenerate and review the rendered plan");
@@ -53,8 +61,9 @@ export async function reviewedPlan(root: string, app: string) {
 
 function select(plan: Plan, ids: readonly string[]) {
   const selected = plan.scenarios.filter(s => ids.includes(s.id));
-  if (!ids.length || ids.length !== selected.length || selected.some(s => !s.path || !s.testId || !s.expected)) {
-    throw new Error("Approve distinct case IDs with a path, test ID and expected text");
+  if (!ids.length || ids.length !== selected.length ||
+      selected.some(s => !("steps" in s) && (!s.path || !s.testId || !s.expected))) {
+    throw new Error("Approve distinct case IDs with a validated flow or a path, test ID and expected text");
   }
   return selected;
 }
@@ -75,6 +84,13 @@ export async function approved(root: string, app: string) {
 }
 
 export function spec(url: string, selected: Awaited<ReturnType<typeof approved>>["selected"]) {
+  if (selected.some(s => "steps" in s)) {
+    return 'import { test } from "@playwright/test";\n' +
+      'import { runFlow } from "../../../../src/intake/playwright-flow.ts";\n' +
+      'import type { FlowScenario } from "../../../../src/intake/steps.ts";\n\n' +
+      'const origin = ' + json(url).trimEnd() + ';\nconst cases: FlowScenario[] = ' + json(selected).trimEnd() + ';\n\n' +
+      'for (const scenario of cases) {\n  test(scenario.id, ({ page }) => runFlow(page, origin, scenario));\n}\n';
+  }
   return 'import { test, expect } from "@playwright/test";\n' +
     'import { detectsInjection } from "../../../../src/core/injection-patterns.ts";\n' +
     'import { hasSecret } from "../../../../src/core/redactor.ts";\n\n' +
