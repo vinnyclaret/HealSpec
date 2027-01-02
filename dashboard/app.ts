@@ -1,16 +1,17 @@
 import { originalLocator, replay, scenarios } from "../demo-app/scenarios.ts";
 import type { Scenario } from "../demo-app/scenarios.ts";
 import { renderDigest } from "../src/alm/digest-html.ts";
-import { scoreBreakdown } from "../src/core/scorer.ts";
+import { scoreBreakdown, scoreRelease } from "../src/core/scorer.ts";
 import { isRecord } from "../src/core/types.ts";
 import { classifyEvidence } from "../src/triage/classifier-core.ts";
-import { buildDiff } from "../src/triage/diff-builder.ts";
+import { buildDiff, readLocator } from "../src/triage/diff-builder.ts";
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const toggles = [...document.querySelectorAll<HTMLInputElement>("#scenarios input")];
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 let digestUrl: string | undefined;
-let testSource = "";
+let testSource: string | undefined;
+let fixtureStatus = "Loading the registered locator test.";
 
 const selectedScenarios = new URLSearchParams(location.search).get("scenarios");
 if (selectedScenarios !== null) {
@@ -30,18 +31,23 @@ function draw() {
     node.after("\n");
   });
   const result = classifyEvidence(observation, template.content.textContent ?? "");
-  const { decision, confidence, hardGates } = result.release;
+  const fixtureBlocked = result.replacement !== undefined && testSource === undefined;
+  const evidence = fixtureBlocked
+    ? [...result.findings, { id: "VERIFICATION_FAILED", detail: fixtureStatus } as const]
+    : result.findings;
+  const release = fixtureBlocked ? scoreRelease(evidence, result.ranked[0]?.confidence) : result.release;
+  const { decision, confidence, hardGates } = release;
   element("decision").textContent = decision;
   element("decision").dataset.state = decision;
   document.documentElement.dataset.investigation = JSON.stringify({
-    view: "quote", flags, release: result.release, findings: result.findings,
+    view: "quote", flags, release, findings: evidence,
     http: { status: observation.status, p95Ms: observation.p95Ms },
   });
   element("decision-note").textContent = decision === "HEAL" ? "Locator proposal available" :
     decision === "NO-GO" ? "Release blocked" : "All replay checks passed";
   element("score").textContent = `${confidence} / 100`;
   element<HTMLProgressElement>("confidence").value = confidence;
-  element("breakdown").replaceChildren(...scoreBreakdown(result.release.components).flatMap(([label, points]) => {
+  element("breakdown").replaceChildren(...scoreBreakdown(release.components).flatMap(([label, points]) => {
     const name = document.createElement("dt");
     const value = document.createElement("dd");
     name.textContent = label;
@@ -52,7 +58,7 @@ function draw() {
   element("margin").textContent = result.margin === undefined ? "No competing candidate" :
     `Margin ${result.margin.toFixed(2)} · minimum 0.15`;
 
-  const findings = result.findings.map(finding => {
+  const findings = evidence.map(finding => {
     const item = document.createElement("li");
     const code = document.createElement("code");
     code.textContent = finding.id;
@@ -94,10 +100,10 @@ function draw() {
       viewer.append(row);
     }
   } else {
-    viewer.textContent = result.replacement ? "Loading registered locator test…" : "No locator change proposed.";
+    viewer.textContent = fixtureBlocked ? fixtureStatus : "No locator change proposed.";
   }
   const digest = renderDigest({
-    title: "Synthetic insurance checkout", release: result.release, findings: result.findings,
+    title: "Synthetic insurance checkout", release, findings: evidence,
     evidence: [`Browser replay · ${flags.join(", ") || "BASELINE"}`,
       `HTTP ${observation.status} · replay p95 ${observation.p95Ms} ms`,
       diff ? "Locator proposal generated. The CLI provides the real HTTP test run." : "No patch generated."],
@@ -140,8 +146,10 @@ draw();
 try {
   const response = await fetch(new URL("../checkout.locator.txt", import.meta.url));
   if (!response.ok) throw new Error("Missing test fixture");
-  testSource = await response.text();
-  draw();
+  const source = await response.text();
+  if (readLocator(source) !== originalLocator) throw new Error("Unexpected registered locator");
+  testSource = source;
 } catch {
-  element("diff").textContent = "The registered locator test could not be loaded.";
+  fixtureStatus = "The registered locator test could not be loaded or validated.";
 }
+draw();

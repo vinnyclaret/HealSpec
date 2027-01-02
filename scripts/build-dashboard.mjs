@@ -22,7 +22,7 @@ const modules = [
   "src/core/types.js", "src/triage/classifier-core.js", "src/triage/diff-builder.js",
 ];
 await Promise.all(modules.map(file => cp(join("dist", file), join(output, file))));
-await Promise.all(["index.html", "style.css", "tax-replay.html", "investigate.html", "investigate.css", "regression-approval.html", "onboarding.html", "analytics.html"]
+await Promise.all(["index.html", "style.css", "favicon.svg", "tax-replay.html", "investigate.html", "investigate.css", "regression-approval.html", "onboarding.html", "analytics.html"]
   .map(file => cp(join("dashboard", file), join(output, file))));
 const taxReplay = await buildTaxReplay();
 await writeFile(join(output, "dashboard/tax-replay-data.js"), `export const taxReplay = ${JSON.stringify(taxReplay)};\n`);
