@@ -25,6 +25,7 @@ import { grade } from "../src/evals/grader.ts";
 import { loadCases } from "../src/evals/jsonl-loader.ts";
 import { loadApplication, registerApplication, validateApplication } from "../src/core/application.ts";
 import { loadApplicationConfig } from "../src/core/application-config.ts";
+import { parseRegistration } from "../src/core/application-schema.ts";
 import { previewJira } from "../src/alm/jira-preview.ts";
 import { publish } from "../src/cli/gate.ts";
 import type { DocumentEvidence } from "../src/alm/document-evidence.ts";
@@ -156,6 +157,19 @@ async function cli(directory: string, args: string[]) {
     child.once("close", code => resolve(code ?? 1));
   });
 }
+
+test("registered application origins require HTTPS except on loopback", () => {
+  const registration = { schemaVersion: 1, adapter: "quote-v1", test: "tests/checkout.locator.test.ts" };
+  for (const url of [
+    "https://example.invalid", "http://localhost:4173", "http://localhost.:4173",
+    "http://127.0.0.1:4173", "http://127.12.34.56:4173", "http://[::1]:4173",
+  ]) {
+    assert.equal(parseRegistration({ ...registration, url }).url, url);
+  }
+  for (const url of ["http://example.invalid", "http://localhost.example.invalid", "http://192.0.2.1", "http://[::2]"]) {
+    assert.throws(() => parseRegistration({ ...registration, url }), /Use HTTPS for origins outside loopback/);
+  }
+});
 
 test("registered application uses only the approved test and preserves hard gates", async () => {
   await scratch(async directory => {

@@ -43,6 +43,10 @@ try {
     assert.equal((await page.goto(base)).status(), 200);
     await page.getByRole("link", { name: /release investigation/iu }).click();
     await expect(page).toHaveURL(base + "investigate.html");
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "./favicon.svg");
+    const icon = await page.request.get(base + "favicon.svg");
+    assert.equal(icon.status(), 200);
+    assert.match(icon.headers()["content-type"], /^image\/svg\+xml/u);
     const navigation = page.getByRole("navigation", { name: "Release workflows" });
     const view = name => navigation.getByRole("link", { name, exact: true }).click();
     const frame = page.frameLocator("#replay-frame");
@@ -77,6 +81,19 @@ try {
     await view("Quote gate");
     await expect(frame.locator("#decision")).toHaveText("HEAL");
     await expect(timeline).toContainText("Explicit approval required");
+    if (server) {
+      const fixture = base + "checkout.locator.txt";
+      await page.route(fixture, route => route.abort("failed"));
+      await page.reload();
+      await expect(frame.locator("#decision")).toHaveText("NO-GO");
+      await expect(frame.locator("#diff")).toContainText("could not be loaded or validated");
+      await expect(timeline).toContainText("No locator repair is eligible");
+      assert.ok((await bundle("quote", "NO-GO")).ruleIds.includes("VERIFICATION_FAILED"));
+      await page.unroute(fixture);
+      await page.reload();
+      await expect(frame.locator("#decision")).toHaveText("HEAL");
+      await expect(frame.locator("#diff .add")).toHaveCount(1);
+    }
     await frame.getByRole("checkbox", { name: /silent api discount/iu }).check();
     await expect(frame.locator("#decision")).toHaveText("NO-GO");
     const quote = await bundle("quote", "NO-GO");
@@ -167,6 +184,16 @@ try {
     const onboardingRequests = [];
     page.on("request", request => onboardingRequests.push(request.url()));
     const generate = page.getByRole("button", { name: "Validate and preview JSON" });
+    await page.getByLabel("Application origin").fill("http://example.invalid");
+    await generate.click();
+    if (server) {
+      await expect(page.locator("#onboard-status")).toHaveText("Use HTTPS for origins outside loopback");
+      await expect(page.locator("#onboard-outputs")).toBeHidden();
+    }
+    await page.getByLabel("Application origin").fill("https://example.invalid");
+    await generate.click();
+    await expect(page.locator("#onboard-status")).toContainText("passed schema validation");
+    await page.getByLabel("Application origin").fill("http://127.0.0.1:4173");
     const absolute = String.fromCharCode(67, 58, 92) + "example.test.ts";
     await page.getByLabel("Registered test path").fill(absolute);
     await generate.click();
