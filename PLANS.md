@@ -26,4 +26,5 @@
 - [x] Phase 23 — Generate local registrations and configured gate profiles in the onboarding wizard
 - [x] Phase 24 — Summarize replay and release history outcomes in an SVG chart
 - [x] Phase 25 — Audit export escaping, release evidence and working-branch readiness
-- [ ] Phase 26 — Fix dashboard audit findings and verify them in headed Chromium
+- [x] Phase 26 — Fix dashboard audit findings and verify them in headed Chromium
+- [x] Phase 27 — Local application Intake, reviewed plans, and Playwright handoff

@@ -12,7 +12,7 @@ export async function validateApplication(root: string, value: unknown): Promise
   const application = parseRegistration(value, process.env.OPENAI_API_KEY);
   const source = await readFile(await guardedPath(root, application.test), "utf8");
   if (hasSecret(source, process.env.OPENAI_API_KEY)) throw new Error("Secret-shaped data in registered test");
-  readLocator(source);
+  if (application.adapter === "quote-v1") readLocator(source);
   return application;
 }
 

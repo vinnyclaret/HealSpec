@@ -36,7 +36,9 @@
     "policy:demo": "node scripts/policy-demo.mjs",
     "policy:gate": "node scripts/policy-gate.mjs",
     "policy:verify": "node scripts/policy-gate.mjs --matrix",
-    "appium:verify": "node scripts/appium-demo.mjs"
+    "appium:verify": "node scripts/appium-demo.mjs",
+    "intake": "node src/cli/intake.ts",
+    "intake:verify": "node scripts/intake-verify.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
